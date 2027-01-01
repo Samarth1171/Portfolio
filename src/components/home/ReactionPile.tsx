@@ -47,6 +47,7 @@ export function ReactionPile({
   const matterRef = useRef<MatterApi | null>(null);
   const wallsRef = useRef<Body[]>([]);
   const reduced = useRef(false);
+  const viewRef = useRef({ width: 0, height: 0 });
 
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,6 +68,7 @@ export function ReactionPile({
       if (wallsRef.current.length === 0) {
         wallsRef.current = makeBounds(Matter, window.innerWidth, window.innerHeight);
         Matter.Composite.add(engine.world, wallsRef.current);
+        viewRef.current = { width: window.innerWidth, height: window.innerHeight };
       }
 
       const now = performance.now();
@@ -142,6 +144,22 @@ export function ReactionPile({
       const dt = Math.min(32, time - last);
       last = time;
       if (!reduced.current) Matter.Engine.update(engine, dt);
+      if (
+        wallsRef.current.length === 0 ||
+        viewRef.current.width !== window.innerWidth ||
+        viewRef.current.height !== window.innerHeight
+      ) {
+        for (const wall of wallsRef.current) Matter.Composite.remove(engine.world, wall);
+        wallsRef.current = makeBounds(Matter, window.innerWidth, window.innerHeight);
+        Matter.Composite.add(engine.world, wallsRef.current);
+        viewRef.current = { width: window.innerWidth, height: window.innerHeight };
+        for (const piece of piecesRef.current) {
+          Matter.Body.setPosition(piece.body, {
+            x: clamp(piece.body.position.x, piece.w / 2 + 8, window.innerWidth - piece.w / 2 - 8),
+            y: clamp(piece.body.position.y, piece.h / 2, window.innerHeight - 108 - piece.h / 2),
+          });
+        }
+      }
 
       const alive: Piece[] = [];
       for (const piece of piecesRef.current) {
@@ -175,17 +193,25 @@ export function ReactionPile({
       const Matter = matterRef.current;
       const engine = engineRef.current;
       if (!Matter || !engine) return;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
       for (const wall of wallsRef.current) Matter.Composite.remove(engine.world, wall);
-      wallsRef.current = makeBounds(Matter, window.innerWidth, window.innerHeight);
+      wallsRef.current = makeBounds(Matter, width, height);
       Matter.Composite.add(engine.world, wallsRef.current);
+      viewRef.current = { width, height };
       for (const piece of piecesRef.current) {
-        const x = clamp(piece.body.position.x, 16, window.innerWidth - 16);
-        const y = Math.min(piece.body.position.y, window.innerHeight - 40);
+        const x = clamp(piece.body.position.x, piece.w / 2 + 8, width - piece.w / 2 - 8);
+        const y = clamp(piece.body.position.y, piece.h / 2, height - 108 - piece.h / 2);
         Matter.Body.setPosition(piece.body, { x, y });
+        Matter.Body.setVelocity(piece.body, { x: 0, y: 0 });
       }
     };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
   }, []);
 
   return (
