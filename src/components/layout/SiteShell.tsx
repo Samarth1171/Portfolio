@@ -6,7 +6,13 @@ import { Navbar } from "./Navbar";
 import { siteCopy } from "@/lib/copy";
 import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({
+  children,
+  footer,
+}: {
+  children: ReactNode;
+  footer: ReactNode;
+}) {
   const pathname = usePathname();
   const introDismissed = useSyncExternalStore(
     subscribeIntro,
@@ -22,6 +28,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </a>
       {hideNav ? null : <Navbar />}
       <div id="content">{children}</div>
+      {hideNav ? null : footer}
     </>
   );
 }

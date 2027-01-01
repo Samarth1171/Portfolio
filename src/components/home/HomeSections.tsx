@@ -294,15 +294,8 @@ export function PlaygroundPreview({ experiments }: { experiments: Experiment[] }
 }
 
 export function SiteFooter({ socials }: { socials: SocialLink[] }) {
-  const flowers = [
-    "/assets/footer-sunflower-01-left-cropped.svg",
-    "/assets/footer-sunflower-02-bloom.svg",
-    "/assets/footer-sunflower-03-small.svg",
-    "/assets/footer-sunflower-04-right-cropped.svg",
-  ];
-
   return (
-    <footer data-comment-section="footer" className="bg-white pt-10">
+    <footer data-comment-section="footer" className="overflow-x-clip bg-white pb-28 pt-8">
       <div className="flex flex-wrap justify-center gap-3 px-6">
         {siteCopy.footerTags.map((tag) => (
           <span
@@ -313,33 +306,46 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
           </span>
         ))}
       </div>
-      <div className="relative mt-2 overflow-x-clip pb-2 pt-8">
-        <div className="mx-auto flex max-w-[1200px] items-end justify-center gap-0 px-2">
-          {flowers.map((src, index) => (
+      <div className="relative mt-4 overflow-x-clip">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/footer-sunflower-strip.svg"
+          alt=""
+          className="mx-auto hidden h-auto w-full max-w-[1440px] md:block"
+        />
+        <div className="flex items-end justify-center px-1 md:hidden">
+          {[
+            "/assets/footer-sunflower-01-left-cropped.svg",
+            "/assets/footer-sunflower-02-bloom.svg",
+            "/assets/footer-sunflower-03-small.svg",
+            "/assets/footer-sunflower-04-right-cropped.svg",
+          ].map((src, index) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={src}
               src={src}
               alt=""
-              className="h-auto w-[28%] max-w-[280px] shrink-0"
-              style={{ marginBottom: index % 2 === 0 ? 0 : 18 }}
+              className="-mx-3 h-auto w-[30%] max-w-[140px]"
+              style={{ marginBottom: index % 2 === 0 ? 0 : 10 }}
             />
           ))}
         </div>
       </div>
-      <div className="grid gap-8 px-6 py-10 md:grid-cols-3 md:px-16">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-10 md:grid-cols-[minmax(0,1.2fr)_180px_180px] md:px-16">
         <div>
-          <h2 className="text-[28px] font-semibold">{siteCopy.footerHeading}</h2>
-          <p className="mt-2 text-[15px] text-[var(--color-muted-text)]">
+          <h2 className="text-[28px] font-semibold leading-9 md:text-[31px]">
+            {siteCopy.footerHeading}
+          </h2>
+          <p className="mt-2 text-[15px] leading-6 text-[var(--color-muted-text)] md:text-[17px]">
             {siteCopy.footerContext}
           </p>
-          <div className="mt-4">
+          <div className="mt-5">
             <Button href="/contact">{siteCopy.sayHi}</Button>
           </div>
         </div>
         <div>
-          <p className="text-[14px] font-semibold">{siteCopy.footerNav}</p>
-          <div className="mt-3 flex flex-col items-start gap-2">
+          <p className="text-[16px] font-semibold">{siteCopy.footerNav}</p>
+          <div className="mt-3 flex flex-col items-start gap-2 text-[15px]">
             {[
               ["/", "Home"],
               ["/works", "Works"],
@@ -347,9 +353,13 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
               ["/about", "About"],
               ["/contact", "Contact"],
             ].map(([href, label]) => (
-              <Button key={href} href={href} variant="secondary" size="sm">
+              <a
+                key={href}
+                href={href}
+                className="text-[var(--color-muted-text)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+              >
                 {label}
-              </Button>
+              </a>
             ))}
           </div>
         </div>
@@ -363,12 +373,12 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
           )}
         </div>
       </div>
-      <p className="overflow-hidden px-4 text-center font-[family-name:var(--font-display)] text-[18vw] font-bold leading-none tracking-tight">
+      <p className="px-4 text-center font-[family-name:var(--font-display)] text-[clamp(42px,12vw,168px)] font-bold leading-[0.9] tracking-[-0.04em]">
         Samarth Saluja
       </p>
-      <div className="flex items-center justify-between px-6 py-4 text-[13px] text-[var(--color-muted-text)]">
+      <div className="mt-6 flex items-center justify-between border-t border-[var(--color-border)] px-6 py-4 text-[13px] text-[var(--color-muted-text)] md:px-16">
         <span>© {new Date().getFullYear()} Samarth Saluja</span>
-        <a href="#content" className="underline-offset-2 hover:underline">
+        <a href="#content" className="text-[var(--color-ink)] hover:underline">
           {siteCopy.backToTop}
         </a>
       </div>

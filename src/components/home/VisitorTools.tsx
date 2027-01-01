@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { siteCopy } from "@/lib/copy";
 import type { HomeTool } from "./FloatingToolbar";
+import { ReactionPile, type ReactionKind } from "./ReactionPile";
 
 export type CommentPin = {
   id: string;
@@ -56,9 +57,8 @@ export function VisitorTools({
   const [color, setColor] = useState(PEN_COLORS[0]);
   const [size, setSize] = useState(2);
   const [reactions, setReactions] = useState<
-    Array<{ id: string; kind: "like" | "nerd"; x: number; y: number }>
+    Array<{ id: string; kind: ReactionKind; x: number }>
   >([]);
-  const [scrollY, setScrollY] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const dragStart = useRef<{ x: number; y: number; sectionId: string } | null>(null);
   const drawing = useRef(false);
@@ -91,12 +91,6 @@ export function VisitorTools({
     return () => window.removeEventListener("resize", resize);
   }, [strokes, tool]);
 
-  useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     document.body.dataset.homeTool = tool;
@@ -184,7 +178,6 @@ export function VisitorTools({
           id: crypto.randomUUID(),
           kind: tool,
           x: event.clientX,
-          y: event.clientY + window.scrollY,
         },
       ]);
       setNotice(tool === "like" ? siteCopy.likeSaved : siteCopy.nerdSaved);
@@ -335,15 +328,7 @@ export function VisitorTools({
 
       <PinLayer pins={pins} draft={draft} />
 
-      {reactions.map((reaction) => (
-        <span
-          key={reaction.id}
-          className="pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--color-border)] bg-white px-2 py-1 text-[13px] shadow-sm"
-          style={{ left: reaction.x, top: reaction.y - scrollY }}
-        >
-          {reaction.kind === "like" ? "👍" : "nerd"}
-        </span>
-      ))}
+      <ReactionPile drops={reactions} />
 
       {tool === "comment" && !draft ? (
         <p className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 text-[12px] text-[var(--canvas-comment)]">

@@ -212,7 +212,7 @@ export function HomeWorkspace({
             ) : null}
 
             <div
-              className={`absolute inset-0 touch-none ${zoomedOut ? "hidden md:block" : ""}`}
+              className={`absolute inset-0 ${tool === "pan" || zoomedOut ? "touch-none" : "touch-pan-y"} ${zoomedOut ? "hidden md:block" : ""}`}
               style={{ cursor: tool === "pan" || zoomedOut ? "grab" : "default" }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}

@@ -9,6 +9,9 @@ export type Project = {
   featured: boolean;
   order: number;
   status: PublishStatus;
+  overview?: string;
+  medium?: string;
+  behanceUrl?: string;
 };
 
 export type Experiment = {

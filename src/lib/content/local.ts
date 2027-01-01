@@ -107,6 +107,9 @@ const projects: Project[] = [
     featured: true,
     order: 1,
     status: "published",
+    overview:
+      "MissOut is a platform I co-founded for college fest events. Students use Stage to discover events and register, and organisers use Backstage to run them.",
+    medium: "Digital product",
   },
   {
     slug: "paradym",
@@ -116,6 +119,75 @@ const projects: Project[] = [
     role: "Contributor",
     featured: true,
     order: 2,
+    status: "published",
+    overview:
+      "Paradym is an AI research tool. I contributed to the project. [TODO: what Samarth contributed]",
+    medium: "Digital product · Research",
+  },
+  {
+    slug: "surge",
+    title: "Surge",
+    summary:
+      "An EV charging network app I co-designed with Arnav Verma. It won 1st place at NSUT IEEE Figma Finesse in 2024.",
+    category: "Digital product",
+    role: "Co-designer",
+    featured: false,
+    order: 3,
+    status: "published",
+  },
+  {
+    slug: "trance",
+    title: "Trance",
+    summary:
+      "A conceptual polaroid camera and printer, modelled in Blender and featured on Yanko Design.",
+    category: "3D design",
+    role: "[TODO: role]",
+    featured: false,
+    order: 4,
+    status: "published",
+  },
+  {
+    slug: "morph",
+    title: "Morph",
+    summary:
+      "A modular game console concept in Blender. Tokens switch its visual style between 8-bit, 16-bit and dot matrix.",
+    category: "3D design",
+    role: "[TODO: role]",
+    featured: false,
+    order: 5,
+    status: "published",
+  },
+  {
+    slug: "sheetan",
+    title: "SHEETAN",
+    summary:
+      "Matka kulfi packaging with halftone and risograph effects made in Illustrator and Photoshop, shown in Blender mockups.",
+    category: "Packaging design",
+    role: "[TODO: role]",
+    featured: false,
+    order: 6,
+    status: "published",
+  },
+  {
+    slug: "log",
+    title: "लोग",
+    summary:
+      "Typography meets acrylic paint, mixing English and Hindi letters to portray the people and cultures of major Indian cities.",
+    category: "Graphic design · Art",
+    role: "[TODO: role]",
+    featured: false,
+    order: 7,
+    status: "published",
+  },
+  {
+    slug: "chaaya",
+    title: "Chaaya",
+    summary:
+      "An interactive 3D website with seven rooms based on zine settings, exploring how a place’s unwritten rules shape people.",
+    category: "Interactive 3D",
+    role: "[TODO: role]",
+    featured: false,
+    order: 8,
     status: "published",
   },
 ].map((project) => projectSchema.parse(project));

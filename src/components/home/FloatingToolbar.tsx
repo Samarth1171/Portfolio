@@ -20,7 +20,7 @@ export function FloatingToolbar({
   onReset: () => void;
 }) {
   return (
-    <div className="pointer-events-auto flex h-14 max-w-[calc(100vw-16px)] items-center gap-0.5 overflow-x-auto rounded-[var(--radius-toolbar-shell)] border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 shadow-[var(--shadow-toolbar)] sm:h-16 sm:gap-1 sm:px-2">
+    <div className="pointer-events-auto flex h-[60px] max-w-[calc(100vw-20px)] items-center gap-1 overflow-x-auto rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2 shadow-[var(--shadow-toolbar)] md:h-16 md:gap-1.5 md:px-2.5">
       <ToolbarButton
         label="Select"
         active={tool === "select"}
@@ -83,7 +83,7 @@ export function FloatingToolbar({
       </ToolbarButton>
       <button
         type="button"
-        className="ui-transition h-12 min-w-[68px] rounded-[11px] px-3 text-[14px] font-medium hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)]"
+        className="ui-transition h-11 min-h-11 min-w-[52px] rounded-[11px] px-2 text-[13px] font-medium hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)] md:h-12 md:min-w-[68px] md:text-[14px]"
         onClick={onReset}
         aria-label="Reset to 100%"
         title="Reset to 100%"

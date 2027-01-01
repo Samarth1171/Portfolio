@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import { SiteShell } from "@/components/layout/SiteShell";
 import "./globals.css";
 
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell footer={<PublicFooter />}>{children}</SiteShell>
       </body>
     </html>
   );

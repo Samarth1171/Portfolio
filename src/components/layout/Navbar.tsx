@@ -16,10 +16,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-paper)]">
-      <div className="flex h-[var(--navbar-height)] items-stretch">
+      <div className="flex h-14 items-stretch md:h-[68px]">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 md:w-[246px] md:px-4"
+          className="flex min-w-0 shrink-0 items-center gap-2 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 md:w-[246px] md:gap-2.5 md:px-4"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -35,9 +35,9 @@ export function Navbar() {
             alt=""
             width={28}
             height={34}
-            className="h-[34px] w-7 md:hidden"
+            className="h-8 w-7 md:hidden"
           />
-          <span className="text-[15px] font-medium text-[var(--color-ink)] md:text-[16px]">
+          <span className="truncate text-[15px] font-medium leading-5 text-[var(--color-ink)] md:text-[16px]">
             {siteCopy.name}
           </span>
         </Link>
@@ -53,11 +53,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center px-2 md:px-4">
-          <Button
-            href="/contact"
-            className="h-10 px-2 text-[12px] sm:px-2.5 sm:text-[13px] md:h-11 md:px-3 md:text-[14px]"
-          >
+        <div className="ml-auto flex shrink-0 items-center border-l border-[var(--color-border)] px-3 md:px-4">
+          <Button href="/contact" className="h-10 px-3 text-[13px] md:h-10 md:px-3 md:text-[14px]">
             {siteCopy.workWithMe}
           </Button>
         </div>
@@ -65,7 +62,7 @@ export function Navbar() {
 
       <nav
         aria-label={siteCopy.navLabel}
-        className="flex overflow-x-auto border-t border-[var(--color-border)] md:hidden"
+        className="grid grid-cols-5 border-t border-[var(--color-border)] md:hidden"
       >
         {navItems.map((item) => (
           <FileTab

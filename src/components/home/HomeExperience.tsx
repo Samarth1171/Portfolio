@@ -15,7 +15,6 @@ import {
   PlaygroundPreview,
   ProjectsByMe,
   ScrollWork,
-  SiteFooter,
 } from "./HomeSections";
 import { HomeWorkspace } from "./HomeWorkspace";
 import { VisitorTools } from "./VisitorTools";
@@ -52,7 +51,6 @@ export function HomeExperience({
       <Homebase />
       <ProjectsByMe projects={projects} />
       <PlaygroundPreview experiments={experiments} />
-      <SiteFooter socials={socials} />
       <VisitorTools tool={tool} onTool={setTool} />
       <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
         <FloatingToolbar

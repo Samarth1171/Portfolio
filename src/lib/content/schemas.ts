@@ -11,6 +11,9 @@ export const projectSchema = z.object({
   featured: z.boolean(),
   order: z.number().int(),
   status: publishStatusSchema,
+  overview: z.string().optional(),
+  medium: z.string().optional(),
+  behanceUrl: z.string().url().optional(),
 });
 
 export const experimentSchema = z.object({
