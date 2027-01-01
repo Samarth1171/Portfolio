@@ -4,11 +4,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { siteCopy } from "@/lib/copy";
-import {
-  getIntroServerSnapshot,
-  isIntroDismissed,
-  subscribeIntro,
-} from "@/lib/intro";
+import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Sunflower">
+<ellipse id="Petal 1" cx="119.081" cy="80.3155" rx="17.625" ry="29.475" transform="rotate(-83.1245 119.081 80.3155)" fill="#FFD75B"/>
+<ellipse id="Petal 2" cx="110.517" cy="101.643" rx="17.625" ry="29.475" transform="rotate(-53.1245 110.517 101.643)" fill="#FFD75B"/>
+<ellipse id="Petal 3" cx="92.4372" cy="115.833" rx="17.625" ry="29.475" transform="rotate(-23.1245 92.4372 115.833)" fill="#FFD75B"/>
+<ellipse id="Petal 4" cx="69.6848" cy="119.081" rx="17.625" ry="29.475" transform="rotate(6.87549 69.6848 119.081)" fill="#FFD75B"/>
+<ellipse id="Petal 5" cx="48.3565" cy="110.517" rx="17.625" ry="29.475" transform="rotate(36.8755 48.3565 110.517)" fill="#FFD75B"/>
+<ellipse id="Petal 6" cx="34.1674" cy="92.4373" rx="17.625" ry="29.475" transform="rotate(66.8755 34.1674 92.4373)" fill="#FFD75B"/>
+<ellipse id="Petal 7" cx="30.9193" cy="69.6845" rx="17.625" ry="29.475" transform="rotate(96.8755 30.9193 69.6845)" fill="#FFD75B"/>
+<ellipse id="Petal 8" cx="39.4826" cy="48.3566" rx="17.625" ry="29.475" transform="rotate(126.875 39.4826 48.3566)" fill="#FFD75B"/>
+<ellipse id="Petal 9" cx="57.5628" cy="34.1671" rx="17.625" ry="29.475" transform="rotate(156.875 57.5628 34.1671)" fill="#FFD75B"/>
+<ellipse id="Petal 10" cx="80.3152" cy="30.9193" rx="17.625" ry="29.475" transform="rotate(-173.125 80.3152 30.9193)" fill="#FFD75B"/>
+<ellipse id="Petal 11" cx="101.643" cy="39.4826" rx="17.625" ry="29.475" transform="rotate(-143.125 101.643 39.4826)" fill="#FFD75B"/>
+<ellipse id="Petal 12" cx="115.833" cy="57.5627" rx="17.625" ry="29.475" transform="rotate(-113.125 115.833 57.5627)" fill="#FFD75B"/>
+<circle id="Sunflower centre" cx="75" cy="74.9998" r="33" fill="#171719"/>
+</g>
+</svg>

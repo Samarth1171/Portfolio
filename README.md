@@ -26,7 +26,7 @@ Copy `.env.example` to `.env.local` only when later stages need secrets. Stage 1
 
 ## What’s in stage 1
 
-- Design tokens named after the Figma variables, using the cool monochrome palette
+- Design tokens matching `docs/tokens/tokens.json`, using the cool monochrome palette
 - Shared controls with hover, focus-visible, pressed, disabled, and loading states
 - One navbar: face mark, name, file tabs, Work with me
 - Intro screen with **Have a look**, dismissed for the session

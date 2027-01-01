@@ -77,8 +77,7 @@ export function HomeWorkspace({
   );
 
   const zoomedOut = zoom <= 75;
-  const scale =
-    zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
+  const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
 
   const enter = useCallback(() => {
     dismissIntro();
@@ -158,10 +157,22 @@ export function HomeWorkspace({
             }}
           >
             <p className="absolute left-4 top-4 z-10 text-[12px] leading-[18px] text-[var(--color-muted-text)] md:left-7 md:top-6">
-              {zoomedOut ? siteCopy.photoBoardName : siteCopy.canvasName}
+              <span className="md:hidden">
+                {zoomedOut ? siteCopy.photoBoardNameMobile : siteCopy.canvasName}
+              </span>
+              <span className="hidden md:inline">
+                {zoomedOut ? siteCopy.photoBoardName : siteCopy.canvasName}
+              </span>
             </p>
+            {zoomedOut ? (
+              <p className="absolute right-4 top-4 z-10 text-[12px] text-[var(--color-muted-text)] md:hidden">
+                {zoom}%
+              </p>
+            ) : null}
 
-            <div className="absolute left-3 right-3 top-12 z-10 flex justify-between md:hidden">
+            <div
+              className={`absolute left-3 right-3 top-12 z-10 flex justify-between md:hidden ${zoomedOut ? "hidden" : ""}`}
+            >
               <Button
                 variant="secondary"
                 size="sm"
@@ -184,8 +195,19 @@ export function HomeWorkspace({
               </Button>
             </div>
 
+            {zoomedOut ? (
+              <MobilePhotoBoard
+                photos={photos}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  setInspectorTab("details");
+                }}
+              />
+            ) : null}
+
             <div
-              className="absolute inset-0 touch-none"
+              className={`absolute inset-0 touch-none ${zoomedOut ? "hidden md:block" : ""}`}
               style={{ cursor: tool === "pan" || zoomedOut ? "grab" : "default" }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -216,11 +238,7 @@ export function HomeWorkspace({
               </div>
             </div>
 
-            {!zoomedOut ? (
-              <div className="hidden md:block">
-                <RoamingCursors />
-              </div>
-            ) : null}
+            {!zoomedOut ? <RoamingCursors /> : null}
 
             <p className="pointer-events-none absolute bottom-[5.75rem] left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
               <span className="md:hidden">
@@ -306,7 +324,13 @@ function HeroMark({ selected }: { selected: boolean }) {
         <img
           src="/assets/wordmark-samarth-saluja-lettering.svg"
           alt={siteCopy.name}
-          className="mx-auto h-auto w-full"
+          className="mx-auto hidden h-auto w-full md:block"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/wordmark-samarth-saluja-mobile.svg"
+          alt=""
+          className="mx-auto h-auto w-full md:hidden"
         />
       </div>
       {selected ? (
@@ -323,8 +347,10 @@ function HeroMark({ selected }: { selected: boolean }) {
         <span className="hidden md:inline">{siteCopy.tagline}</span>
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Button href="/works">{siteCopy.viewWork}</Button>
-        <Button href="/contact" variant="secondary">
+        <Button href="/works" className="min-w-[148px] md:min-w-0">
+          {siteCopy.viewWork}
+        </Button>
+        <Button href="/contact" variant="secondary" className="min-w-[148px] md:min-w-0">
           {siteCopy.sayHi}
         </Button>
       </div>
@@ -338,6 +364,60 @@ function HeroMark({ selected }: { selected: boolean }) {
           ))}
         </p>
       </div>
+    </div>
+  );
+}
+
+function MobilePhotoBoard({
+  photos,
+  selectedId,
+  onSelect,
+}: {
+  photos: CanvasPhoto[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const masks = [
+    "/assets/from-context/d13a82c661608cf4.svg",
+    "/assets/from-context/a5099294251ce233.svg",
+    "/assets/from-context/5ff0f6d6359ddbeb.svg",
+    "/assets/from-context/19c7d084e2704e9f.svg",
+  ];
+  const slots = [
+    "left-[15px] top-[70px] h-[133px] w-[168px]",
+    "left-[206px] top-[100px] h-[137px] w-[166px]",
+    "left-[15px] top-[475px] h-[119px] w-[168px]",
+    "left-[206px] top-[468px] h-[125px] w-[166px]",
+  ];
+
+  return (
+    <div className="absolute inset-0 md:hidden">
+      {photos.slice(0, 4).map((photo, index) => (
+        <button
+          key={photo.id}
+          type="button"
+          className={`absolute ${slots[index]}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect(photo.id);
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={masks[index]} alt="" className="absolute inset-0 h-full w-full" />
+          <span className="relative z-10 flex h-full items-center justify-center text-[13px] text-[var(--color-muted-text)]">
+            {photo.title}
+          </span>
+          {selectedId === photo.id ? (
+            <span className="pointer-events-none absolute -inset-1 border-[1.5px] border-[var(--canvas-selection)]" />
+          ) : null}
+        </button>
+      ))}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/assets/wordmark-samarth-saluja-mobile.svg"
+        alt=""
+        className="pointer-events-none absolute left-1/2 top-[250px] w-[240px] -translate-x-1/2"
+      />
     </div>
   );
 }

@@ -9,7 +9,7 @@
   --color-muted-text: #717176;
   --color-border: #dddfe2;
   --color-brand: #212123;
-  --color-selection: #0d99ff;
+  --color-selection: #303136;
   --color-comment: #8057d5;
   --font-sans: var(--font-inter), Inter, sans-serif;
   --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
@@ -76,8 +76,9 @@ select {
 
 .canvas-dots {
   background-color: var(--color-canvas);
-  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: url("/assets/from-context/59106cdcd932e019.svg");
+  background-size: 1186px 1049px;
+  background-position: center;
 }
 
 .sr-only {

@@ -61,7 +61,13 @@ export function Inspector({
               {siteCopy.statusLabel}
             </p>
             <div className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-mint)] py-1.5 pl-2.5 pr-3">
-              <span className="size-2 rounded-full bg-[var(--color-ink)]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/from-context/d7c35a211c3726ab.svg"
+                alt=""
+                width={8}
+                height={8}
+              />
               <span className="text-[12px] font-medium leading-[18px]">
                 {siteCopy.statusValue}
               </span>

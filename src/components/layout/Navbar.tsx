@@ -27,7 +27,15 @@ export function Navbar() {
             alt=""
             width={28}
             height={34}
-            className="h-[34px] w-7"
+            className="hidden h-[34px] w-7 md:block"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/logo-face-mobile-navbar.svg"
+            alt=""
+            width={28}
+            height={34}
+            className="h-[34px] w-7 md:hidden"
           />
           <span className="text-[15px] font-medium text-[var(--color-ink)] md:text-[16px]">
             {siteCopy.name}

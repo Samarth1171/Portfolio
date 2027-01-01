@@ -1,5 +1,5 @@
-/* Design tokens named after the Figma variables.
-   Final UI uses the cool monochrome palette. Warm Value-mode colours are not used. */
+/* Design tokens matching docs/tokens/tokens.json.
+   Final UI uses the cool Monochrome values and the CSS variables from design context. */
 
 :root {
   /* Portfolio / Primitives · Monochrome */
@@ -10,36 +10,48 @@
   --palette-ink: #171719;
   --palette-subtle: #717176;
   --palette-line: #dddfe2;
-  --palette-brand: #212123;
-  --palette-brand-hover: #343437;
-  --palette-brand-pressed: #111113;
+  --palette-maroon: #212123;
+  --palette-maroon-hover: #343437;
+  --palette-maroon-press: #111113;
+  --palette-yellow: #dfe0e2;
+  --palette-butter: #edeef0;
+  --palette-blue: #303136;
+  --palette-blue-light: #e3e4e6;
+  --palette-lavender: #f0f1f2;
+  --palette-mint: #f3f3f4;
+  --palette-green: #505155;
   --palette-muted: #e5e6e9;
-  --palette-selection-soft: #e3e4e6;
-  --palette-focus: #303136;
+  --palette-blue-dark: #1e1f22;
+  --palette-sticky: #ffffff;
 
-  /* Portfolio / Semantic */
-  --color-surface: var(--palette-white);
+  /* Portfolio / Semantic · Light */
+  --color-surface: #ffffff;
   --color-chrome: var(--palette-chrome);
   --color-canvas: var(--palette-canvas);
   --color-paper: var(--palette-paper);
   --color-ink: var(--palette-ink);
   --color-muted-text: var(--palette-subtle);
   --color-border: var(--palette-line);
-  --color-brand: var(--palette-brand);
-  --color-brand-hover: var(--palette-brand-hover);
-  --color-brand-pressed: var(--palette-brand-pressed);
+  --color-brand: var(--palette-maroon);
+  --color-brand-hover: var(--palette-maroon-hover);
+  --color-brand-pressed: var(--palette-maroon-press);
+  --color-accent: var(--palette-yellow);
+  --color-accent-soft: var(--palette-butter);
+  --color-selection: var(--palette-blue);
+  --color-selection-soft: var(--palette-blue-light);
+  --color-selection-pressed: var(--palette-blue-dark);
+  --color-lavender: var(--palette-lavender);
+  --color-mint: var(--palette-mint);
+  --color-success: var(--palette-green);
   --color-disabled: var(--palette-muted);
-  --color-selection-soft: var(--palette-selection-soft);
-  --color-focus: var(--palette-focus);
-  --color-accent-soft: #edeef0;
-  --color-mint: #f3f3f4;
+  --color-sticky: var(--palette-sticky);
+  --color-focus: #303136;
 
   /* Portfolio / Canvas accents */
   --canvas-selection: #0d99ff;
   --canvas-comment: #8057d5;
   --canvas-samarth: #8a3434;
-  --color-selection: var(--canvas-selection);
-  --color-comment: var(--canvas-comment);
+  --canvas-dot: #d5d7db;
 
   /* Spacing */
   --space-xs: 4px;
@@ -56,14 +68,15 @@
   --radius-pill: 100px;
   --radius-toolbar: 11px;
   --radius-field: 9px;
+  --radius-toolbar-shell: 18px;
 
-  /* Motion */
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion from prototype interactions */
+  --ease-standard: cubic-bezier(0, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.4, 0, 0.2, 1);
   --duration-fast: 120ms;
-  --duration-base: 180ms;
-  --duration-slow: 320ms;
-  --duration-intro: 560ms;
+  --duration-base: 230ms;
+  --duration-slow: 420ms;
+  --duration-intro: 420ms;
 
   /* Type */
   --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
@@ -73,6 +86,8 @@
   --navbar-height: 68px;
   --panel-left: 246px;
   --panel-right: 296px;
+  --shadow-toolbar: 0 4px 15px rgba(0, 0, 0, 0.12);
+  --shadow-note: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {

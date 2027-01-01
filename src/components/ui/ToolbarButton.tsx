@@ -26,7 +26,7 @@ export function ToolbarButton({
         "ui-transition relative inline-flex h-12 items-center justify-center rounded-[var(--radius-toolbar)]",
         wide ? "min-w-12 gap-2 px-2 sm:min-w-[124px] sm:px-3" : "w-11 sm:w-12",
         active
-          ? "bg-[var(--color-focus)] text-white [&_img]:invert"
+          ? "bg-[var(--color-selection)] text-white"
           : "bg-transparent text-[var(--color-ink)] hover:bg-[var(--color-selection-soft)]",
         "active:bg-[var(--color-canvas)]",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
