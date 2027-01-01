@@ -2,7 +2,7 @@
 
 import { ToolbarButton } from "@/components/ui/ToolbarButton";
 
-type Tool = "select" | "pan";
+export type HomeTool = "select" | "pan" | "comment" | "scribble" | "like" | "nerd";
 
 export function FloatingToolbar({
   tool,
@@ -12,8 +12,8 @@ export function FloatingToolbar({
   onZoomIn,
   onReset,
 }: {
-  tool: Tool;
-  onTool: (tool: Tool) => void;
+  tool: HomeTool;
+  onTool: (tool: HomeTool) => void;
   zoom: number;
   onZoomOut: () => void;
   onZoomIn: () => void;
@@ -41,28 +41,41 @@ export function FloatingToolbar({
       >
         <Icon src="/assets/icons/pan.svg" />
       </ToolbarButton>
-      <ToolbarButton label="Comment — available in a later stage" wide disabled>
+      <ToolbarButton
+        label="Comment — click or drag over an area to leave a note"
+        wide
+        active={tool === "comment"}
+        tone="comment"
+        onClick={() => onTool(tool === "comment" ? "select" : "comment")}
+      >
         <Icon src="/assets/icons/comment.svg" />
         <span className="hidden text-[14px] font-medium sm:inline">Comment</span>
       </ToolbarButton>
-      <ToolbarButton label="Scribble — available in a later stage" wide disabled>
+      <ToolbarButton
+        label="Scribble — draw something. Only you can see it."
+        wide
+        active={tool === "scribble"}
+        onClick={() => onTool(tool === "scribble" ? "select" : "scribble")}
+      >
         <Icon src="/assets/icons/scribble.svg" />
         <span className="hidden text-[14px] font-medium sm:inline">Scribble</span>
       </ToolbarButton>
       <span className="mx-1 hidden h-7 w-px bg-[var(--color-border)] sm:block" />
       <ToolbarButton
-        label="Leave a 👍 — available in a later stage"
-        disabled
+        label="Leave a 👍"
+        active={tool === "like"}
         className="border border-[var(--color-border)] bg-[var(--color-surface)]"
+        onClick={() => onTool(tool === "like" ? "select" : "like")}
       >
         <Icon src="/assets/icons/like.svg" />
       </ToolbarButton>
       <ToolbarButton
-        label="Leave a nerd — available in a later stage"
-        disabled
+        label="Leave a “nerd”"
+        active={tool === "nerd"}
         className="border border-[var(--color-border)] bg-[var(--color-surface)]"
+        onClick={() => onTool(tool === "nerd" ? "select" : "nerd")}
       >
-        <span className="text-[13px] font-semibold text-[#17171a]">nerd</span>
+        <span className="text-[13px] font-semibold">nerd</span>
       </ToolbarButton>
       <span className="mx-1 h-7 w-px bg-[var(--color-border)]" />
       <ToolbarButton label="Zoom out" onClick={onZoomOut}>

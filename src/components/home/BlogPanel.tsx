@@ -6,13 +6,15 @@ import { siteCopy } from "@/lib/copy";
 export function BlogPanel({
   posts,
   socials,
+  hideTitle = false,
 }: {
   posts: Post[];
   socials: SocialLink[];
+  hideTitle?: boolean;
 }) {
   return (
     <aside className="flex h-full flex-col bg-[var(--color-surface)]">
-      <div className="flex items-center justify-between px-[18px] py-5">
+      <div className={`flex items-center justify-between px-[18px] py-5 ${hideTitle ? "hidden" : ""}`}>
         <h2 className="text-[16px] font-semibold leading-[22px]">{siteCopy.blogs}</h2>
         <Link
           href="/playground"

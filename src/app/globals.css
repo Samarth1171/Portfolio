@@ -23,6 +23,7 @@
 html,
 body {
   min-height: 100%;
+  overflow-x: clip;
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -72,6 +73,23 @@ select {
     background-color, border-color, color, box-shadow, transform, opacity;
   transition-duration: var(--duration-base);
   transition-timing-function: var(--ease-standard);
+}
+
+body[data-home-tool="select"] {
+  cursor: url("/assets/cursors/pointer-samarth.svg") 1 1, auto;
+}
+
+body[data-home-tool="comment"] {
+  cursor: url("/assets/cursors/pointer-sleep.svg") 1 1, crosshair;
+}
+
+body[data-home-tool="scribble"] {
+  cursor: crosshair;
+}
+
+body[data-home-tool="like"],
+body[data-home-tool="nerd"] {
+  cursor: url("/assets/cursors/pointer-samarth.svg") 1 1, pointer;
 }
 
 .canvas-dots {

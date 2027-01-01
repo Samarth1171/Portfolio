@@ -90,6 +90,12 @@
   --shadow-note: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
+@media (max-width: 767px) {
+  :root {
+    --navbar-height: 118px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;

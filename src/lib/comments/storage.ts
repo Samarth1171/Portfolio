@@ -1,0 +1,73 @@
+import type { CommentInput, StoredComment } from "./schema";
+
+export type CommentStore = {
+  save(comment: CommentInput): Promise<StoredComment>;
+};
+
+function supabaseConfig() {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret) return null;
+  return { url: url.replace(/\/$/, ""), secret };
+}
+
+const devStore: CommentStore = {
+  async save(comment) {
+    const stored: StoredComment = {
+      ...comment,
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    };
+    console.info("[comments] stored in development log", {
+      id: stored.id,
+      sectionId: stored.sectionId,
+      page: stored.page,
+    });
+    return stored;
+  },
+};
+
+const supabaseStore: CommentStore = {
+  async save(comment) {
+    const config = supabaseConfig();
+    if (!config) return devStore.save(comment);
+
+    const response = await fetch(`${config.url}/rest/v1/comments`, {
+      method: "POST",
+      headers: {
+        apikey: config.secret,
+        Authorization: `Bearer ${config.secret}`,
+        "Content-Type": "application/json",
+        "Content-Profile": "portfolio",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify({
+        page_path: comment.page,
+        section_id: comment.sectionId,
+        anchor_x: comment.x,
+        anchor_y: comment.y,
+        anchor_w: comment.width ?? null,
+        anchor_h: comment.height ?? null,
+        body: comment.text,
+        display_name: comment.name || null,
+        email: comment.email || null,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Comment storage failed");
+    }
+
+    const rows = (await response.json()) as Array<{ id: string; created_at: string }>;
+    const row = rows[0];
+    return {
+      ...comment,
+      id: row?.id ?? crypto.randomUUID(),
+      createdAt: row?.created_at ?? new Date().toISOString(),
+    };
+  },
+};
+
+export function getCommentStore(): CommentStore {
+  return supabaseConfig() ? supabaseStore : devStore;
+}

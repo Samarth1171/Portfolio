@@ -96,10 +96,53 @@ const canvasPhotos: CanvasPhoto[] = [
   },
 ].map((photo) => canvasPhotoSchema.parse(photo));
 
-const projects: Project[] = [].map((project) => projectSchema.parse(project));
-const experiments: Experiment[] = [].map((experiment) =>
-  experimentSchema.parse(experiment),
-);
+const projects: Project[] = [
+  {
+    slug: "missout",
+    title: "MissOut",
+    summary:
+      "Students find college fest events and register in Stage. Organisers run them in Backstage.",
+    category: "Product",
+    role: "Co-founder",
+    featured: true,
+    order: 1,
+    status: "published",
+  },
+  {
+    slug: "paradym",
+    title: "Paradym",
+    summary: "An AI research tool I contributed to.",
+    category: "AI research",
+    role: "Contributor",
+    featured: true,
+    order: 2,
+    status: "published",
+  },
+].map((project) => projectSchema.parse(project));
+
+const experiments: Experiment[] = [
+  {
+    slug: "connect-four",
+    title: "Connect Four",
+    summary: "[TODO: confirm short description]",
+    category: "Experiment",
+    status: "published",
+  },
+  {
+    slug: "solflower",
+    title: "SolFlower",
+    summary: "[TODO: confirm short description]",
+    category: "Experiment",
+    status: "published",
+  },
+  {
+    slug: "chukla",
+    title: "Chukla",
+    summary: "[TODO: confirm short description]",
+    category: "Experiment",
+    status: "published",
+  },
+].map((experiment) => experimentSchema.parse(experiment));
 const posts: Post[] = [].map((post) => postSchema.parse(post));
 
 const socialLinks: SocialLink[] = [

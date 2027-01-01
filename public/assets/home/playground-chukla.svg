@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="172.5" height="126.5" viewBox="0 0 172.5 126.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Floating UI study">
+<rect x="0.575" y="0.575" width="171.35" height="113.85" rx="13.225" fill="white"/>
+<rect x="0.575" y="0.575" width="171.35" height="113.85" rx="13.225" stroke="#DADDE1" stroke-width="1.15"/>
+<rect id="Window chrome" width="172.5" height="34.5" rx="11.5" fill="#F2F3F4"/>
+<circle id="Window dot" cx="18.3998" cy="17.2499" r="3.45" fill="#BBA7F6"/>
+<circle id="Window dot_2" cx="32.1999" cy="17.2499" r="3.45" fill="#C9CBD0"/>
+<circle id="Window dot_3" cx="45.9999" cy="17.2499" r="3.45" fill="#C9CBD0"/>
+<rect id="Sidebar" x="14.95" y="49.4496" width="39.675" height="49.45" rx="5.75" fill="#E6E8EC"/>
+<rect id="Main preview" x="53.4751" y="49.4498" width="112.125" height="41.4" rx="5.75" fill="#BBA7F6"/>
+<rect id="Text line" x="53.4749" y="104.65" width="84.525" height="6.9" rx="3.45" fill="#CDD0D5"/>
+<rect id="Text line_2" x="53.4749" y="119.6" width="60.375" height="6.9" rx="3.45" fill="#CDD0D5"/>
+</g>
+</svg>

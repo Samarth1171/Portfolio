@@ -20,32 +20,36 @@ import {
   subscribeIntro,
 } from "@/lib/intro";
 import { BlogPanel } from "./BlogPanel";
-import { FloatingToolbar } from "./FloatingToolbar";
+import type { HomeTool } from "./FloatingToolbar";
 import { Inspector } from "./Inspector";
 import { RoamingCursors } from "./RoamingCursors";
 
 const ZOOM_STEPS = [50, 75, 100, 125];
 const WORLD = { width: 1480, height: 1040 };
 
-type Tool = "select" | "pan";
-
 export function HomeWorkspace({
   posts,
   photos,
   socials,
+  tool,
+  onTool,
+  zoom,
+  onZoom,
 }: {
   posts: Post[];
   photos: CanvasPhoto[];
   socials: SocialLink[];
+  tool: HomeTool;
+  onTool: (tool: HomeTool) => void;
+  zoom: number;
+  onZoom: (zoom: number) => void;
 }) {
   const introDismissed = useSyncExternalStore(
     subscribeIntro,
     isIntroDismissed,
     getIntroServerSnapshot,
   );
-  const [zoom, setZoom] = useState(100);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [tool, setTool] = useState<Tool>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState("details");
   const [mobileSheet, setMobileSheet] = useState<"blogs" | "details" | null>(null);
@@ -85,12 +89,12 @@ export function HomeWorkspace({
 
   const changeZoom = useCallback((next: number) => {
     const clamped = Math.min(125, Math.max(50, next));
-    setZoom(clamped);
+    onZoom(clamped);
     if (clamped >= 100) {
       setPan({ x: 0, y: 0 });
       setSelectedId(null);
     }
-  }, []);
+  }, [onZoom]);
 
   const stepZoom = (direction: -1 | 1) => {
     const index = ZOOM_STEPS.findIndex((step) => step === zoom);
@@ -106,7 +110,7 @@ export function HomeWorkspace({
       if (event.key === "Escape") {
         setSelectedId(null);
         setMobileSheet(null);
-        setTool("select");
+        onTool("select");
       }
       if (event.key === "+" || event.key === "=") stepZoom(1);
       if (event.key === "-" || event.key === "_") stepZoom(-1);
@@ -117,7 +121,7 @@ export function HomeWorkspace({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button, a")) return;
-    if (tool !== "pan" && !zoomedOut) return;
+    if (tool !== "pan" && !(tool === "select" && zoomedOut)) return;
     drag.current = {
       x: event.clientX,
       y: event.clientY,
@@ -151,6 +155,7 @@ export function HomeWorkspace({
 
           <section
             ref={canvasRef}
+            data-comment-section="hero"
             className="relative min-h-[640px] overflow-hidden canvas-dots"
             onClick={(event) => {
               if (event.target === event.currentTarget) setSelectedId(null);
@@ -249,16 +254,6 @@ export function HomeWorkspace({
               </span>
             </p>
 
-            <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
-              <FloatingToolbar
-                tool={tool}
-                onTool={setTool}
-                zoom={zoom}
-                onZoomOut={() => stepZoom(-1)}
-                onZoomIn={() => stepZoom(1)}
-                onReset={() => changeZoom(100)}
-              />
-            </div>
           </section>
 
           <div className="hidden border-l border-[var(--color-border)] md:block">
@@ -268,7 +263,7 @@ export function HomeWorkspace({
       </div>
 
       {mobileSheet ? (
-        <div className="fixed inset-0 z-30 bg-[var(--color-surface)] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-[var(--navbar-height)] z-50 bg-[var(--color-surface)] md:hidden">
           <div className="flex items-center justify-between px-5 py-4">
             <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">
               {mobileSheet === "blogs" ? siteCopy.blogs : siteCopy.details}
@@ -278,7 +273,7 @@ export function HomeWorkspace({
             </Button>
           </div>
           {mobileSheet === "blogs" ? (
-            <BlogPanel posts={posts} socials={socials} />
+            <BlogPanel posts={posts} socials={socials} hideTitle />
           ) : (
             <Inspector tab={inspectorTab} onTab={setInspectorTab} photo={selected} />
           )}
