@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { DashboardSkeleton } from "@/components/ui/Skeleton";
 
 type Project = {
   slug: string;
@@ -87,7 +88,7 @@ export function DashboardApp({ slug }: { slug: string }) {
   );
 
   if (error) return <p className="p-8">{error}</p>;
-  if (!data) return <p className="p-8">Loading dashboard…</p>;
+  if (!data) return <DashboardSkeleton />;
 
   return (
     <div className="grid min-h-dvh md:grid-cols-[220px_minmax(0,1fr)]">
@@ -140,6 +141,27 @@ export function DashboardApp({ slug }: { slug: string }) {
         ) : null}
 
         {section === "Projects" ? (
+          <div className="mb-4">
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                setNotice("Importing from Behance…");
+                const response = await fetch("/api/admin/behance-import", { method: "POST" });
+                const payload = (await response.json()) as { added?: number; error?: string };
+                setNotice(
+                  response.ok
+                    ? `Imported ${payload.added ?? 0} new Behance project${payload.added === 1 ? "" : "s"} as drafts.`
+                    : (payload.error ?? "Could not import from Behance."),
+                );
+                await load();
+              }}
+            >
+              Import from Behance
+            </Button>
+          </div>
+        ) : null}
+
+        {section === "Projects" ? (
           <Editor
             items={data.projects.map((project) => ({
               id: project.slug,
@@ -152,6 +174,8 @@ export function DashboardApp({ slug }: { slug: string }) {
               ["summary", "Summary"],
               ["category", "Category"],
               ["behanceUrl", "Behance URL"],
+              ["behanceEmbedUrl", "Behance embed URL"],
+              ["coverSrc", "Cover path"],
               ["overview", "Overview"],
               ["order", "Order"],
               ["featured", "Featured yes/no"],

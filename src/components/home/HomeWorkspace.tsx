@@ -93,7 +93,7 @@ export function HomeWorkspace({
   const zoomedOut = zoom <= 75;
   const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
   const mobileHero = phoneLayout && !zoomedOut && fit.height > 0;
-  const greetingY = fit.height / 2 - (WORLD.height / 2 - 250) * scale;
+  const greetingY = fit.height / 2 - (WORLD.height / 2 - 198) * scale;
   const heroShiftY = mobileHero ? (fit.height < 760 ? 104 : 140) - greetingY : 0;
 
   const enter = useCallback(() => {
@@ -169,7 +169,7 @@ export function HomeWorkspace({
           <section
             ref={canvasRef}
             data-comment-section="hero"
-            className="relative min-h-[640px] overflow-hidden canvas-dots"
+            className="relative min-h-[640px] overflow-hidden canvas-dots pb-[108px]"
             onClick={(event) => {
               if (event.target === event.currentTarget) setSelectedId(null);
             }}
@@ -262,14 +262,12 @@ export function HomeWorkspace({
 
             {!zoomedOut ? <RoamingCursors /> : null}
 
-            <p className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
-              <span className="md:hidden">
-                {zoomedOut ? siteCopy.photoBoardHintMobile : siteCopy.zoomHintMobile}
-              </span>
-              <span className="hidden md:inline">
-                {zoomedOut ? siteCopy.photoBoardHint : siteCopy.zoomHint}
-              </span>
-            </p>
+            {zoomedOut ? (
+              <p className="pointer-events-none absolute bottom-[92px] left-1/2 z-10 w-[min(100%-32px,420px)] -translate-x-1/2 text-center text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                <span className="md:hidden">{siteCopy.photoBoardHintMobile}</span>
+                <span className="hidden md:inline">{siteCopy.photoBoardHint}</span>
+              </p>
+            ) : null}
 
           </section>
 
@@ -323,15 +321,16 @@ function HeroMark({
   const taglineSize = (compact ? 24 : 28) * boost;
   return (
     <div
-      className="absolute left-1/2 top-[250px] w-[760px] -translate-x-1/2"
+      className="absolute left-1/2 top-[198px] w-[760px] -translate-x-1/2"
       onClick={(event) => event.stopPropagation()}
     >
       <p
+        data-hero-greeting
         className="text-center font-semibold text-[var(--color-muted-text)]"
         style={{
           fontSize: greetingSize,
-          lineHeight: 1.25,
-          marginBottom: 24 * boost,
+          lineHeight: 1.2,
+          marginBottom: (compact ? 36 : 46) * boost,
         }}
       >
         {siteCopy.greeting}
@@ -400,6 +399,13 @@ function HeroMark({
           <ArrowUpRight />
         </Button>
       </div>
+      <p
+        className="mt-5 text-center text-[12px] leading-[18px] text-[var(--color-muted-text)]"
+        style={{ transform: `scale(${1 / Math.max(scale, 0.2)})`, transformOrigin: "center top" }}
+      >
+        <span className="md:hidden">{siteCopy.zoomHintMobile}</span>
+        <span className="hidden md:inline">{siteCopy.zoomHint}</span>
+      </p>
       <div className="absolute -right-2 top-[58%] hidden w-[156px] rotate-6 bg-[var(--color-accent-soft)] px-4 py-3.5 shadow-[0_6px_16px_rgba(0,0,0,0.12)] lg:block">
         <p className="text-[11px] leading-4 opacity-55">{siteCopy.noteLabel}</p>
         <p className="mt-1.5 text-[18px] font-semibold leading-6">

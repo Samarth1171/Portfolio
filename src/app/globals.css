@@ -89,6 +89,11 @@ body[data-home-tool="comment"] {
   cursor: url("/assets/cursors/pointer-sleep.svg") 1 1, crosshair;
 }
 
+body[data-home-tool="comment"] [data-comment-section]:focus-visible {
+  outline: 2px solid var(--canvas-comment);
+  outline-offset: -2px;
+}
+
 body[data-home-tool="scribble"] {
   cursor: crosshair;
 }
@@ -98,6 +103,51 @@ body[data-home-tool="scribble"] {
   background-image: url("/assets/from-context/59106cdcd932e019.svg");
   background-size: 1186px 1049px;
   background-position: center;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #e6e8eb;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+
+.comment-shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.comment-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(127, 86, 212, 0.18), transparent 70%);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after,
+  .comment-shimmer::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .sr-only {

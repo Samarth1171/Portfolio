@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Navbar } from "./Navbar";
+import { PublicTools } from "./PublicTools";
 import { siteCopy } from "@/lib/copy";
 import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 
@@ -28,6 +29,7 @@ export function SiteShell({
     pathname.startsWith("/blog") ||
     pathname.startsWith("/design-system");
   const hideNav = !publicPath || (pathname === "/" && !introDismissed);
+  const showFooter = pathname === "/" && introDismissed;
 
   return (
     <>
@@ -36,7 +38,8 @@ export function SiteShell({
       </a>
       {hideNav ? null : <Navbar />}
       <div id="content">{children}</div>
-      {hideNav ? null : footer}
+      {showFooter ? footer : null}
+      {hideNav || pathname === "/" ? null : <PublicTools />}
     </>
   );
 }

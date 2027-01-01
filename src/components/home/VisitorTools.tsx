@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icon";
 import { TextArea, TextField } from "@/components/ui/TextField";
+import { connector, placeComposer, type Box } from "@/lib/comments/placement";
 import { siteCopy } from "@/lib/copy";
 import type { HomeTool } from "./FloatingToolbar";
 import { ReactionPile, type ReactionKind } from "./ReactionPile";
@@ -38,6 +39,8 @@ type Stroke = {
 };
 
 const PEN_COLORS = ["#0d99ff", "#8057d5", "#8a3434", "#171719"];
+const DEFAULT_WIDTH = 0.24;
+const DEFAULT_HEIGHT = 0.16;
 
 export function VisitorTools({
   tool,
@@ -60,20 +63,42 @@ export function VisitorTools({
   const [color, setColor] = useState(PEN_COLORS[0]);
   const [size, setSize] = useState(2);
   const [notice, setNotice] = useState<string | null>(null);
-  const dragStart = useRef<{ x: number; y: number; sectionId: string } | null>(null);
+  const [selecting, setSelecting] = useState<Draft | null>(null);
+  const [keyboardArea, setKeyboardArea] = useState<Draft | null>(null);
+  const dragStart = useRef<{
+    x: number;
+    y: number;
+    sectionId: string;
+    clientX: number;
+    clientY: number;
+    lastY: number;
+    scrolling: boolean;
+  } | null>(null);
+  const keyboardAreaRef = useRef<Draft | null>(null);
+  const draftRef = useRef<Draft | null>(null);
   const drawing = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    keyboardAreaRef.current = keyboardArea;
+    draftRef.current = draft;
+  }, [draft, keyboardArea]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setDraft(null);
-      setError(null);
+      if (draft) {
+        setDraft(null);
+        setError(null);
+        return;
+      }
+      setSelecting(null);
+      setKeyboardArea(null);
       if (tool !== "select") onTool("select");
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [onTool, tool]);
+  }, [draft, onTool, tool]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -91,13 +116,22 @@ export function VisitorTools({
     return () => window.removeEventListener("resize", resize);
   }, [strokes, tool]);
 
-
   useEffect(() => {
     document.body.dataset.homeTool = tool;
     return () => {
       delete document.body.dataset.homeTool;
     };
   }, [tool]);
+
+  const openDraft = (next: Draft) => {
+    setDraft(next);
+    setSelecting(null);
+    setKeyboardArea(next);
+    setText("");
+    setName("");
+    setEmail("");
+    setError(null);
+  };
 
   useEffect(() => {
     if (tool !== "comment") return;
@@ -107,31 +141,70 @@ export function VisitorTools({
     sections.forEach((section) => {
       section.tabIndex = 0;
     });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Enter") return;
+    const first = sections.find((section) => {
+      const rect = section.getBoundingClientRect();
+      return rect.bottom > 80 && rect.top < window.innerHeight - 80;
+    });
+
+    const onFocus = (event: FocusEvent) => {
       const section = (event.target as HTMLElement | null)?.closest<HTMLElement>(
         "[data-comment-section]",
       );
-      if (!section?.dataset.commentSection) return;
-      event.preventDefault();
-      setDraft({
-        sectionId: section.dataset.commentSection,
-        x: 0.5,
-        y: 0.4,
-        width: 0.24,
-        height: 0.16,
-      });
-      setText("");
-      setName("");
-      setEmail("");
-      setError(null);
+      if (!section?.dataset.commentSection || draftRef.current) return;
+      setKeyboardArea((current) =>
+        current?.sectionId === section.dataset.commentSection
+          ? current
+          : defaultArea(section.dataset.commentSection ?? "", 0.5, 0.42),
+      );
     };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (draftRef.current) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [role='dialog']")) return;
+      const currentArea = keyboardAreaRef.current;
+      const section =
+        target?.closest<HTMLElement>("[data-comment-section]") ??
+        document.querySelector<HTMLElement>(
+          `[data-comment-section="${currentArea?.sectionId ?? ""}"]`,
+        );
+      if (!section?.dataset.commentSection) return;
+
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openDraft(currentArea ?? defaultArea(section.dataset.commentSection, 0.5, 0.42));
+        return;
+      }
+
+      const arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+      if (!arrows.includes(event.key)) return;
+      event.preventDefault();
+      const current = currentArea ?? defaultArea(section.dataset.commentSection, 0.5, 0.42);
+      const step = event.shiftKey ? 0.03 : 0.02;
+      const next = { ...current, sectionId: section.dataset.commentSection };
+      if (event.shiftKey) {
+        if (event.key === "ArrowRight") next.width = clamp(next.width + step, 0.08, 1 - next.x);
+        if (event.key === "ArrowLeft") next.width = clamp(next.width - step, 0.08, 1 - next.x);
+        if (event.key === "ArrowDown") next.height = clamp(next.height + step, 0.08, 1 - next.y);
+        if (event.key === "ArrowUp") next.height = clamp(next.height - step, 0.08, 1 - next.y);
+      } else {
+        if (event.key === "ArrowRight") next.x = clamp(next.x + step, 0, 1 - next.width);
+        if (event.key === "ArrowLeft") next.x = clamp(next.x - step, 0, 1 - next.width);
+        if (event.key === "ArrowDown") next.y = clamp(next.y + step, 0, 1 - next.height);
+        if (event.key === "ArrowUp") next.y = clamp(next.y - step, 0, 1 - next.height);
+      }
+      setKeyboardArea(next);
+    };
+
     window.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
+    first?.focus({ preventScroll: true });
     return () => {
       sections.forEach((section) => {
         section.removeAttribute("tabindex");
       });
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [tool]);
 
@@ -150,49 +223,88 @@ export function VisitorTools({
     };
   };
 
-  const openDraft = (next: Draft) => {
-    setDraft(next);
-    setText("");
-    setName("");
-    setEmail("");
-    setError(null);
-  };
-
   const onOverlayPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button, a, input, textarea, label")) {
       return;
     }
-    if (tool === "comment") {
-      const hit = sectionFromPoint(event.clientX, event.clientY);
-      if (!hit) {
-        setNotice(siteCopy.commentUnsupported);
-        return;
-      }
-      dragStart.current = { x: hit.x, y: hit.y, sectionId: hit.sectionId };
-      event.currentTarget.setPointerCapture(event.pointerId);
+    if (tool !== "comment") return;
+    const hit = sectionFromPoint(event.clientX, event.clientY);
+    if (!hit) {
+      setNotice(siteCopy.commentUnsupported);
+      return;
     }
+    dragStart.current = {
+      x: hit.x,
+      y: hit.y,
+      sectionId: hit.sectionId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      lastY: event.clientY,
+      scrolling: false,
+    };
+    setSelecting({
+      sectionId: hit.sectionId,
+      x: hit.x,
+      y: hit.y,
+      width: 0.02,
+      height: 0.02,
+    });
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onOverlayPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (tool !== "comment" || !dragStart.current) return;
+    const start = dragStart.current;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    if (
+      event.pointerType === "touch" &&
+      !start.scrolling &&
+      Math.hypot(dx, dy) > 10 &&
+      Math.abs(dy) > Math.abs(dx) * 1.25
+    ) {
+      start.scrolling = true;
+      setSelecting(null);
+    }
+    if (start.scrolling) {
+      window.scrollBy(0, start.lastY - event.clientY);
+      start.lastY = event.clientY;
+      return;
+    }
+    const hit = sectionFromPoint(event.clientX, event.clientY);
+    if (!hit || hit.sectionId !== start.sectionId) return;
+    setSelecting({
+      sectionId: start.sectionId,
+      x: Math.min(start.x, hit.x),
+      y: Math.min(start.y, hit.y),
+      width: Math.max(0.02, Math.abs(hit.x - start.x)),
+      height: Math.max(0.02, Math.abs(hit.y - start.y)),
+    });
   };
 
   const onOverlayPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (tool !== "comment" || !dragStart.current) return;
-    const hit = sectionFromPoint(event.clientX, event.clientY);
     const start = dragStart.current;
     dragStart.current = null;
-    if (!hit || hit.sectionId !== start.sectionId) {
-      openDraft({
-        sectionId: start.sectionId,
-        x: start.x,
-        y: start.y,
-        width: 0.28,
-        height: 0.18,
-      });
+    setSelecting(null);
+    if (start.scrolling) return;
+    const hit = sectionFromPoint(event.clientX, event.clientY);
+    const moved = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
+    if (!hit || hit.sectionId !== start.sectionId || moved < 8) {
+      openDraft(defaultArea(start.sectionId, start.x, start.y));
       return;
     }
     const x = Math.min(start.x, hit.x);
     const y = Math.min(start.y, hit.y);
     const width = Math.max(0.08, Math.abs(hit.x - start.x));
     const height = Math.max(0.08, Math.abs(hit.y - start.y));
-    openDraft({ sectionId: start.sectionId, x, y, width, height });
+    openDraft({
+      sectionId: start.sectionId,
+      x: Math.min(x, 1 - width),
+      y: Math.min(y, 1 - height),
+      width,
+      height,
+    });
   };
 
   const submit = async () => {
@@ -216,7 +328,7 @@ export function VisitorTools({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          page: "/",
+          page: window.location.pathname || "/",
           sectionId: draft.sectionId,
           x: draft.x,
           y: draft.y,
@@ -249,6 +361,7 @@ export function VisitorTools({
         },
       ]);
       setDraft(null);
+      setKeyboardArea(null);
       onTool("select");
     } catch {
       setError(siteCopy.commentFailed);
@@ -285,6 +398,8 @@ export function VisitorTools({
   };
 
   const interactive = tool === "comment";
+  const visibleArea =
+    draft ?? selecting ?? (tool === "comment" ? keyboardArea : null);
 
   const latestReaction = reactions.at(-1);
   const reactionNotice = latestReaction
@@ -299,7 +414,15 @@ export function VisitorTools({
         <div
           className="fixed inset-0 z-30 touch-none"
           onPointerDown={onOverlayPointerDown}
+          onPointerMove={onOverlayPointerMove}
           onPointerUp={onOverlayPointerUp}
+          onPointerCancel={() => {
+            dragStart.current = null;
+            setSelecting(null);
+          }}
+          onWheel={(event) => {
+            window.scrollBy(event.deltaX, event.deltaY);
+          }}
         />
       ) : null}
 
@@ -321,14 +444,15 @@ export function VisitorTools({
         />
       ) : null}
 
-      <PinLayer pins={pins} draft={draft} />
+      <PinLayer pins={pins} draft={visibleArea} selecting={Boolean(selecting)} />
 
       <ReactionPile drops={reactions} />
 
       {tool === "comment" && !draft ? (
-        <p className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 text-[12px] text-[var(--canvas-comment)]">
-          {siteCopy.commentHint}
-        </p>
+        <div className="pointer-events-none fixed left-1/2 top-[calc(var(--navbar-height)+10px)] z-40 w-[min(100%-24px,460px)] -translate-x-1/2 text-center text-[12px] text-[var(--canvas-comment)]">
+          <p>{siteCopy.commentHint}</p>
+          <p className="sr-only">{siteCopy.commentKeyboardHint}</p>
+        </div>
       ) : null}
       {notice || reactionNotice ? (
         <p className="sr-only" role="status">
@@ -410,7 +534,15 @@ export function VisitorTools({
   );
 }
 
-function PinLayer({ pins, draft }: { pins: CommentPin[]; draft: Draft | null }) {
+function PinLayer({
+  pins,
+  draft,
+  selecting = false,
+}: {
+  pins: CommentPin[];
+  draft: Draft | null;
+  selecting?: boolean;
+}) {
   const [boxes, setBoxes] = useState<
     Array<CommentPin & { left: number; top: number; boxW: number; boxH: number; draft: boolean }>
   >([]);
@@ -456,21 +588,35 @@ function PinLayer({ pins, draft }: { pins: CommentPin[]; draft: Draft | null }) 
           className="pointer-events-none fixed z-30"
           style={{ left: pin.left, top: pin.top }}
         >
-          <span className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--canvas-comment)] text-[12px] font-semibold text-white">
-            {pin.draft ? pins.length + 1 : index + 1}
-          </span>
           {pin.draft ? (
             <span
-              className="absolute border border-dashed border-[var(--canvas-comment)]"
+              className="absolute overflow-visible"
               style={{ width: pin.boxW, height: pin.boxH }}
-            />
-          ) : (
-            <span className="absolute left-4 top-3 whitespace-nowrap rounded-md bg-[var(--canvas-comment)] px-2 py-1 text-[12px] text-white">
-              <span className="inline-flex items-center gap-1">
-                {siteCopy.commentSent}
-                <CheckIcon />
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/comment-area-selection.svg"
+                alt=""
+                className="absolute inset-0 h-full w-full"
+              />
+              <span className="comment-shimmer rounded-[4px]" />
+              <span className="absolute -right-3 -top-3 flex size-7 items-center justify-center rounded-full bg-[var(--canvas-comment)] text-[12px] font-semibold text-white">
+                {pins.length + 1}
               </span>
+              {selecting ? <span className="sr-only">Selecting comment area</span> : null}
             </span>
+          ) : (
+            <>
+              <span className="flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--canvas-comment)] text-[12px] font-semibold text-white">
+                {index + 1}
+              </span>
+              <span className="absolute left-4 top-3 whitespace-nowrap rounded-md bg-[var(--canvas-comment)] px-2 py-1 text-[12px] text-white">
+                <span className="inline-flex items-center gap-1">
+                  {siteCopy.commentSent}
+                  <CheckIcon />
+                </span>
+              </span>
+            </>
           )}
         </div>
       ))}
@@ -507,99 +653,183 @@ function CommentComposer({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
-  const [place, setPlace] = useState({ left: 16, top: 120 });
+  const formRef = useRef<HTMLFormElement>(null);
+  const scrolledDraft = useRef<string | null>(null);
+  const [place, setPlace] = useState({
+    left: 16,
+    top: 120,
+    sheet: false,
+    boxW: 300,
+    boxH: 420,
+    area: { left: 16, top: 120, width: 120, height: 80 } as Box,
+  });
+
   useEffect(() => {
     const update = () => {
       const section = document.querySelector<HTMLElement>(
         `[data-comment-section="${draft.sectionId}"]`,
       );
       const rect = section?.getBoundingClientRect();
+      const area = rect
+        ? {
+            left: rect.left + draft.x * rect.width,
+            top: rect.top + draft.y * rect.height,
+            width: Math.max(48, draft.width * rect.width),
+            height: Math.max(32, draft.height * rect.height),
+          }
+        : { left: 16, top: 120, width: 120, height: 80 };
+      const mobile = window.innerWidth < 768;
+      const boxW = mobile ? window.innerWidth - 24 : Math.min(300, window.innerWidth - 24);
+      const boxH = formRef.current?.offsetHeight ?? (mobile ? 360 : 420);
+      const navbar = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--navbar-height"),
+      ) || 68;
+      const next = placeComposer({
+        area,
+        boxW,
+        boxH,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        topReserve: navbar + 8,
+        bottomReserve: 88,
+        mobile,
+      });
+      const draftKey = `${draft.sectionId}:${draft.x}:${draft.y}:${draft.width}:${draft.height}`;
+      if (Math.abs(next.scrollY) > 2 && scrolledDraft.current !== draftKey) {
+        scrolledDraft.current = draftKey;
+        window.scrollBy({
+          top: next.scrollY,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      }
       setPlace({
-        left: rect
-          ? Math.min(window.innerWidth - 320, Math.max(12, rect.left + draft.x * rect.width))
-          : 16,
-        top: rect
-          ? Math.min(window.innerHeight - 460, Math.max(80, rect.top + draft.y * rect.height + 16))
-          : 120,
+        left: next.left,
+        top: next.top,
+        sheet: next.sheet,
+        boxW,
+        boxH,
+        area,
       });
     };
     update();
+    const observer = new ResizeObserver(update);
+    if (formRef.current) observer.observe(formRef.current);
     window.addEventListener("scroll", update, true);
     window.addEventListener("resize", update);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
     };
   }, [draft]);
 
+  useEffect(() => {
+    formRef.current?.querySelector("textarea")?.focus();
+  }, [draft]);
+
+  const line = connector(place.area, {
+    left: place.left,
+    top: place.top,
+    width: place.boxW,
+    height: place.boxH,
+  });
+
   return (
-    <form
-      className="fixed z-[60] w-[min(300px,calc(100vw-24px))] rounded-[12px] border border-[var(--color-border)] bg-white p-3 shadow-lg"
-      style={{ left: place.left, top: place.top }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit();
-      }}
-    >
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-semibold">{siteCopy.commentTitle}</h2>
-          <p className="text-[12px] text-[var(--color-muted-text)]">
-            Pinned to {sectionName(draft.sectionId)}.
-          </p>
+    <>
+      <svg className="pointer-events-none fixed inset-0 z-[55] h-dvh w-screen" aria-hidden>
+        <line
+          x1={line.x1}
+          y1={line.y1}
+          x2={line.x2}
+          y2={line.y2}
+          stroke="#8057d5"
+          strokeWidth="1.5"
+        />
+        <circle cx={line.x1} cy={line.y1} r="3.5" fill="#8057d5" />
+      </svg>
+      <form
+        ref={formRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="comment-composer-title"
+        className={`fixed z-[60] rounded-[12px] border border-[var(--color-border)] bg-white p-3 shadow-lg ${
+          place.sheet ? "inset-x-3 w-auto" : "w-[min(300px,calc(100vw-24px))]"
+        }`}
+        style={
+          place.sheet
+            ? { top: place.top, maxHeight: "calc(100dvh - 120px)", overflow: "auto" }
+            : { left: place.left, top: place.top }
+        }
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+      >
+        <div className="mb-2 flex items-start justify-between gap-2">
+          <div>
+            <h2 id="comment-composer-title" className="text-[15px] font-semibold">
+              {siteCopy.commentTitle}
+            </h2>
+            <p className="text-[12px] text-[var(--color-muted-text)]">{siteCopy.commentPinned}</p>
+          </div>
+          <button
+            type="button"
+            className="text-[18px] leading-none"
+            aria-label={siteCopy.commentClose}
+            onClick={onCancel}
+          >
+            ×
+          </button>
         </div>
-        <button
-          type="button"
-          className="text-[18px] leading-none"
-          aria-label={siteCopy.commentClose}
-          onClick={onCancel}
-        >
-          ×
-        </button>
-      </div>
-      <TextArea
-        label={siteCopy.commentLabel}
-        placeholder={siteCopy.commentPlaceholder}
-        value={text}
-        onChange={(event) => onText(event.target.value)}
-        error={error ?? undefined}
-      />
-      <div className="mt-2 grid gap-2">
-        <TextField
-          label={siteCopy.commentName}
-          placeholder={siteCopy.commentNamePlaceholder}
-          value={name}
-          onChange={(event) => onName(event.target.value)}
+        <TextArea
+          label={siteCopy.commentLabel}
+          placeholder={siteCopy.commentPlaceholder}
+          value={text}
+          onChange={(event) => onText(event.target.value)}
+          error={error ?? undefined}
         />
-        <TextField
-          label={siteCopy.commentEmail}
-          placeholder={siteCopy.commentEmailPlaceholder}
-          hint={siteCopy.commentEmailHelp}
-          value={email}
-          onChange={(event) => onEmail(event.target.value)}
-        />
-      </div>
-      <label className="sr-only">
-        Company
-        <input
-          tabIndex={-1}
-          autoComplete="off"
-          value={website}
-          onChange={(event) => onWebsite(event.target.value)}
-        />
-      </label>
-      <p className="mt-2 text-[12px] leading-4 text-[var(--color-muted-text)]">
-        {siteCopy.commentNote}
-      </p>
-      <div className="mt-3 flex justify-end gap-2">
-        <Button type="button" variant="secondary" size="sm" onClick={onCancel}>
-          {siteCopy.commentCancel}
-        </Button>
-        <Button type="submit" size="sm" loading={posting}>
-          {posting ? siteCopy.commentPosting : siteCopy.commentPost}
-        </Button>
-      </div>
-    </form>
+        <div className="mt-2 grid gap-2">
+          <TextField
+            label={siteCopy.commentName}
+            placeholder={siteCopy.commentNamePlaceholder}
+            value={name}
+            onChange={(event) => onName(event.target.value)}
+          />
+          <TextField
+            label={siteCopy.commentEmail}
+            placeholder={siteCopy.commentEmailPlaceholder}
+            hint={siteCopy.commentEmailHelp}
+            value={email}
+            onChange={(event) => onEmail(event.target.value)}
+          />
+        </div>
+        <label className="sr-only">
+          Company
+          <input
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(event) => onWebsite(event.target.value)}
+          />
+        </label>
+        <p className="mt-2 text-[12px] leading-4 text-[var(--color-muted-text)]">
+          {siteCopy.commentGoesTo}
+        </p>
+        <p className="mt-1 text-[12px] leading-4 text-[var(--color-muted-text)]">
+          {siteCopy.commentNote}
+        </p>
+        <div className="mt-3 flex justify-end gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={onCancel}>
+            {siteCopy.commentCancel}
+          </Button>
+          <Button type="submit" size="sm" loading={posting}>
+            {posting ? siteCopy.commentPosting : siteCopy.commentPost}
+          </Button>
+        </div>
+      </form>
+    </>
   );
 }
 
@@ -622,19 +852,16 @@ function paint(canvas: HTMLCanvasElement, strokes: Stroke[]) {
   }
 }
 
-function clamp(value: number) {
-  return Math.min(1, Math.max(0, value));
+function defaultArea(sectionId: string, x: number, y: number): Draft {
+  return {
+    sectionId,
+    x: Math.min(clamp(x - DEFAULT_WIDTH / 2), 1 - DEFAULT_WIDTH),
+    y: Math.min(clamp(y - DEFAULT_HEIGHT / 2), 1 - DEFAULT_HEIGHT),
+    width: DEFAULT_WIDTH,
+    height: DEFAULT_HEIGHT,
+  };
 }
 
-function sectionName(id: string) {
-  const names: Record<string, string> = {
-    hero: "Home / Canvas",
-    scroll: "The way I work",
-    about: "About me",
-    homebase: "My homebase",
-    projects: "Projects by me",
-    playground: "Playground",
-    footer: "Footer",
-  };
-  return names[id] ?? id;
+function clamp(value: number, min = 0, max = 1) {
+  return Math.min(max, Math.max(min, value));
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 import type { ReactionKind } from "./ReactionPile";
 import type {
   CanvasPhoto,
@@ -39,15 +40,21 @@ export function HomeExperience({
     Array<{ id: string; kind: ReactionKind; x: number }>
   >([]);
 
-  const dropReaction = (kind: ReactionKind, x: number) => {
+  const introDismissed = useSyncExternalStore(
+    subscribeIntro,
+    isIntroDismissed,
+    getIntroServerSnapshot,
+  );
+
+  const dropReaction = (kind: ReactionKind) => {
     setReactions((current) => [
       ...current,
-      { id: crypto.randomUUID(), kind, x },
+      { id: crypto.randomUUID(), kind, x: 0 },
     ]);
   };
 
   return (
-    <div className="home-experience">
+    <div className="home-experience pb-[var(--toolbar-clearance)]">
       <HomeWorkspace
         posts={posts}
         photos={photos}
@@ -62,7 +69,10 @@ export function HomeExperience({
       <Homebase />
       <ProjectsByMe projects={projects} />
       <PlaygroundPreview experiments={experiments} />
-      <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
+      {introDismissed ? (
+        <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
+      ) : null}
+      {introDismissed ? (
       <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
         <FloatingToolbar
           tool={tool}
@@ -74,6 +84,7 @@ export function HomeExperience({
           onReset={() => setZoom(100)}
         />
       </div>
+      ) : null}
     </div>
   );
 }

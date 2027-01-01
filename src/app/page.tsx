@@ -1,7 +1,17 @@
+import { Suspense } from "react";
 import { HomeExperience } from "@/components/home/HomeExperience";
+import { HomeSkeleton } from "@/components/ui/Skeleton";
 import { content } from "@/lib/content";
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <Suspense fallback={<HomeSkeleton />}>
+      <HomePageContent />
+    </Suspense>
+  );
+}
+
+async function HomePageContent() {
   const [posts, photos, socials, projects, experiments] = await Promise.all([
     content.listPosts(),
     content.listCanvasPhotos(),

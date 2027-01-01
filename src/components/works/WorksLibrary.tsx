@@ -3,15 +3,39 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Project } from "@/lib/content";
-import { ArrowUpRight } from "@/components/ui/Icon";
-import { PixelCover } from "@/components/ui/PixelCover";
+import { PixelCover, PlaceholderCaption } from "@/components/ui/PixelCover";
+import {
+  InspectorField,
+  PanelHeading,
+  PanelLabel,
+  PanelRow,
+  WorkspaceChrome,
+} from "@/components/layout/WorkspaceChrome";
 
 const filters = ["All", "Digital product", "Research"] as const;
+const irregular = ["irregular1", "irregular2", "irregular3"] as const;
+
+const featuredCopy: Record<string, { meta: string; summary: string; role: string; category: string; inspector: string }> = {
+  missout: {
+    meta: "Co-founder · Digital product",
+    summary: "Discover and manage student events.",
+    role: "Co-founder · Product design",
+    category: "Digital product",
+    inspector: "Student event discovery and management.",
+  },
+  paradym: {
+    meta: "Digital product · Research",
+    summary: "A better way to work with research insights.",
+    role: "Contributor · Digital product",
+    category: "Digital product · Research",
+    inspector: "A better way to work with research insights.",
+  },
+};
 
 export function WorksLibrary({ projects }: { projects: Project[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
-  const [selected, setSelected] = useState(projects[0]?.slug ?? null);
+  const [selected, setSelected] = useState(projects.find((project) => project.featured)?.slug ?? projects[0]?.slug ?? null);
 
   const visible = useMemo(() => {
     return projects.filter((project) => {
@@ -20,7 +44,8 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
       const matchesFilter =
         filter === "All" ||
         project.category.toLowerCase().includes(filter.toLowerCase()) ||
-        (project.medium ?? "").toLowerCase().includes(filter.toLowerCase());
+        (project.medium ?? "").toLowerCase().includes(filter.toLowerCase()) ||
+        (filter === "Digital product" && project.featured);
       return matchesQuery && matchesFilter;
     });
   }, [filter, projects, query]);
@@ -28,49 +53,89 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
   const featured = visible.filter((project) => project.featured);
   const more = visible.filter((project) => !project.featured);
   const current = projects.find((project) => project.slug === selected) ?? null;
+  const currentCopy = current ? featuredCopy[current.slug] : null;
 
   return (
-    <div className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[220px_minmax(0,1fr)_280px]">
-      <aside className="hidden border-r border-[var(--color-border)] p-5 md:block">
-        <p className="text-[16px] font-semibold">Projects</p>
-        <p className="mt-5 text-[12px] text-[var(--color-muted-text)]">Filter</p>
-        <div className="mt-2 flex flex-col gap-1">
-          {filters.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={`ui-transition rounded-[8px] px-2 py-2 text-left text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${filter === item ? "bg-[var(--color-selection)] font-semibold text-white" : "hover:bg-[var(--color-selection-soft)]"}`}
-              onClick={() => setFilter(item)}
-            >
-              {item === "All" ? "All projects" : item}
-            </button>
-          ))}
+    <WorkspaceChrome
+      canvas
+      left={
+        <div className="flex h-full flex-col">
+          <PanelHeading>Projects</PanelHeading>
+          <PanelLabel>Filter</PanelLabel>
+          <div className="mt-2 flex flex-col gap-1 pb-4">
+            {filters.map((item) => (
+              <PanelRow
+                key={item}
+                selected={filter === item}
+                onClick={() => setFilter(item)}
+              >
+                {item === "All" ? "All projects" : item}
+              </PanelRow>
+            ))}
+          </div>
+          <div className="h-px bg-[var(--color-border)]" />
+          <PanelLabel>Project index</PanelLabel>
+          <div className="mt-2 flex flex-col gap-1">
+            {projects
+              .filter((project) => project.featured)
+              .map((project) => (
+                <PanelRow
+                  key={project.slug}
+                  selected={selected === project.slug}
+                  onClick={() => setSelected(project.slug)}
+                >
+                  {project.title}
+                </PanelRow>
+              ))}
+          </div>
         </div>
-        <p className="mt-6 text-[12px] text-[var(--color-muted-text)]">Project index</p>
-        <div className="mt-2 flex flex-col">
-          {projects.map((project) => (
-            <button
-              key={project.slug}
-              type="button"
-              className={`ui-transition rounded-[8px] px-2 py-2 text-left text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${selected === project.slug ? "bg-[var(--color-selection)] font-semibold text-white" : "hover:bg-[var(--color-selection-soft)]"}`}
-              onClick={() => setSelected(project.slug)}
-            >
-              {project.title}
-            </button>
-          ))}
+      }
+      right={
+        <div>
+          <PanelHeading>Project details</PanelHeading>
+          {current ? (
+            <div className="px-5 pb-6">
+              <h2 className="mt-6 font-[family-name:var(--font-display)] text-[28px] font-bold leading-8">
+                {current.title}
+              </h2>
+              {currentCopy?.role || current.role ? (
+                <InspectorField label="Role">{currentCopy?.role ?? current.role}</InspectorField>
+              ) : null}
+              {currentCopy?.category || current.category ? (
+                <InspectorField label="Category">
+                  {currentCopy?.category ?? current.category}
+                </InspectorField>
+              ) : null}
+              {currentCopy?.inspector || current.summary ? (
+                <InspectorField label="Summary">
+                  {currentCopy?.inspector ?? current.summary}
+                </InspectorField>
+              ) : null}
+              <Link
+                href={`/works/${current.slug}`}
+                className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-[10px] bg-[var(--color-brand)] px-3 text-[14px] font-medium text-white"
+              >
+                Open case study ↗
+              </Link>
+            </div>
+          ) : (
+            <p className="px-5 pt-6 text-[14px] text-[var(--color-muted-text)]">
+              Select a project to see its details.
+            </p>
+          )}
         </div>
-      </aside>
-
-      <main className="px-5 py-8 md:px-8">
+      }
+    >
+      <main data-comment-section="works" className="px-5 py-8 md:px-8 md:py-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-[family-name:var(--font-display)] text-[40px] font-bold md:text-[48px]">
+            <h1 className="font-[family-name:var(--font-display)] text-[40px] font-bold md:text-[44px] md:leading-[53px]">
               Works
             </h1>
-            <p className="mt-2 text-[15px] text-[var(--color-muted-text)]">
-              <span className="md:hidden">Digital products and other finished work.</span>
+            <p className="mt-2 text-[15px] leading-[23px] text-[var(--color-muted-text)]">
+              <span className="md:hidden">Digital products and design projects.</span>
               <span className="hidden md:inline">
-                Digital products, and other things I’ve finished along the way.
+                Digital products and other selected design work.
               </span>
             </p>
           </div>
@@ -79,18 +144,34 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search projects"
             aria-label="Search projects"
-            className="h-11 w-full rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] md:w-[220px]"
+            className="hidden h-[42px] w-[308px] rounded-[10px] border border-[var(--color-border)] bg-white px-3 text-[14px] font-medium text-[var(--color-muted-text)] md:block"
           />
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 md:hidden">
+        <div className="mt-5 flex flex-wrap gap-2">
           {filters.map((item) => (
             <button
               key={item}
               type="button"
-              className={`ui-transition h-11 rounded-full border px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${filter === item ? "border-[var(--color-brand)] bg-[var(--color-brand)] font-semibold text-white" : "border-[var(--color-border-strong)] hover:bg-[var(--color-selection-soft)]"}`}
+              className={`ui-transition h-[38px] rounded-[10px] px-4 text-[14px] font-medium ${
+                filter === item
+                  ? "bg-[var(--color-selection)] text-white"
+                  : "border border-[var(--color-border)] bg-white text-[var(--color-ink)]"
+              }`}
               onClick={() => setFilter(item)}
             >
-              {item}
+              {item === "All" ? (
+                <>
+                  <span className="md:hidden">All</span>
+                  <span className="hidden md:inline">All</span>
+                </>
+              ) : item === "Digital product" ? (
+                <>
+                  <span className="md:hidden">Product</span>
+                  <span className="hidden md:inline">Digital product</span>
+                </>
+              ) : (
+                item
+              )}
             </button>
           ))}
         </div>
@@ -101,12 +182,13 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
           </p>
         ) : null}
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {featured.map((project) => (
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {featured.map((project, index) => (
             <ProjectCard
               key={project.slug}
               project={project}
               selected={project.slug === selected}
+              variant={index % 2 === 0 ? "a" : "b"}
               onSelect={() => setSelected(project.slug)}
             />
           ))}
@@ -114,92 +196,96 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
 
         {more.length > 0 ? (
           <section className="mt-12">
-            <h2 className="text-[28px] font-semibold">More design work</h2>
-            <p className="mt-1 text-[14px] text-[var(--color-muted-text)]">
-              Graphics, packaging, 3D and other work.
+            <h2 className="font-[family-name:var(--font-display)] text-[29px] font-bold">
+              More design work
+            </h2>
+            <p className="mt-1 text-[16px] text-[#70747d]">
+              Graphic design, photography and Behance projects.
             </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {more.map((project) => (
-                <Link
-                  key={project.slug}
-                  href={`/works/${project.slug}`}
-                  className="rounded-[16px] border border-[var(--color-border)] p-4 hover:border-[var(--color-focus)]"
-                >
+            <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {more.map((project, index) => (
+                <Link key={project.slug} href={`/works/${project.slug}`} className="block">
                   <PixelCover
-                    variant="b"
-                    className="h-32 bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]"
+                    variant={irregular[index % irregular.length]}
+                    className="h-[170px] bg-[#c5c8cc]"
                   >
-                    [TODO: {project.title} cover]
+                    {project.coverSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={project.coverSrc}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <>
+                        <span className="absolute inset-0 bg-[#b7bbc0]" />
+                        <PlaceholderCaption>{project.title}</PlaceholderCaption>
+                      </>
+                    )}
                   </PixelCover>
-                  <h3 className="mt-3 text-[18px] font-semibold">{project.title}</h3>
-                  <p className="text-[13px] text-[var(--color-muted-text)]">{project.category}</p>
+                  <h3 className="mt-3 text-[15px] font-semibold">{project.title}</h3>
+                  {project.category ? (
+                    <p className="text-[12px] text-[var(--color-muted-text)]">{project.category}</p>
+                  ) : null}
                 </Link>
               ))}
             </div>
           </section>
         ) : null}
       </main>
-
-      <aside className="hidden border-l border-[var(--color-border)] p-5 md:block">
-        <p className="text-[16px] font-semibold">Project details</p>
-        {current ? (
-          <div className="mt-4">
-            <h2 className="text-[24px] font-semibold">{current.title}</h2>
-            <p className="mt-3 text-[13px] text-[var(--color-muted-text)]">Role</p>
-            <p>{current.role}</p>
-            <p className="mt-3 text-[13px] text-[var(--color-muted-text)]">Category</p>
-            <p>{current.category}</p>
-            <p className="mt-3 text-[13px] text-[var(--color-muted-text)]">Summary</p>
-            <p className="text-[14px] leading-6">{current.summary}</p>
-            <Link
-              href={`/works/${current.slug}`}
-              className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-[var(--color-brand)] px-3 text-[14px] font-medium text-white"
-            >
-              Open case study
-            </Link>
-          </div>
-        ) : (
-          <p className="mt-4 text-[14px] text-[var(--color-muted-text)]">
-            Select a project to see its details.
-          </p>
-        )}
-      </aside>
-    </div>
+    </WorkspaceChrome>
   );
 }
 
 function ProjectCard({
   project,
   selected,
+  variant,
   onSelect,
 }: {
   project: Project;
   selected: boolean;
+  variant: "a" | "b";
   onSelect: () => void;
 }) {
+  const copy = featuredCopy[project.slug];
   return (
-    <article
-      className={`rounded-[16px] border p-3 ${selected ? "border-[var(--canvas-selection)]" : "border-[var(--color-border)]"}`}
-    >
-      <button type="button" className="w-full text-left" onClick={onSelect}>
-        <PixelCover
-          variant="a"
-          className="h-44 bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]"
-        >
-          [TODO: {project.title} cover]
-        </PixelCover>
-      </button>
-      <div className="mt-3 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[24px] font-semibold">{project.title}</h2>
-          <p className="text-[13px] text-[var(--color-muted-text)]">
-            {project.role} · {project.category}
-          </p>
-          <p className="mt-2 text-[14px] leading-6">{project.summary}</p>
+    <article className="relative">
+      {selected ? (
+        <div className="pointer-events-none absolute -inset-1 hidden border-[1.2px] border-[var(--canvas-selection)] md:block">
+          <span className="absolute -left-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
+          <span className="absolute -right-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
+          <span className="absolute -bottom-[4px] -left-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
+          <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
         </div>
-        <Link href={`/works/${project.slug}`} aria-label={`View ${project.title}`}>
-          <ArrowUpRight />
-        </Link>
+      ) : null}
+      <div className="ui-transition rounded-[13px] border border-[var(--color-border)] bg-white p-[11px] hover:border-[var(--color-border-strong)]">
+        <button type="button" className="w-full text-left" onClick={onSelect}>
+          <PixelCover variant={variant} className="h-[180px] bg-[#d5d8dc] md:h-[260px]">
+            <span className="absolute inset-0 bg-[#cfd3d7]" />
+            <PlaceholderCaption>{project.title} cover</PlaceholderCaption>
+          </PixelCover>
+        </button>
+        <div className="mt-3 flex items-start justify-between gap-3 px-1.5 pb-2">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold md:text-[31px] md:leading-[37px]">
+              {project.title}
+            </h2>
+            <p className="mt-1 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+              {copy?.meta ?? `${project.role} · ${project.category}`}
+            </p>
+            <p className="mt-2 hidden text-[15px] leading-[23px] md:block">
+              {copy?.summary ?? project.summary}
+            </p>
+          </div>
+          <Link
+            href={`/works/${project.slug}`}
+            aria-label={`View ${project.title}`}
+            className="pt-1 text-[22px] font-semibold"
+          >
+            ↗
+          </Link>
+        </div>
       </div>
     </article>
   );

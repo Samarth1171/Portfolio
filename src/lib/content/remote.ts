@@ -15,6 +15,11 @@ type ProjectRow = {
   overview: string | null;
   medium: string | null;
   behance_url: string | null;
+  behance_embed_url?: string | null;
+  behance_id?: string | null;
+  cover_path?: string | null;
+  cover_url?: string | null;
+  published_at?: string | null;
 };
 
 function mapProject(row: ProjectRow): Project {
@@ -30,6 +35,11 @@ function mapProject(row: ProjectRow): Project {
     overview: row.overview ?? undefined,
     medium: row.medium ?? undefined,
     behanceUrl: row.behance_url ?? undefined,
+    behanceEmbedUrl: row.behance_embed_url ?? undefined,
+    behanceId: row.behance_id ?? undefined,
+    coverSrc: row.cover_path ?? undefined,
+    coverUrl: row.cover_url ?? undefined,
+    publishedAt: row.published_at ?? undefined,
   };
 }
 

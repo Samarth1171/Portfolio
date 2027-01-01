@@ -1,4 +1,4 @@
-import { localContentRepository } from "@/lib/content/local";
+import { listLocalProjects, localContentRepository } from "@/lib/content/local";
 import type { Experiment, Post, Project } from "@/lib/content/types";
 
 export type CommentRecord = {
@@ -51,7 +51,7 @@ const globalStore = globalThis as { portfolioSample?: SampleState };
 export async function sampleState() {
   if (!globalStore.portfolioSample) {
     const [projects, experiments, posts] = await Promise.all([
-      localContentRepository.listProjects(),
+      Promise.resolve(listLocalProjects()),
       localContentRepository.listExperiments(),
       localContentRepository.listPosts(),
     ]);

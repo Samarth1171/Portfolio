@@ -20,7 +20,7 @@ export function Navbar() {
       <div className="flex h-14 items-stretch md:h-[68px]">
         <Link
           href="/"
-          className="flex min-w-0 shrink-0 items-center gap-2 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] md:w-[246px] md:gap-2.5 md:px-4"
+          className="flex min-w-0 shrink-0 items-center justify-center gap-2.5 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] md:h-[68px] md:w-[246px] md:px-4"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -28,7 +28,7 @@ export function Navbar() {
             alt=""
             width={28}
             height={34}
-            className="hidden h-[34px] w-7 md:block"
+            className="hidden h-[34px] w-7 shrink-0 md:block"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -36,9 +36,9 @@ export function Navbar() {
             alt=""
             width={28}
             height={34}
-            className="h-8 w-7 md:hidden"
+            className="h-8 w-7 shrink-0 md:hidden"
           />
-          <span className="truncate text-[15px] font-medium leading-5 text-[var(--color-ink)] md:text-[16px]">
+          <span className="truncate text-[15px] font-semibold leading-5 text-[var(--color-ink)] md:text-[16px] md:leading-[22px]">
             {siteCopy.name}
           </span>
         </Link>

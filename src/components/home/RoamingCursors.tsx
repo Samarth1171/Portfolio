@@ -99,7 +99,7 @@ export function RoamingCursors() {
       const size = bounds();
       states.forEach((state, index) => {
         const cursor = CURSORS[index];
-        const next = clampPoint(
+        const next = avoidGreeting(
           { x: size.width * cursor.start.x, y: size.height * cursor.start.y },
           index,
           size,
@@ -135,6 +135,36 @@ export function RoamingCursors() {
         }));
     };
 
+    const greetingZone = () => {
+      const canvas = root.parentElement;
+      const greeting = canvas?.querySelector<HTMLElement>("[data-hero-greeting]");
+      if (!canvas || !greeting) return null;
+      const canvasRect = canvas.getBoundingClientRect();
+      const rect = greeting.getBoundingClientRect();
+      return {
+        left: rect.left - canvasRect.left - 18,
+        right: rect.right - canvasRect.left + 18,
+        top: rect.top - canvasRect.top - 16,
+        bottom: rect.bottom - canvasRect.top + 16,
+      };
+    };
+
+    const avoidGreeting = (point: Point, index: number, size: { width: number; height: number }) => {
+      const zone = greetingZone();
+      const cursor = CURSORS[index];
+      if (!zone) return clampPoint(point, index, size);
+      const overlaps =
+        point.x < zone.right &&
+        point.x + cursor.width > zone.left &&
+        point.y < zone.bottom &&
+        point.y + cursor.height > zone.top;
+      if (!overlaps) return clampPoint(point, index, size);
+      const above = zone.top - cursor.height - 8;
+      const below = zone.bottom + 8;
+      const nextY = above > 8 ? above : below;
+      return clampPoint({ x: point.x, y: nextY }, index, size);
+    };
+
     const chooseTarget = (state: CursorState, index: number) => {
       const size = bounds();
       const items = targets();
@@ -145,7 +175,7 @@ export function RoamingCursors() {
             x: 12 + state.rand() * Math.max(24, size.width - CURSORS[index].width - 24),
             y: 12 + state.rand() * Math.max(24, size.height - CURSORS[index].height - 24),
           };
-      const to = clampPoint(raw, index, size);
+      const to = avoidGreeting(raw, index, size);
       const dx = to.x - state.x;
       const dy = to.y - state.y;
       const distance = Math.hypot(dx, dy);
@@ -192,7 +222,7 @@ export function RoamingCursors() {
 
         const t = easeInOut((now - state.started) / state.duration);
         const point = quad(state.from, state.control, state.to, t);
-        const next = clampPoint(point, index, size);
+        const next = avoidGreeting(point, index, size);
         state.x = next.x;
         state.y = next.y;
         paint(index, now);

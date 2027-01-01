@@ -16,14 +16,17 @@ export function FloatingToolbar({
 }: {
   tool: HomeTool;
   onTool: (tool: HomeTool) => void;
-  onReact: (kind: ReactionKind, x: number) => void;
+  onReact: (kind: ReactionKind) => void;
   zoom: number;
   onZoomOut: () => void;
   onZoomIn: () => void;
   onReset: () => void;
 }) {
   return (
-    <div className="pointer-events-auto flex h-[60px] max-w-[calc(100vw-8px)] items-center justify-center gap-0.5 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:gap-1 min-[360px]:px-2 md:h-16 md:max-w-[calc(100vw-16px)] md:gap-1.5 md:px-2.5">
+    <div
+      data-floating-toolbar=""
+      className="pointer-events-auto flex h-[60px] max-w-[calc(100vw-8px)] items-center justify-center gap-0.5 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:gap-1 min-[360px]:px-2 md:h-16 md:max-w-[calc(100vw-16px)] md:gap-1.5 md:px-2.5"
+    >
       <ToolbarButton
         label="Select"
         active={tool === "select"}
@@ -61,20 +64,14 @@ export function FloatingToolbar({
       <ToolbarButton
         label="Leave a thumbs up"
         className="touch-manipulation border border-[var(--color-border)] bg-white"
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onReact("like", rect.left + rect.width / 2);
-        }}
+        onClick={() => onReact("like")}
       >
         <LikeIcon />
       </ToolbarButton>
       <ToolbarButton
         label="Leave a “nerd”"
         className="touch-manipulation w-11 min-w-11 border border-[var(--color-border)] bg-white px-0 min-[360px]:w-auto min-[360px]:px-2"
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onReact("nerd", rect.left + rect.width / 2);
-        }}
+        onClick={() => onReact("nerd")}
       >
         <span className="text-[13px] font-semibold">nerd</span>
       </ToolbarButton>

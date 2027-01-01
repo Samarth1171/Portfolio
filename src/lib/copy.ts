@@ -44,7 +44,11 @@ export const siteCopy = {
   scribbleTool: "Scribble — draw something. Only you can see it.",
   likeTool: "Leave a thumbs up",
   nerdTool: "Leave a “nerd”",
-  commentHint: "Click or drag over an area to pin a comment",
+  commentHint: "Drag a selection area to pin a comment, or click for a default area",
+  commentKeyboardHint:
+    "Use arrow keys to move the area, Shift plus arrows to resize, Enter to comment, Escape to cancel.",
+  commentPinned: "Pinned to your selected area.",
+  commentGoesTo: "Your comment goes to Samarth.",
   commentTitle: "Leave a comment",
   commentClose: "Close comment",
   commentLabel: "Your comment",

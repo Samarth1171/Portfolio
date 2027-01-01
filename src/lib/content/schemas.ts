@@ -14,6 +14,11 @@ export const projectSchema = z.object({
   overview: z.string().optional(),
   medium: z.string().optional(),
   behanceUrl: z.string().url().optional(),
+  behanceEmbedUrl: z.string().url().optional(),
+  behanceId: z.string().optional(),
+  coverSrc: z.string().optional(),
+  coverUrl: z.string().url().optional(),
+  publishedAt: z.string().optional(),
 });
 
 export const experimentSchema = z.object({

@@ -32,11 +32,15 @@ export function BlogPanel({
             {siteCopy.emptyPosts}
           </p>
         ) : (
-          posts.map((post) => (
+          posts.map((post, index) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="ui-transition rounded-[9px] border border-transparent px-2.5 py-2.5 hover:border-[var(--color-border)] hover:bg-[var(--color-paper)]"
+              className={`ui-transition rounded-[9px] px-2.5 py-2.5 hover:border-[var(--color-border)] hover:bg-[var(--color-paper)] ${
+                index === 0
+                  ? "border border-[var(--color-border)] bg-[var(--color-paper)]"
+                  : "border border-transparent"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[14px] font-medium leading-5">{post.title}</p>

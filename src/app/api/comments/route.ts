@@ -30,9 +30,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const stored = await getCommentStore().save(parsed.data);
-    return NextResponse.json({ ok: true, id: stored.id });
-  } catch {
-    return NextResponse.json({ error: "storage" }, { status: 502 });
+    const store = getCommentStore();
+    const stored = await store.save(parsed.data);
+    return NextResponse.json({ ok: true, id: stored.id, storage: store.source });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "storage";
+    return NextResponse.json({ error: "storage", message }, { status: 502 });
   }
 }

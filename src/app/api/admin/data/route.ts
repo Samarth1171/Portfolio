@@ -50,15 +50,21 @@ export async function POST(request: Request) {
   const state = await sampleState();
   if (body.kind === "project" && body.item) {
     const slug = String(body.item.slug || "");
+    const current = state.projects.find((project) => project.slug === slug);
     const next = {
+      ...current,
       slug,
-      title: String(body.item.title || "Untitled"),
+      title: String(body.item.title || current?.title || "Untitled"),
       summary: String(body.item.summary || ""),
-      category: String(body.item.category || "Digital product"),
-      featured: Boolean(body.item.featured),
-      order: Number(body.item.order || state.projects.length + 1),
-      status: (body.item.status as "draft" | "published" | "archived") || "draft",
+      category: String(body.item.category || ""),
+      featured:
+        ["yes", "true", "1"].includes(String(body.item.featured).toLowerCase()) ||
+        body.item.featured === true,
+      order: Number(body.item.order || current?.order || state.projects.length + 1),
+      status: (body.item.status as "draft" | "published" | "archived") || current?.status || "draft",
       behanceUrl: String(body.item.behanceUrl || "") || undefined,
+      behanceEmbedUrl: String(body.item.behanceEmbedUrl || current?.behanceEmbedUrl || "") || undefined,
+      coverSrc: String(body.item.coverSrc || current?.coverSrc || "") || undefined,
       overview: String(body.item.overview || "") || undefined,
     };
     state.projects = [...state.projects.filter((project) => project.slug !== slug), next];

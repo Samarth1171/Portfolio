@@ -12,6 +12,11 @@ export type Project = {
   overview?: string;
   medium?: string;
   behanceUrl?: string;
+  behanceEmbedUrl?: string;
+  behanceId?: string;
+  coverSrc?: string;
+  coverUrl?: string;
+  publishedAt?: string;
 };
 
 export type Experiment = {
