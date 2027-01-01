@@ -9,7 +9,7 @@ type FieldState = {
 };
 
 const fieldClass =
-  "ui-transition w-full rounded-[var(--radius-field)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[11px] text-[14px] font-medium leading-5 text-[var(--color-ink)] placeholder:text-[var(--color-muted-text)] hover:border-[var(--color-focus)] focus:border-[1.5px] focus:border-[var(--canvas-selection)] disabled:bg-[var(--color-paper)] disabled:text-[var(--color-muted-text)]";
+  "ui-transition w-full rounded-[var(--radius-field)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-[11px] text-[14px] font-medium leading-5 text-[var(--color-ink)] placeholder:text-[var(--color-muted-text)] hover:border-[var(--color-focus)] focus:border-[1.5px] focus:border-[var(--canvas-selection)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:bg-[var(--color-paper)] disabled:text-[var(--color-muted-text)]";
 
 export function TextField({
   label,

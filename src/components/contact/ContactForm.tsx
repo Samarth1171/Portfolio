@@ -113,7 +113,7 @@ export function ContactForm() {
             <button
               key={item}
               type="button"
-              className={`h-11 rounded-full border px-3 text-[13px] ${topic === item ? "border-[var(--color-ink)] bg-[var(--color-paper)]" : "border-[var(--color-border)]"}`}
+              className={`ui-transition h-11 rounded-full border px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${topic === item ? "border-[var(--color-brand)] bg-[var(--color-brand)] font-semibold text-white" : "border-[var(--color-border-strong)] hover:bg-[var(--color-selection-soft)]"}`}
               onClick={() => setTopic(item)}
             >
               {item}

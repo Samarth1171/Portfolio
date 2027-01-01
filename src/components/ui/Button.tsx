@@ -33,10 +33,10 @@ function classes(variant: Variant, size: Size, disabled: boolean, className?: st
     variant === "primary" &&
       "bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-pressed)]",
     variant === "secondary" &&
-      "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-selection-soft)] active:bg-[var(--color-canvas)]",
+      "border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-selection-soft)] active:bg-[var(--color-canvas)]",
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)]",
     disabled &&
-      "pointer-events-none border-[var(--color-border)] bg-[var(--color-disabled)] text-[var(--color-muted-text)] hover:bg-[var(--color-disabled)]",
+      "pointer-events-none border-[var(--color-border)] bg-[var(--color-disabled)] text-[var(--color-success)] hover:bg-[var(--color-disabled)]",
     className,
   );
 }

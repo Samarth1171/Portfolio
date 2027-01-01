@@ -28,9 +28,8 @@ export function Tabs({
             className={cn(
               "ui-transition rounded-[var(--radius-sm)] px-2.5 py-1.5 text-[14px] font-medium leading-5",
               selected
-                ? "bg-[var(--color-canvas)] text-[var(--color-ink)]"
-                : "text-[var(--color-muted-text)] hover:bg-[var(--color-selection-soft)] hover:text-[var(--color-ink)]",
-              "active:bg-[var(--color-paper)]",
+                ? "bg-[var(--color-selection)] font-semibold text-white active:bg-[var(--color-selection-pressed)]"
+                : "text-[var(--color-muted-text)] hover:bg-[var(--color-selection-soft)] hover:text-[var(--color-ink)] active:bg-[var(--color-paper)]",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
             )}
             onClick={() => onChange(tab.id)}

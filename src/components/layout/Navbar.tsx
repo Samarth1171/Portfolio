@@ -19,7 +19,7 @@ export function Navbar() {
       <div className="flex h-14 items-stretch md:h-[68px]">
         <Link
           href="/"
-          className="flex min-w-0 shrink-0 items-center gap-2 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 md:w-[246px] md:gap-2.5 md:px-4"
+          className="flex min-w-0 shrink-0 items-center gap-2 border-r border-[var(--color-border)] bg-[var(--color-surface)] px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] md:w-[246px] md:gap-2.5 md:px-4"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

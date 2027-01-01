@@ -72,7 +72,7 @@ export function ScrollWork() {
             <p
               key={word}
               className="font-[family-name:var(--font-display)] text-[56px] font-bold leading-[1.1] md:text-[120px] md:leading-[132px]"
-              style={{ color: index === active ? "#171719" : "#94999e" }}
+              style={{ color: index === active ? "#171719" : "#6f7378" }}
             >
               {word}
             </p>

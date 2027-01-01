@@ -400,7 +400,7 @@ export function VisitorTools({
       ) : null}
 
       {tool === "scribble" ? (
-        <p className="pointer-events-none fixed left-4 top-[calc(var(--navbar-height)+12px)] z-40 text-[12px] text-[var(--canvas-selection)] md:left-7">
+        <p className="pointer-events-none fixed left-4 top-[calc(var(--navbar-height)+12px)] z-40 text-[12px] text-[var(--color-ink)] md:left-7">
           <span className="md:hidden">{siteCopy.scribbleHelpMobile}</span>
           <span className="hidden md:inline">{siteCopy.scribbleHelp}</span>
         </p>

@@ -23,8 +23,8 @@ export default function DesignSystemPage() {
           ["Canvas", "#F2F3F4", "var(--color-canvas)"],
           ["Border", "#DDDFE2", "var(--color-border)"],
           ["Ink", "#171719", "var(--color-ink)"],
-          ["Selection", "#0D99FF", "var(--canvas-selection)"],
-          ["Comment", "#8057D5", "var(--canvas-comment)"],
+          ["Selection", "#0073E4", "var(--canvas-selection)"],
+          ["Comment", "#7F56D4", "var(--canvas-comment)"],
           ["Samarth cursor", "#8A3434", "var(--canvas-samarth)"],
         ].map(([name, hex, color]) => (
           <div key={name}>

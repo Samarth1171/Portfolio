@@ -15,7 +15,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[9px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3",
+        "rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-3",
         interactive &&
           "ui-transition cursor-pointer hover:bg-[var(--color-paper)] active:bg-[var(--color-canvas)]",
         selected && "border-[var(--canvas-selection)] bg-[var(--color-paper)]",

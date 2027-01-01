@@ -53,7 +53,8 @@ export function HomeWorkspace({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState("details");
   const [mobileSheet, setMobileSheet] = useState<"blogs" | "details" | null>(null);
-  const [fit, setFit] = useState({ hero: 1, world: 0.55 });
+  const [fit, setFit] = useState({ hero: 1, world: 0.55, width: 0, height: 0 });
+  const [phoneLayout, setPhoneLayout] = useState(false);
   const canvasRef = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
     null,
@@ -67,12 +68,20 @@ export function HomeWorkspace({
       setFit({
         hero: Math.min((width - 28) / 820, (height - 180) / 760, 1),
         world: Math.min((width - 16) / WORLD.width, (height - 96) / WORLD.height),
+        width,
+        height,
       });
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
-    return () => observer.disconnect();
+    const onViewport = () => setPhoneLayout(window.innerWidth < 768);
+    onViewport();
+    window.addEventListener("resize", onViewport);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", onViewport);
+    };
   }, []);
 
   const selected = useMemo(
@@ -82,6 +91,9 @@ export function HomeWorkspace({
 
   const zoomedOut = zoom <= 75;
   const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
+  const mobileHero = phoneLayout && !zoomedOut && fit.height > 0;
+  const greetingY = fit.height / 2 - (WORLD.height / 2 - 250) * scale;
+  const heroShiftY = mobileHero ? 140 - greetingY : 0;
 
   const enter = useCallback(() => {
     dismissIntro();
@@ -223,7 +235,7 @@ export function HomeWorkspace({
                 style={{
                   width: WORLD.width,
                   height: WORLD.height,
-                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${scale})`,
+                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y + heroShiftY}px)) scale(${scale})`,
                 }}
               >
                 {photos.map((photo) => (

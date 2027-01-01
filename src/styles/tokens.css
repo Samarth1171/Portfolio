@@ -8,8 +8,9 @@
   --palette-chrome: #ffffff;
   --palette-canvas: #f2f3f4;
   --palette-ink: #171719;
-  --palette-subtle: #717176;
+  --palette-subtle: #656569;
   --palette-line: #dddfe2;
+  --palette-line-strong: #8b8c8e;
   --palette-maroon: #212123;
   --palette-maroon-hover: #343437;
   --palette-maroon-press: #111113;
@@ -32,6 +33,7 @@
   --color-ink: var(--palette-ink);
   --color-muted-text: var(--palette-subtle);
   --color-border: var(--palette-line);
+  --color-border-strong: var(--palette-line-strong);
   --color-brand: var(--palette-maroon);
   --color-brand-hover: var(--palette-maroon-hover);
   --color-brand-pressed: var(--palette-maroon-press);
@@ -48,8 +50,8 @@
   --color-focus: #303136;
 
   /* Portfolio / Canvas accents */
-  --canvas-selection: #0d99ff;
-  --canvas-comment: #8057d5;
+  --canvas-selection: #0073e4;
+  --canvas-comment: #7f56d4;
   --canvas-samarth: #8a3434;
   --canvas-dot: #d5d7db;
 

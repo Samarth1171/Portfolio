@@ -37,7 +37,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
             <button
               key={item}
               type="button"
-              className={`rounded-[8px] px-2 py-2 text-left text-[14px] ${filter === item ? "bg-[var(--color-paper)] font-medium" : ""}`}
+              className={`ui-transition rounded-[8px] px-2 py-2 text-left text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${filter === item ? "bg-[var(--color-selection)] font-semibold text-white" : "hover:bg-[var(--color-selection-soft)]"}`}
               onClick={() => setFilter(item)}
             >
               {item === "All" ? "All projects" : item}
@@ -50,7 +50,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
             <button
               key={project.slug}
               type="button"
-              className="rounded-[8px] px-2 py-2 text-left text-[14px] hover:bg-[var(--color-paper)]"
+              className={`ui-transition rounded-[8px] px-2 py-2 text-left text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${selected === project.slug ? "bg-[var(--color-selection)] font-semibold text-white" : "hover:bg-[var(--color-selection-soft)]"}`}
               onClick={() => setSelected(project.slug)}
             >
               {project.title}
@@ -85,7 +85,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
             <button
               key={item}
               type="button"
-              className={`h-11 rounded-full border px-3 text-[13px] ${filter === item ? "border-[var(--color-ink)]" : "border-[var(--color-border)]"}`}
+              className={`ui-transition h-11 rounded-full border px-3 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${filter === item ? "border-[var(--color-brand)] bg-[var(--color-brand)] font-semibold text-white" : "border-[var(--color-border-strong)] hover:bg-[var(--color-selection-soft)]"}`}
               onClick={() => setFilter(item)}
             >
               {item}

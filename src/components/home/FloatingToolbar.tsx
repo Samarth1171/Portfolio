@@ -29,13 +29,7 @@ export function FloatingToolbar({
         active={tool === "select"}
         onClick={() => onTool("select")}
       >
-        <Icon
-          src={
-            tool === "select"
-              ? "/assets/icons/pointer-active.svg"
-              : "/assets/icons/pointer.svg"
-          }
-        />
+        <Icon src="/assets/icons/pointer.svg" />
       </ToolbarButton>
       <ToolbarButton
         label="Pan the canvas"
