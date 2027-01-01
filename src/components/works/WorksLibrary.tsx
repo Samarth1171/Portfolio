@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Project } from "@/lib/content";
 import { ArrowUpRight } from "@/components/ui/Icon";
+import { PixelCover } from "@/components/ui/PixelCover";
 
 const filters = ["All", "Digital product", "Research"] as const;
 
@@ -124,9 +125,12 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
                   href={`/works/${project.slug}`}
                   className="rounded-[16px] border border-[var(--color-border)] p-4 hover:border-[var(--color-focus)]"
                 >
-                  <div className="flex h-32 items-center justify-center rounded-[12px] bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]">
+                  <PixelCover
+                    variant="b"
+                    className="h-32 bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]"
+                  >
                     [TODO: {project.title} cover]
-                  </div>
+                  </PixelCover>
                   <h3 className="mt-3 text-[18px] font-semibold">{project.title}</h3>
                   <p className="text-[13px] text-[var(--color-muted-text)]">{project.category}</p>
                 </Link>
@@ -178,9 +182,12 @@ function ProjectCard({
       className={`rounded-[16px] border p-3 ${selected ? "border-[var(--canvas-selection)]" : "border-[var(--color-border)]"}`}
     >
       <button type="button" className="w-full text-left" onClick={onSelect}>
-        <div className="flex h-44 items-center justify-center rounded-[12px] bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]">
+        <PixelCover
+          variant="a"
+          className="h-44 bg-[var(--color-paper)] text-[13px] text-[var(--color-muted-text)]"
+        >
           [TODO: {project.title} cover]
-        </div>
+        </PixelCover>
       </button>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>

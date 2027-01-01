@@ -94,7 +94,7 @@ export function HomeWorkspace({
   const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
   const mobileHero = phoneLayout && !zoomedOut && fit.height > 0;
   const greetingY = fit.height / 2 - (WORLD.height / 2 - 250) * scale;
-  const heroShiftY = mobileHero ? 140 - greetingY : 0;
+  const heroShiftY = mobileHero ? (fit.height < 760 ? 104 : 140) - greetingY : 0;
 
   const enter = useCallback(() => {
     dismissIntro();
@@ -252,7 +252,11 @@ export function HomeWorkspace({
                   />
                 ))}
 
-                <HeroMark selected={!zoomedOut && !selectedId} scale={scale} />
+                <HeroMark
+                  selected={!zoomedOut && !selectedId}
+                  scale={scale}
+                  compact={phoneLayout}
+                />
               </div>
             </div>
 
@@ -305,13 +309,31 @@ export function HomeWorkspace({
   );
 }
 
-function HeroMark({ selected, scale }: { selected: boolean; scale: number }) {
+function HeroMark({
+  selected,
+  scale,
+  compact,
+}: {
+  selected: boolean;
+  scale: number;
+  compact: boolean;
+}) {
+  const boost = 1 / Math.max(scale, 0.2);
+  const greetingSize = (compact ? 22 : 28) * boost;
+  const taglineSize = (compact ? 24 : 28) * boost;
   return (
     <div
       className="absolute left-1/2 top-[250px] w-[760px] -translate-x-1/2"
       onClick={(event) => event.stopPropagation()}
     >
-      <p className="mb-6 text-center text-[22px] font-semibold text-[var(--color-muted-text)] md:text-[25px]">
+      <p
+        className="text-center font-semibold text-[var(--color-muted-text)]"
+        style={{
+          fontSize: greetingSize,
+          lineHeight: 1.25,
+          marginBottom: 24 * boost,
+        }}
+      >
         {siteCopy.greeting}
       </p>
       <div className="relative">
@@ -346,7 +368,14 @@ function HeroMark({ selected, scale }: { selected: boolean; scale: number }) {
           760 × 414
         </div>
       ) : null}
-      <p className="mt-6 text-center font-[family-name:var(--font-display)] text-[24px] font-bold leading-8 text-[var(--color-ink)] md:text-[28px]">
+      <p
+        className="text-center font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
+        style={{
+          marginTop: 24 * boost,
+          fontSize: taglineSize,
+          lineHeight: 1.2,
+        }}
+      >
         <span className="md:hidden">
           Learning through
           <br />

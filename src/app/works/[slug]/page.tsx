@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PixelCover } from "@/components/ui/PixelCover";
 import { BehanceEmbed } from "@/components/works/BehanceEmbed";
 import { content } from "@/lib/content";
 
@@ -37,9 +38,12 @@ export default async function WorkDetailPage({
       <p className="mt-2 text-[14px] text-[var(--color-muted-text)]">
         {project.role} · {project.category}
       </p>
-      <div className="mt-6 flex h-56 items-center justify-center rounded-[16px] bg-[var(--color-paper)] text-[14px] text-[var(--color-muted-text)]">
+      <PixelCover
+        variant="a"
+        className="mt-6 h-56 bg-[var(--color-paper)] text-[14px] text-[var(--color-muted-text)]"
+      >
         [TODO: cover image and caption]
-      </div>
+      </PixelCover>
       <section className="mt-8">
         <h2 className="text-[22px] font-semibold">Overview</h2>
         <p className="mt-2 leading-7">

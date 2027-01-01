@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@/components/ui/Icon";
+import { PixelCover } from "@/components/ui/PixelCover";
 import type { Experiment, Project, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
 
@@ -210,22 +211,18 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
               className="grid overflow-hidden rounded-[16px] border border-[var(--color-border)] md:grid-cols-2"
             >
               <div
-                className={`relative flex min-h-[220px] items-center justify-center ${index % 2 === 1 ? "md:order-2" : ""}`}
-                style={{ background: index % 2 === 0 ? "#d9ecff" : "#efe4ff" }}
+                className={`flex min-h-[220px] items-center justify-center p-5 ${index % 2 === 1 ? "md:order-2" : ""}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={
-                    index % 2 === 0
-                      ? "/assets/home/project-mask-a.svg"
-                      : "/assets/home/project-mask-b.svg"
-                  }
-                  alt=""
-                  className="h-40 w-56 object-contain"
-                />
-                <span className="absolute left-4 top-4 text-[12px] text-[var(--color-muted-text)]">
-                  [TODO: {project.title} cover]
-                </span>
+                <PixelCover
+                  variant={index % 2 === 0 ? "a" : "b"}
+                  className="h-40 w-full max-w-[320px] text-[13px] text-[var(--color-muted-text)]"
+                >
+                  <span
+                    className="absolute inset-0"
+                    style={{ background: index % 2 === 0 ? "#d9ecff" : "#efe4ff" }}
+                  />
+                  <span className="relative">[TODO: {project.title} cover]</span>
+                </PixelCover>
               </div>
               <div className="flex flex-col justify-center gap-3 p-6">
                 <p className="text-[12px] text-[var(--color-muted-text)]">
@@ -302,92 +299,100 @@ export function PlaygroundPreview({ experiments }: { experiments: Experiment[] }
 }
 
 export function SiteFooter({ socials }: { socials: SocialLink[] }) {
+  const links = socials.filter((link) => link.url);
   return (
-    <footer data-comment-section="footer" className="overflow-x-clip bg-white pb-28 pt-8">
-      <div className="flex flex-wrap justify-center gap-3 px-6">
-        {siteCopy.footerTags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-full border border-[var(--color-border)] px-3 py-1 text-[13px]"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-      <div className="relative mt-4 overflow-x-clip">
+    <footer data-comment-section="footer" className="bg-white pb-28">
+      <div className="relative hidden md:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/assets/footer-sunflower-strip.svg"
           alt=""
-          className="mx-auto hidden h-auto w-full max-w-[1440px] md:block"
+          className="block h-auto w-full"
         />
-        <div className="flex items-end justify-center px-1 md:hidden">
-          {[
-            "/assets/footer-sunflower-01-left-cropped.svg",
-            "/assets/footer-sunflower-02-bloom.svg",
-            "/assets/footer-sunflower-03-small.svg",
-            "/assets/footer-sunflower-04-right-cropped.svg",
-          ].map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={src}
-              src={src}
-              alt=""
-              className="-mx-3 h-auto w-[30%] max-w-[140px]"
-              style={{ marginBottom: index % 2 === 0 ? 0 : 10 }}
-            />
-          ))}
-        </div>
+        <span className="absolute left-[12%] top-[15%] -rotate-6 rounded-full bg-[#7ddea0] px-4 py-2 text-[15px] font-medium text-[var(--color-ink)]">
+          {siteCopy.footerTags[0]}
+        </span>
+        <span className="absolute right-[10%] top-[4%] rotate-6 rounded-full bg-[#f3b6e4] px-4 py-2 text-[15px] font-medium text-[var(--color-ink)]">
+          {siteCopy.footerTags[1]}
+        </span>
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-10 md:grid-cols-[minmax(0,1.2fr)_180px_180px] md:px-16">
+
+      <div className="mx-auto hidden max-w-[1440px] border-t border-[var(--color-border)] px-16 pb-8 pt-10 md:grid md:grid-cols-[minmax(0,1.4fr)_180px_200px] md:gap-10">
         <div>
-          <h2 className="text-[28px] font-semibold leading-9 md:text-[31px]">
-            {siteCopy.footerHeading}
-          </h2>
-          <p className="mt-2 text-[15px] leading-6 text-[var(--color-muted-text)] md:text-[17px]">
+          <h2 className="text-[31px] font-semibold leading-9">{siteCopy.footerHeading}</h2>
+          <p className="mt-3 text-[16px] leading-6 text-[var(--color-muted-text)]">
             {siteCopy.footerContext}
           </p>
-          <div className="mt-5">
-            <Button href="/contact">{siteCopy.sayHi}</Button>
+          <div className="mt-6">
+            <Button href="/contact">
+              {siteCopy.workWithMe}
+              <ArrowUpRight />
+            </Button>
           </div>
         </div>
         <div>
           <p className="text-[16px] font-semibold">{siteCopy.footerNav}</p>
-          <div className="mt-3 flex flex-col items-start gap-2 text-[15px]">
-            {[
-              ["/", "Home"],
-              ["/works", "Works"],
-              ["/playground", "Playground"],
-              ["/about", "About"],
-              ["/contact", "Contact"],
-            ].map(([href, label]) => (
+          <div className="mt-3 flex flex-col items-start gap-2">
+            {footerPages.map(([href, label]) => (
               <a
                 key={href}
                 href={href}
-                className="text-[var(--color-muted-text)] hover:text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                className="inline-flex min-h-11 items-center rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] text-[var(--color-ink)] hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
               >
                 {label}
               </a>
             ))}
           </div>
         </div>
-        <div className="flex flex-col items-start gap-2">
-          {socials.map((link) =>
-            link.url ? (
-              <Button key={link.platform} href={link.url} variant="secondary" size="sm">
+        <div>
+          <p className="text-[16px] font-semibold">Elsewhere</p>
+          <div className="mt-3 flex flex-col items-start gap-2">
+            {links.map((link) => (
+              <Button key={link.platform} href={link.url!} variant="secondary" size="sm">
                 {link.label}
                 <ArrowUpRight />
               </Button>
-            ) : null,
-          )}
+            ))}
+          </div>
         </div>
       </div>
-      <p className="px-4 text-center font-[family-name:var(--font-display)] text-[clamp(42px,12vw,168px)] font-bold leading-[0.9] tracking-[-0.04em]">
-        Samarth Saluja
+
+      <div className="px-5 pt-8 md:hidden">
+        <div className="border-t border-[var(--color-border)] pt-7">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-[28px] font-semibold leading-9">{siteCopy.footerHeading}</h2>
+              <div className="mt-5">
+                <Button href="/contact">
+                  {siteCopy.sayHi}
+                  <ArrowUpRight />
+                </Button>
+              </div>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/footer-sunflower-mobile.svg"
+              alt=""
+              className="h-[150px] w-[150px] shrink-0"
+            />
+          </div>
+        </div>
+      </div>
+
+      <p className="px-4 pt-8 text-center font-[family-name:var(--font-display)] text-[clamp(64px,18vw,92px)] font-bold leading-[0.95] tracking-[-0.04em] md:px-8 md:pt-2 md:text-[clamp(72px,11vw,168px)] md:leading-[1.05]">
+        <span className="md:hidden">
+          Samarth
+          <br />
+          Saluja
+        </span>
+        <span className="hidden md:inline">Samarth Saluja</span>
       </p>
-      <div className="mt-6 flex items-center justify-between border-t border-[var(--color-border)] px-6 py-4 text-[13px] text-[var(--color-muted-text)] md:px-16">
+      <div className="mx-5 mt-6 flex items-center justify-between border-t border-[var(--color-border)] py-4 text-[13px] text-[var(--color-muted-text)] md:mx-16">
         <span>© {new Date().getFullYear()} Samarth Saluja</span>
-        <a href="#content" className="inline-flex items-center gap-1 text-[var(--color-ink)] hover:underline">
+        <a
+          href="#content"
+          className="inline-flex min-h-11 items-center gap-1 text-[var(--color-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+        >
           {siteCopy.backToTop}
           <ArrowUp />
         </a>
@@ -395,6 +400,14 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
     </footer>
   );
 }
+
+const footerPages = [
+  ["/", "Home"],
+  ["/works", "Works"],
+  ["/playground", "Playground"],
+  ["/about", "About"],
+  ["/contact", "Contact"],
+] as const;
 
 function Handle({ className }: { className: string }) {
   return (

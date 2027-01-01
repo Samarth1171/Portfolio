@@ -1,4 +1,4 @@
-export function ArrowUpRight({ className = "size-3.5" }: { className?: string }) {
+export function ArrowUpRight({ className = "size-4" }: { className?: string }) {
   return (
     <svg
       aria-hidden
@@ -6,12 +6,12 @@ export function ArrowUpRight({ className = "size-3.5" }: { className?: string })
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M4.5 11.5 11.5 4.5" />
-      <path d="M6.2 4.5h5.3v5.3" />
+      <path d="M4 12 12 4" />
+      <path d="M6.5 4H12v5.5" />
     </svg>
   );
 }
