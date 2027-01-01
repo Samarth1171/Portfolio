@@ -1,12 +1,14 @@
 "use client";
 
 import { ToolbarButton } from "@/components/ui/ToolbarButton";
+import type { ReactionKind } from "./ReactionPile";
 
-export type HomeTool = "select" | "pan" | "comment" | "scribble" | "like" | "nerd";
+export type HomeTool = "select" | "pan" | "comment" | "scribble";
 
 export function FloatingToolbar({
   tool,
   onTool,
+  onReact,
   zoom,
   onZoomOut,
   onZoomIn,
@@ -14,6 +16,7 @@ export function FloatingToolbar({
 }: {
   tool: HomeTool;
   onTool: (tool: HomeTool) => void;
+  onReact: (kind: ReactionKind, x: number) => void;
   zoom: number;
   onZoomOut: () => void;
   onZoomIn: () => void;
@@ -63,17 +66,21 @@ export function FloatingToolbar({
       <span className="mx-1 hidden h-7 w-px bg-[var(--color-border)] sm:block" />
       <ToolbarButton
         label="Leave a 👍"
-        active={tool === "like"}
-        className="border border-[var(--color-border)] bg-[var(--color-surface)]"
-        onClick={() => onTool(tool === "like" ? "select" : "like")}
+        className="touch-manipulation border border-[var(--color-border)] bg-[var(--color-surface)]"
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onReact("like", rect.left + rect.width / 2);
+        }}
       >
         <Icon src="/assets/icons/like.svg" />
       </ToolbarButton>
       <ToolbarButton
         label="Leave a “nerd”"
-        active={tool === "nerd"}
-        className="border border-[var(--color-border)] bg-[var(--color-surface)]"
-        onClick={() => onTool(tool === "nerd" ? "select" : "nerd")}
+        className="touch-manipulation border border-[var(--color-border)] bg-[var(--color-surface)]"
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onReact("nerd", rect.left + rect.width / 2);
+        }}
       >
         <span className="text-[13px] font-semibold">nerd</span>
       </ToolbarButton>

@@ -41,9 +41,11 @@ const PEN_COLORS = ["#0d99ff", "#8057d5", "#8a3434", "#171719"];
 export function VisitorTools({
   tool,
   onTool,
+  reactions,
 }: {
   tool: HomeTool;
   onTool: (tool: HomeTool) => void;
+  reactions: Array<{ id: string; kind: ReactionKind; x: number }>;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [pins, setPins] = useState<CommentPin[]>([]);
@@ -56,9 +58,6 @@ export function VisitorTools({
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [color, setColor] = useState(PEN_COLORS[0]);
   const [size, setSize] = useState(2);
-  const [reactions, setReactions] = useState<
-    Array<{ id: string; kind: ReactionKind; x: number }>
-  >([]);
   const [notice, setNotice] = useState<string | null>(null);
   const dragStart = useRef<{ x: number; y: number; sectionId: string } | null>(null);
   const drawing = useRef(false);
@@ -170,18 +169,6 @@ export function VisitorTools({
       }
       dragStart.current = { x: hit.x, y: hit.y, sectionId: hit.sectionId };
       event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    if (tool === "like" || tool === "nerd") {
-      setReactions((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          kind: tool,
-          x: event.clientX,
-        },
-      ]);
-      setNotice(tool === "like" ? siteCopy.likeSaved : siteCopy.nerdSaved);
-      onTool("select");
     }
   };
 
@@ -296,7 +283,14 @@ export function VisitorTools({
     drawing.current = false;
   };
 
-  const interactive = tool === "comment" || tool === "like" || tool === "nerd";
+  const interactive = tool === "comment";
+
+  const latestReaction = reactions.at(-1);
+  const reactionNotice = latestReaction
+    ? latestReaction.kind === "like"
+      ? siteCopy.likeSaved
+      : siteCopy.nerdSaved
+    : null;
 
   return (
     <>
@@ -335,14 +329,9 @@ export function VisitorTools({
           {siteCopy.commentHint}
         </p>
       ) : null}
-      {tool === "like" || tool === "nerd" ? (
-        <p className="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
-          {siteCopy.reactionHint}
-        </p>
-      ) : null}
-      {notice ? (
+      {notice || reactionNotice ? (
         <p className="sr-only" role="status">
-          {notice}
+          {notice ?? reactionNotice}
         </p>
       ) : null}
 

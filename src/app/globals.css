@@ -87,11 +87,6 @@ body[data-home-tool="scribble"] {
   cursor: crosshair;
 }
 
-body[data-home-tool="like"],
-body[data-home-tool="nerd"] {
-  cursor: url("/assets/cursors/pointer-samarth.svg") 1 1, pointer;
-}
-
 .canvas-dots {
   background-color: var(--color-canvas);
   background-image: url("/assets/from-context/59106cdcd932e019.svg");

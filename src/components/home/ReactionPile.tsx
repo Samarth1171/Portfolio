@@ -46,14 +46,17 @@ export function ReactionPile({
       ...fresh.map((drop) => ({
         id: drop.id,
         kind: drop.kind,
-        x: Math.min(window.innerWidth - 90, Math.max(16, drop.x - 48)),
+        x: Math.min(
+          window.innerWidth - (drop.kind === "like" ? 92 : 136),
+          Math.max(16, drop.x - (drop.kind === "like" ? 42 : 64)),
+        ),
         y: reduced.current ? window.innerHeight - 180 : -80,
         vx: reduced.current ? 0 : (Math.random() - 0.5) * 2.2,
         vy: reduced.current ? 0 : 1.5,
         rot: reduced.current ? 0 : (Math.random() - 0.5) * 18,
         vr: reduced.current ? 0 : (Math.random() - 0.5) * 4,
-        w: drop.kind === "like" ? 92 : 128,
-        h: drop.kind === "like" ? 92 : 64,
+        w: drop.kind === "like" ? 84 : 128,
+        h: drop.kind === "like" ? 84 : 64,
         born: now,
         opacity: 1,
       })),
@@ -81,16 +84,17 @@ export function ReactionPile({
           block.rot += block.vr;
           block.vx *= 0.995;
           block.vr *= 0.99;
-          if (block.x < 8) {
-            block.x = 8;
+          const inset = block.kind === "like" ? block.w * 0.08 : 0;
+          if (block.x + inset < 8) {
+            block.x = 8 - inset;
             block.vx = Math.abs(block.vx) * 0.4;
           }
-          if (block.x + block.w > width - 8) {
-            block.x = width - 8 - block.w;
+          if (block.x + block.w - inset > width - 8) {
+            block.x = width - 8 - block.w + inset;
             block.vx = -Math.abs(block.vx) * 0.4;
           }
-          if (block.y + block.h > floor) {
-            block.y = floor - block.h;
+          if (block.y + block.h - inset > floor) {
+            block.y = floor - block.h + inset;
             block.vy = block.vy > 1.2 ? -block.vy * 0.28 : 0;
             block.vx *= 0.86;
             block.vr *= 0.7;
@@ -122,7 +126,11 @@ export function ReactionPile({
         return (
           <div
             key={block.id}
-            className="absolute flex items-center justify-center rounded-[18px] border border-[var(--color-border)] bg-white shadow-[0_10px_24px_rgba(23,23,25,0.12)]"
+            className={
+              block.kind === "like"
+                ? "absolute flex items-center justify-center"
+                : "absolute flex items-center justify-center rounded-[18px] border border-[var(--color-border)] bg-white shadow-[0_10px_24px_rgba(23,23,25,0.12)]"
+            }
             style={{
               width: block.w,
               height: block.h,
@@ -131,8 +139,16 @@ export function ReactionPile({
             }}
           >
             {block.kind === "like" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/assets/icons/like.svg" alt="" width={56} height={56} />
+              <span
+                className="block leading-none"
+                style={{
+                  fontSize: 76,
+                  fontFamily:
+                    '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
+                }}
+              >
+                👍
+              </span>
             ) : (
               <span className="font-[family-name:var(--font-display)] text-[32px] font-bold">
                 nerd
@@ -146,6 +162,14 @@ export function ReactionPile({
 }
 
 function separate(a: Block, b: Block) {
+  if (a.kind === "like" && b.kind === "like") {
+    separateCircles(a, b);
+    return;
+  }
+  if (a.kind === "like" || b.kind === "like") {
+    separateCircleBox(a.kind === "like" ? a : b, a.kind === "like" ? b : a);
+    return;
+  }
   const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
   if (overlapX <= 0 || overlapY <= 0) return;
@@ -172,4 +196,56 @@ function separate(a: Block, b: Block) {
       b.vy = Math.min(b.vy, 0);
     }
   }
+}
+
+function circleOf(block: Block) {
+  return {
+    x: block.x + block.w / 2,
+    y: block.y + block.h / 2,
+    r: block.w * 0.42,
+  };
+}
+
+function separateCircles(a: Block, b: Block) {
+  const ca = circleOf(a);
+  const cb = circleOf(b);
+  const dx = cb.x - ca.x;
+  const dy = cb.y - ca.y;
+  const dist = Math.hypot(dx, dy) || 0.001;
+  const overlap = ca.r + cb.r - dist;
+  if (overlap <= 0) return;
+  const nx = dx / dist;
+  const ny = dy / dist;
+  a.x -= (nx * overlap) / 2;
+  a.y -= (ny * overlap) / 2;
+  b.x += (nx * overlap) / 2;
+  b.y += (ny * overlap) / 2;
+  a.vx *= 0.8;
+  b.vx *= 0.8;
+  if (ny > 0) a.vy = Math.min(a.vy, 0);
+  if (ny < 0) b.vy = Math.min(b.vy, 0);
+}
+
+function separateCircleBox(circle: Block, box: Block) {
+  const c = circleOf(circle);
+  const closestX = Math.min(box.x + box.w, Math.max(box.x, c.x));
+  const closestY = Math.min(box.y + box.h, Math.max(box.y, c.y));
+  let dx = c.x - closestX;
+  let dy = c.y - closestY;
+  let dist = Math.hypot(dx, dy);
+  if (dist === 0) {
+    dx = c.x < box.x + box.w / 2 ? -1 : 1;
+    dy = 0;
+    dist = 1;
+  }
+  const overlap = c.r - dist;
+  if (overlap <= 0) return;
+  const nx = dx / dist;
+  const ny = dy / dist;
+  circle.x += nx * overlap * 0.6;
+  circle.y += ny * overlap * 0.6;
+  box.x -= nx * overlap * 0.4;
+  box.y -= ny * overlap * 0.4;
+  if (ny < 0) circle.vy = Math.min(circle.vy, 0);
+  if (ny > 0) box.vy = Math.min(box.vy, 0);
 }

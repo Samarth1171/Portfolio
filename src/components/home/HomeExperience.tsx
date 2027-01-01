@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactionKind } from "./ReactionPile";
 import type {
   CanvasPhoto,
   Experiment,
@@ -34,6 +35,16 @@ export function HomeExperience({
 }) {
   const [tool, setTool] = useState<HomeTool>("select");
   const [zoom, setZoom] = useState(100);
+  const [reactions, setReactions] = useState<
+    Array<{ id: string; kind: ReactionKind; x: number }>
+  >([]);
+
+  const dropReaction = (kind: ReactionKind, x: number) => {
+    setReactions((current) => [
+      ...current,
+      { id: crypto.randomUUID(), kind, x },
+    ]);
+  };
 
   return (
     <div className="home-experience">
@@ -51,11 +62,12 @@ export function HomeExperience({
       <Homebase />
       <ProjectsByMe projects={projects} />
       <PlaygroundPreview experiments={experiments} />
-      <VisitorTools tool={tool} onTool={setTool} />
+      <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
       <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
         <FloatingToolbar
           tool={tool}
           onTool={setTool}
+          onReact={dropReaction}
           zoom={zoom}
           onZoomOut={() => setZoom((value) => Math.max(50, value === 125 ? 100 : value === 100 ? 75 : 50))}
           onZoomIn={() => setZoom((value) => Math.min(125, value === 50 ? 75 : value === 75 ? 100 : 125))}
