@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { CheckIcon } from "@/components/ui/Icon";
 import { TextArea, TextField } from "@/components/ui/TextField";
 import { siteCopy } from "@/lib/copy";
 import type { HomeTool } from "./FloatingToolbar";
@@ -465,7 +466,10 @@ function PinLayer({ pins, draft }: { pins: CommentPin[]; draft: Draft | null }) 
             />
           ) : (
             <span className="absolute left-4 top-3 whitespace-nowrap rounded-md bg-[var(--canvas-comment)] px-2 py-1 text-[12px] text-white">
-              {siteCopy.commentSent}
+              <span className="inline-flex items-center gap-1">
+                {siteCopy.commentSent}
+                <CheckIcon />
+              </span>
             </span>
           )}
         </div>

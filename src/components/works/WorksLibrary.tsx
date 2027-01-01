@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Project } from "@/lib/content";
+import { ArrowUpRight } from "@/components/ui/Icon";
 
 const filters = ["All", "Digital product", "Research"] as const;
 
@@ -150,7 +151,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
               href={`/works/${current.slug}`}
               className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-[var(--color-brand)] px-3 text-[14px] font-medium text-white"
             >
-              Open case study ↗
+              Open case study
             </Link>
           </div>
         ) : (
@@ -190,7 +191,7 @@ function ProjectCard({
           <p className="mt-2 text-[14px] leading-6">{project.summary}</p>
         </div>
         <Link href={`/works/${project.slug}`} aria-label={`View ${project.title}`}>
-          ↗
+          <ArrowUpRight />
         </Link>
       </div>
     </article>

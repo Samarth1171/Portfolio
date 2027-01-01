@@ -49,7 +49,7 @@ export default async function BlogPostPage({
         [TODO: titles, publication dates, excerpts, tags, covers and body text]
       </p>
       <Link href="/contact" className="mt-8 inline-block text-[14px] font-medium">
-        Got a thought on this? Send me a note ↗
+        Got a thought on this? Send me a note
       </Link>
     </article>
   );

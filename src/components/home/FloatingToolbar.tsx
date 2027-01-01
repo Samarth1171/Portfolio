@@ -59,7 +59,7 @@ export function FloatingToolbar({
       </ToolbarButton>
       <span className="mx-1 hidden h-7 w-px bg-[var(--color-border)] sm:block" />
       <ToolbarButton
-        label="Leave a 👍"
+        label="Leave a thumbs up"
         className="touch-manipulation border border-[var(--color-border)] bg-[var(--color-surface)]"
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();

@@ -41,11 +41,11 @@ export default function DesignSystemPage() {
       <section className="mt-10">
         <h2 className="text-[16px] font-semibold">Buttons</h2>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button>Work with me ↗</Button>
-          <Button variant="secondary">View work ↗</Button>
-          <Button disabled>Work with me ↗</Button>
+          <Button>Work with me</Button>
+          <Button variant="secondary">View work</Button>
+          <Button disabled>Work with me</Button>
           <Button variant="secondary" disabled>
-            View work ↗
+            View work
           </Button>
           <Button loading>Saving…</Button>
         </div>

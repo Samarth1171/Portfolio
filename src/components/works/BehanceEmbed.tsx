@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight } from "@/components/ui/Icon";
 
 const ALLOWED_HOSTS = new Set(["www.behance.net", "behance.net"]);
 
@@ -30,7 +31,8 @@ export function BehanceEmbed({
             target="_blank"
             rel="noreferrer"
           >
-            View on Behance ↗
+            View on Behance
+            <ArrowUpRight />
           </a>
         ) : (
           <p className="mt-3 text-[13px] text-[var(--color-muted-text)]">
@@ -51,7 +53,8 @@ export function BehanceEmbed({
           target="_blank"
           rel="noreferrer"
         >
-          View on Behance ↗
+          View on Behance
+          <ArrowUpRight />
         </a>
       </div>
       <iframe

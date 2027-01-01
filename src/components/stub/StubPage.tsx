@@ -18,9 +18,9 @@ export function StubPage({
         {description ?? siteCopy.stubBody}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button href="/">Back to Home ↗</Button>
+        <Button href="/">Back to Home</Button>
         <Button href="/works" variant="secondary">
-          View my work ↗
+          View my work
         </Button>
       </div>
     </main>

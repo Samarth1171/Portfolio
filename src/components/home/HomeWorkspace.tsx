@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "@/components/ui/Icon";
 import { IntroScreen } from "@/components/intro/IntroScreen";
 import type { CanvasPhoto, Post, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
@@ -251,13 +252,13 @@ export function HomeWorkspace({
                   />
                 ))}
 
-                <HeroMark selected={!zoomedOut && !selectedId} />
+                <HeroMark selected={!zoomedOut && !selectedId} scale={scale} />
               </div>
             </div>
 
             {!zoomedOut ? <RoamingCursors /> : null}
 
-            <p className="pointer-events-none absolute bottom-[5.75rem] left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
+            <p className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
               <span className="md:hidden">
                 {zoomedOut ? siteCopy.photoBoardHintMobile : siteCopy.zoomHintMobile}
               </span>
@@ -304,7 +305,7 @@ export function HomeWorkspace({
   );
 }
 
-function HeroMark({ selected }: { selected: boolean }) {
+function HeroMark({ selected, scale }: { selected: boolean; scale: number }) {
   return (
     <div
       className="absolute left-1/2 top-[250px] w-[760px] -translate-x-1/2"
@@ -353,12 +354,21 @@ function HeroMark({ selected }: { selected: boolean }) {
         </span>
         <span className="hidden md:inline">{siteCopy.tagline}</span>
       </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Button href="/works" className="min-w-[148px] md:min-w-0">
+      <div
+        className="mt-6 flex flex-wrap items-center justify-center gap-3"
+        style={{
+          transform: `scale(${1 / Math.max(scale, 0.2)})`,
+          transformOrigin: "center top",
+          minHeight: 48 / Math.max(scale, 0.2),
+        }}
+      >
+        <Button href="/works" size="lg" className="min-w-[168px]">
           {siteCopy.viewWork}
+          <ArrowUpRight />
         </Button>
-        <Button href="/contact" variant="secondary" className="min-w-[148px] md:min-w-0">
+        <Button href="/contact" variant="secondary" size="lg" className="min-w-[148px]">
           {siteCopy.sayHi}
+          <ArrowUpRight />
         </Button>
       </div>
       <div className="absolute -right-2 top-[58%] hidden w-[156px] rotate-6 bg-[var(--color-accent-soft)] px-4 py-3.5 shadow-[0_6px_16px_rgba(0,0,0,0.12)] lg:block">

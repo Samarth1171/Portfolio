@@ -37,7 +37,7 @@ export function ContactForm() {
           >
             Send another message
           </Button>
-          <Button href="/">Back to Home ↗</Button>
+          <Button href="/">Back to Home</Button>
         </div>
       </div>
     );
@@ -141,7 +141,7 @@ export function ContactForm() {
       {formError ? <p className="mt-2 text-[13px]">{formError}</p> : null}
       <div className="mt-4 flex justify-end">
         <Button type="submit" loading={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send message ↗"}
+          {status === "sending" ? "Sending…" : "Send message"}
         </Button>
       </div>
     </form>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "@/components/ui/Icon";
 import { FileTab } from "@/components/ui/FileTab";
 import { navItems, siteCopy } from "@/lib/copy";
 
@@ -56,6 +57,7 @@ export function Navbar() {
         <div className="ml-auto flex shrink-0 items-center border-l border-[var(--color-border)] px-3 md:px-4">
           <Button href="/contact" className="h-10 px-3 text-[13px] md:h-10 md:px-3 md:text-[14px]">
             {siteCopy.workWithMe}
+            <ArrowUpRight />
           </Button>
         </div>
       </div>

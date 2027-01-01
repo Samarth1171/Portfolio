@@ -1,4 +1,4 @@
-import { localContentRepository } from "./local";
+import { remoteContentRepository } from "./remote";
 import type { ContentRepository } from "./repository";
 
 export type { ContentRepository } from "./repository";
@@ -11,5 +11,5 @@ export type {
   SocialLink,
 } from "./types";
 
-/** Swap this for a Supabase repository in a later stage. */
-export const content: ContentRepository = localContentRepository;
+/** Reads published Supabase content when the schema is available, otherwise local placeholders. */
+export const content: ContentRepository = remoteContentRepository;

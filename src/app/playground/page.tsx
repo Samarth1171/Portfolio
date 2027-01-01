@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "@/components/ui/Icon";
 import { content } from "@/lib/content";
 
 export const metadata = { title: "Playground" };
@@ -40,7 +41,7 @@ export default async function PlaygroundPage() {
                 <p className="mt-1 text-[13px] text-[var(--color-muted-text)]">
                   {experiment.summary}
                 </p>
-                <span className="mt-3 inline-block text-[14px] font-medium">Read more ↗</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-[14px] font-medium">Read more <ArrowUpRight /></span>
               </Link>
             ))}
           </div>
@@ -66,7 +67,7 @@ export default async function PlaygroundPage() {
               >
                 <h3 className="text-[18px] font-semibold">{post.title}</h3>
                 <p className="mt-1 text-[14px] text-[var(--color-muted-text)]">{post.excerpt}</p>
-                <span className="mt-2 inline-block text-[14px] font-medium">Read article ↗</span>
+                <span className="mt-2 inline-flex items-center gap-1 text-[14px] font-medium">Read article <ArrowUpRight /></span>
               </Link>
             ))}
           </div>

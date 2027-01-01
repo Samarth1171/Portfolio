@@ -218,9 +218,9 @@ const experiments: Experiment[] = [
 const posts: Post[] = [].map((post) => postSchema.parse(post));
 
 const socialLinks: SocialLink[] = [
-  { platform: "behance", label: "Behance ↗", enabled: false },
-  { platform: "instagram", label: "Instagram ↗", enabled: false },
-  { platform: "x", label: "X / Twitter ↗", enabled: false },
+  { platform: "behance", label: "Behance", enabled: false },
+  { platform: "instagram", label: "Instagram", enabled: false },
+  { platform: "x", label: "X / Twitter", enabled: false },
   {
     platform: "github",
     label: siteCopy.github,

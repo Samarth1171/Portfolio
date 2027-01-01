@@ -5,7 +5,7 @@ export type CommentStore = {
 };
 
 function supabaseConfig() {
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = process.env.SUPABASE_URL || "https://avjgiydszjpwgxjtulgb.supabase.co";
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!url || !secret) return null;
   return { url: url.replace(/\/$/, ""), secret };
@@ -18,10 +18,16 @@ const devStore: CommentStore = {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
     };
-    console.info("[comments] stored in development log", {
+    const { sampleState } = await import("@/lib/admin/sample");
+    const state = await sampleState();
+    state.comments.unshift({
       id: stored.id,
-      sectionId: stored.sectionId,
       page: stored.page,
+      sectionId: stored.sectionId,
+      text: stored.text,
+      name: stored.name,
+      status: "new",
+      createdAt: stored.createdAt,
     });
     return stored;
   },

@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "secondary";
-type Size = "md" | "sm";
+type Size = "lg" | "md" | "sm";
 
 type Common = {
   variant?: Variant;
@@ -22,8 +22,9 @@ type ButtonAsLink = Common & {
 };
 
 const sizeClass: Record<Size, string> = {
-  md: "h-11 px-3 text-[14px] leading-5",
-  sm: "h-9 px-3 text-[14px] leading-5",
+  lg: "h-12 min-h-12 px-4 text-[16px] leading-5",
+  md: "h-11 min-h-11 px-3 text-[14px] leading-5",
+  sm: "h-11 min-h-11 px-3 text-[14px] leading-5",
 };
 
 function classes(variant: Variant, size: Size, disabled: boolean, className?: string) {

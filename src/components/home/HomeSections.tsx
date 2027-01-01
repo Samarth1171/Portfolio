@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ArrowDown, ArrowUp, ArrowUpRight } from "@/components/ui/Icon";
 import type { Experiment, Project, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
 
@@ -104,13 +105,17 @@ export function ScrollWork() {
           <p className="mt-3 text-[14px] text-[var(--color-muted-text)]">{active + 1} of 4</p>
         </div>
         <p className="absolute bottom-10 text-[15px] text-[var(--color-muted-text)]">
-          <span className="md:hidden">{siteCopy.scrollMobile}</span>
-          <span className="hidden md:inline">
+          <span className="inline-flex items-center gap-1 md:hidden">
+            {siteCopy.scrollMobile}
+            <ArrowDown />
+          </span>
+          <span className="hidden items-center gap-1 md:inline-flex">
             {active === 0
               ? siteCopy.scrollDown
               : active === 3
                 ? siteCopy.scrollNext
                 : siteCopy.scrollKeep}
+            <ArrowDown />
           </span>
         </p>
       </div>
@@ -132,6 +137,7 @@ export function AboutMe() {
         <div className="mt-6">
           <Button href="/about" variant="secondary">
             {siteCopy.aboutMore}
+            <ArrowUpRight />
           </Button>
         </div>
       </div>
@@ -191,6 +197,7 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
         </h2>
         <Button href="/works" variant="secondary" size="sm">
           {siteCopy.projectsAll}
+          <ArrowUpRight />
         </Button>
       </div>
       {featured.length === 0 ? (
@@ -259,6 +266,7 @@ export function PlaygroundPreview({ experiments }: { experiments: Experiment[] }
         </h2>
         <Button href="/playground" variant="secondary" size="sm">
           {siteCopy.playgroundAll}
+          <ArrowUpRight />
         </Button>
       </div>
       {experiments.length === 0 ? (
@@ -368,6 +376,7 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
             link.url ? (
               <Button key={link.platform} href={link.url} variant="secondary" size="sm">
                 {link.label}
+                <ArrowUpRight />
               </Button>
             ) : null,
           )}
@@ -378,8 +387,9 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
       </p>
       <div className="mt-6 flex items-center justify-between border-t border-[var(--color-border)] px-6 py-4 text-[13px] text-[var(--color-muted-text)] md:px-16">
         <span>© {new Date().getFullYear()} Samarth Saluja</span>
-        <a href="#content" className="text-[var(--color-ink)] hover:underline">
+        <a href="#content" className="inline-flex items-center gap-1 text-[var(--color-ink)] hover:underline">
           {siteCopy.backToTop}
+          <ArrowUp />
         </a>
       </div>
     </footer>

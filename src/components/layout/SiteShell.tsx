@@ -19,7 +19,15 @@ export function SiteShell({
     isIntroDismissed,
     getIntroServerSnapshot,
   );
-  const hideNav = pathname === "/" && !introDismissed;
+  const publicPath =
+    pathname === "/" ||
+    pathname.startsWith("/works") ||
+    pathname.startsWith("/playground") ||
+    pathname.startsWith("/about") ||
+    pathname.startsWith("/contact") ||
+    pathname.startsWith("/blog") ||
+    pathname.startsWith("/design-system");
+  const hideNav = !publicPath || (pathname === "/" && !introDismissed);
 
   return (
     <>

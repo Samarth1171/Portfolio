@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "@/components/ui/Icon";
 import type { Post, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
 
@@ -21,7 +22,7 @@ export function BlogPanel({
           className="text-[14px] font-medium text-[var(--color-muted-text)]"
           aria-label="View all posts"
         >
-          ↗
+          <ArrowUpRight />
         </Link>
       </div>
       <div className="h-px bg-[var(--color-border)]" />
@@ -39,7 +40,7 @@ export function BlogPanel({
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[14px] font-medium leading-5">{post.title}</p>
-                <span className="text-[12px] text-[var(--color-muted-text)]">↗</span>
+                <span className="text-[12px] text-[var(--color-muted-text)]"><ArrowUpRight /></span>
               </div>
               <p className="mt-1 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
                 {post.date ?? "Date"} · {post.readingTime ?? "—"} min read
@@ -52,7 +53,10 @@ export function BlogPanel({
             href="/playground"
             className="px-2 pt-2 text-[14px] font-medium text-[var(--color-muted-text)]"
           >
-            {siteCopy.viewAllPosts}
+            <span className="inline-flex items-center gap-1">
+              {siteCopy.viewAllPosts}
+              <ArrowUpRight />
+            </span>
           </Link>
         ) : null}
       </div>
