@@ -2,22 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-type Point = { x: number; y: number };
-
 type CursorState = {
   x: number;
   y: number;
-  from: Point;
-  control: Point;
-  to: Point;
-  started: number;
-  duration: number;
-  pauseUntil: number;
-  pressUntil: number;
-  hover: boolean;
-  rand: () => number;
+  vx: number;
+  vy: number;
+  heading: number;
   speed: number;
-  pause: [number, number];
+  pauseUntil: number;
+  rand: () => number;
+  cruise: number;
 };
 
 const CURSORS = [
@@ -26,8 +20,7 @@ const CURSORS = [
     width: 120,
     height: 48,
     seed: 17,
-    speed: 0.22,
-    pause: [280, 900] as [number, number],
+    cruise: 46,
     start: { x: 0.72, y: 0.22 },
   },
   {
@@ -35,8 +28,7 @@ const CURSORS = [
     width: 124,
     height: 48,
     seed: 91,
-    speed: 0.14,
-    pause: [500, 1400] as [number, number],
+    cruise: 28,
     start: { x: 0.18, y: 0.68 },
   },
 ];
@@ -53,179 +45,92 @@ export function RoamingCursors() {
     const states: CursorState[] = CURSORS.map((cursor) => ({
       x: 0,
       y: 0,
-      from: { x: 0, y: 0 },
-      control: { x: 0, y: 0 },
-      to: { x: 0, y: 0 },
-      started: 0,
-      duration: 1,
+      vx: 0,
+      vy: 0,
+      heading: 0,
+      speed: 0,
       pauseUntil: 0,
-      pressUntil: 0,
-      hover: false,
       rand: mulberry32(cursor.seed + Math.floor(Math.random() * 1000)),
-      speed: cursor.speed,
-      pause: cursor.pause,
+      cruise: cursor.cruise,
     }));
 
     let frame = 0;
     let running = false;
     let visible = true;
     let onscreen = true;
-    let pausedAt = 0;
+    let last = performance.now();
 
     const bounds = () => {
       const rect = root.getBoundingClientRect();
-      return { width: rect.width, height: rect.height };
+      const toolbar = document.querySelector("[data-floating-toolbar]")?.getBoundingClientRect();
+      const floor = toolbar ? Math.min(rect.height, toolbar.top - rect.top - 8) : rect.height;
+      return { width: rect.width, height: Math.max(80, floor) };
     };
 
-    const clampPoint = (point: Point, index: number, size: { width: number; height: number }) => {
+    const clamp = (state: CursorState, index: number) => {
+      const size = bounds();
       const cursor = CURSORS[index];
-      const maxX = Math.max(8, size.width - cursor.width - 8);
-      const maxY = Math.max(8, size.height - cursor.height - 8);
-      return {
-        x: Math.min(maxX, Math.max(8, point.x)),
-        y: Math.min(maxY, Math.max(8, point.y)),
-      };
+      state.x = Math.min(Math.max(8, state.x), Math.max(8, size.width - cursor.width - 8));
+      state.y = Math.min(Math.max(8, state.y), Math.max(8, size.height - cursor.height - 8));
     };
 
-    const paint = (index: number, now: number) => {
+    const paint = (index: number) => {
       const node = nodesRef.current[index];
       const state = states[index];
       if (!node) return;
-      const pressed = now < state.pressUntil;
-      node.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) scale(${pressed ? 0.92 : 1})`;
+      node.style.transform = `translate3d(${state.x}px, ${state.y}px, 0)`;
     };
 
     const place = () => {
       const size = bounds();
       states.forEach((state, index) => {
         const cursor = CURSORS[index];
-        const next = avoidGreeting(
-          { x: size.width * cursor.start.x, y: size.height * cursor.start.y },
-          index,
-          size,
-        );
-        state.x = next.x;
-        state.y = next.y;
-        state.from = next;
-        state.to = next;
-        state.control = next;
-        state.pauseUntil = performance.now() + 200 + index * 180;
-        paint(index, performance.now());
+        state.x = size.width * cursor.start.x;
+        state.y = size.height * cursor.start.y;
+        state.heading = state.rand() * Math.PI * 2;
+        state.vx = 0;
+        state.vy = 0;
+        state.speed = 0;
+        clamp(state, index);
+        paint(index);
       });
-    };
-
-    const targets = () => {
-      const canvas = root.parentElement;
-      if (!canvas) return [];
-      const canvasRect = canvas.getBoundingClientRect();
-      return Array.from(canvas.querySelectorAll<HTMLElement>("a, button, img"))
-        .map((node) => node.getBoundingClientRect())
-        .filter(
-          (rect) =>
-            rect.width > 24 &&
-            rect.height > 16 &&
-            rect.bottom > canvasRect.top &&
-            rect.top < canvasRect.bottom &&
-            rect.right > canvasRect.left &&
-            rect.left < canvasRect.right,
-        )
-        .map((rect) => ({
-          x: rect.left - canvasRect.left + rect.width * 0.45,
-          y: rect.top - canvasRect.top + rect.height * 0.4,
-        }));
-    };
-
-    const greetingZone = () => {
-      const canvas = root.parentElement;
-      const greeting = canvas?.querySelector<HTMLElement>("[data-hero-greeting]");
-      if (!canvas || !greeting) return null;
-      const canvasRect = canvas.getBoundingClientRect();
-      const rect = greeting.getBoundingClientRect();
-      return {
-        left: rect.left - canvasRect.left - 18,
-        right: rect.right - canvasRect.left + 18,
-        top: rect.top - canvasRect.top - 16,
-        bottom: rect.bottom - canvasRect.top + 16,
-      };
-    };
-
-    const avoidGreeting = (point: Point, index: number, size: { width: number; height: number }) => {
-      const zone = greetingZone();
-      const cursor = CURSORS[index];
-      if (!zone) return clampPoint(point, index, size);
-      const overlaps =
-        point.x < zone.right &&
-        point.x + cursor.width > zone.left &&
-        point.y < zone.bottom &&
-        point.y + cursor.height > zone.top;
-      if (!overlaps) return clampPoint(point, index, size);
-      const above = zone.top - cursor.height - 8;
-      const below = zone.bottom + 8;
-      const nextY = above > 8 ? above : below;
-      return clampPoint({ x: point.x, y: nextY }, index, size);
-    };
-
-    const chooseTarget = (state: CursorState, index: number) => {
-      const size = bounds();
-      const items = targets();
-      const hover = items.length > 0 && state.rand() < 0.38;
-      const raw = hover
-        ? items[Math.floor(state.rand() * items.length)]
-        : {
-            x: 12 + state.rand() * Math.max(24, size.width - CURSORS[index].width - 24),
-            y: 12 + state.rand() * Math.max(24, size.height - CURSORS[index].height - 24),
-          };
-      const to = avoidGreeting(raw, index, size);
-      const dx = to.x - state.x;
-      const dy = to.y - state.y;
-      const distance = Math.hypot(dx, dy);
-      const bend = (state.rand() - 0.5) * Math.min(180, 40 + distance * 0.45);
-      const mid = {
-        x: (state.x + to.x) / 2 - dy * 0.15 + bend,
-        y: (state.y + to.y) / 2 + dx * 0.15 - bend * 0.4,
-      };
-      state.from = { x: state.x, y: state.y };
-      state.to = to;
-      state.control = clampPoint(mid, index, size);
-      state.hover = hover;
-      state.duration = Math.max(700, distance / (state.speed * (0.75 + state.rand() * 0.7)));
-      state.started = performance.now();
     };
 
     const tick = (now: number) => {
       if (!running) return;
+      const dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
       const size = bounds();
 
       states.forEach((state, index) => {
-        const clamped = clampPoint({ x: state.x, y: state.y }, index, size);
-        state.x = clamped.x;
-        state.y = clamped.y;
-
         if (now < state.pauseUntil) {
-          paint(index, now);
-          return;
+          state.speed += (0 - state.speed) * Math.min(1, dt * 4);
+        } else {
+          if (state.speed < 4 && state.rand() < 0.01) {
+            state.pauseUntil = now + 400 + state.rand() * 900;
+          }
+          const wander =
+            Math.sin(now / 1400 + index * 2.1) * 0.55 +
+            Math.sin(now / 2300 + index * 0.7) * 0.35;
+          state.heading += wander * dt;
+          const cursor = CURSORS[index];
+          const margin = 36;
+          if (state.x < margin) state.heading += (0 - state.heading) * 0 + 1.8 * dt;
+          if (state.x > size.width - cursor.width - margin) state.heading -= 1.8 * dt;
+          if (state.y < margin) state.heading += 1.4 * dt;
+          if (state.y > size.height - cursor.height - margin) state.heading -= 1.4 * dt;
+          const target = state.cruise * (0.75 + 0.25 * Math.sin(now / 900 + index));
+          state.speed += (target - state.speed) * Math.min(1, dt * 2.2);
         }
 
-        if (state.started < state.pauseUntil) state.started = now;
-
-        if (state.duration <= 1 || now >= state.started + state.duration) {
-          state.x = state.to.x;
-          state.y = state.to.y;
-          const [minPause, maxPause] = state.pause;
-          const pause = minPause + state.rand() * (maxPause - minPause);
-          state.pauseUntil = now + (state.hover ? pause + 220 : pause);
-          if (state.hover && state.rand() < 0.55) state.pressUntil = now + 160;
-          chooseTarget(state, index);
-          paint(index, now);
-          return;
-        }
-
-        const t = easeInOut((now - state.started) / state.duration);
-        const point = quad(state.from, state.control, state.to, t);
-        const next = avoidGreeting(point, index, size);
-        state.x = next.x;
-        state.y = next.y;
-        paint(index, now);
+        const desiredVx = Math.cos(state.heading) * state.speed;
+        const desiredVy = Math.sin(state.heading) * state.speed;
+        state.vx += (desiredVx - state.vx) * Math.min(1, dt * 3);
+        state.vy += (desiredVy - state.vy) * Math.min(1, dt * 3);
+        state.x += state.vx * dt;
+        state.y += state.vy * dt;
+        clamp(state, index);
+        paint(index);
       });
 
       frame = requestAnimationFrame(tick);
@@ -233,22 +138,12 @@ export function RoamingCursors() {
 
     const start = () => {
       if (running || reduced.matches || !visible || !onscreen) return;
-      const now = performance.now();
-      if (pausedAt) {
-        const gap = now - pausedAt;
-        states.forEach((state) => {
-          state.started += gap;
-          state.pauseUntil += gap;
-          state.pressUntil += gap;
-        });
-        pausedAt = 0;
-      }
       running = true;
+      last = performance.now();
       frame = requestAnimationFrame(tick);
     };
 
     const stop = () => {
-      if (running) pausedAt = performance.now();
       running = false;
       cancelAnimationFrame(frame);
     };
@@ -264,17 +159,10 @@ export function RoamingCursors() {
     };
 
     place();
-    states.forEach((state, index) => chooseTarget(state, index));
-
     const resize = new ResizeObserver(() => {
-      const size = bounds();
       states.forEach((state, index) => {
-        const next = clampPoint({ x: state.x, y: state.y }, index, size);
-        state.x = next.x;
-        state.y = next.y;
-        state.to = clampPoint(state.to, index, size);
-        state.control = clampPoint(state.control, index, size);
-        paint(index, performance.now());
+        clamp(state, index);
+        paint(index);
       });
     });
     resize.observe(root);
@@ -308,7 +196,7 @@ export function RoamingCursors() {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       aria-hidden
     >
       {CURSORS.map((cursor, index) => (
@@ -325,21 +213,6 @@ export function RoamingCursors() {
       ))}
     </div>
   );
-}
-
-function quad(from: Point, control: Point, to: Point, t: number) {
-  const u = 1 - t;
-  return {
-    x: u * u * from.x + 2 * u * t * control.x + t * t * to.x,
-    y: u * u * from.y + 2 * u * t * control.y + t * t * to.y,
-  };
-}
-
-function easeInOut(t: number) {
-  const clamped = Math.min(1, Math.max(0, t));
-  return clamped < 0.5
-    ? 2 * clamped * clamped
-    : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
 }
 
 function mulberry32(seed: number) {

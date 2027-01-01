@@ -27,6 +27,29 @@ body {
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  scroll-padding-bottom: var(--toolbar-clearance);
+}
+
+section,
+article,
+h1,
+h2,
+h3 {
+  scroll-margin-bottom: var(--toolbar-clearance);
+}
+
+.page-clearance {
+  padding-bottom: var(--toolbar-clearance);
+}
+
+@media (min-width: 768px) {
+  .workspace-panel {
+    position: sticky;
+    top: var(--navbar-height);
+    align-self: start;
+    height: calc(100dvh - var(--navbar-height));
+    overflow-y: auto;
+  }
 }
 
 body {
@@ -120,20 +143,62 @@ body[data-home-tool="scribble"] {
   animation: skeleton-sweep 1.4s ease-in-out infinite;
 }
 
-.comment-shimmer {
+.comment-selection {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  border-radius: 4px;
   pointer-events: none;
 }
 
-.comment-shimmer::after {
-  content: "";
+.comment-shimmer-sweep {
   position: absolute;
-  inset: 0;
-  transform: translateX(-120%);
-  background: linear-gradient(105deg, transparent 30%, rgba(127, 86, 212, 0.18), transparent 70%);
-  animation: skeleton-sweep 1.6s ease-in-out infinite;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(127, 86, 212, 0.16) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0);
+  animation: comment-sweep 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes comment-sweep {
+  to {
+    transform: translate3d(280%, 0, 0);
+  }
+}
+
+.name-mark-react {
+  animation: name-mark-wobble 520ms var(--ease-standard);
+  transform-origin: center;
+}
+
+@keyframes name-mark-wobble {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.035, 0.96) rotate(-1.4deg);
+  }
+  70% {
+    transform: scale(0.985, 1.02) rotate(1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-shimmer-sweep,
+  .name-mark-react {
+    animation: none;
+  }
 }
 
 @keyframes skeleton-sweep {

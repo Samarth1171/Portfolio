@@ -8,6 +8,7 @@ import type {
   Experiment,
   Post,
   Project,
+  ScrollCard,
   SocialLink,
 } from "@/lib/content";
 import { FloatingToolbar, type HomeTool } from "./FloatingToolbar";
@@ -16,9 +17,11 @@ import {
   Homebase,
   PlaygroundPreview,
   ProjectsByMe,
-  ScrollWork,
 } from "./HomeSections";
+import { ScrollShuffle } from "./ScrollShuffle";
 import { HomeWorkspace } from "./HomeWorkspace";
+import { ToolbarClearance } from "@/components/layout/ToolbarClearance";
+import { ToolbarDock } from "@/components/layout/ToolbarDock";
 import { VisitorTools } from "./VisitorTools";
 
 export function HomeExperience({
@@ -27,12 +30,14 @@ export function HomeExperience({
   socials,
   projects,
   experiments,
+  scrollCards,
 }: {
   posts: Post[];
   photos: CanvasPhoto[];
   socials: SocialLink[];
   projects: Project[];
   experiments: Experiment[];
+  scrollCards: ScrollCard[];
 }) {
   const [tool, setTool] = useState<HomeTool>("select");
   const [zoom, setZoom] = useState(100);
@@ -47,6 +52,7 @@ export function HomeExperience({
   );
 
   const dropReaction = (kind: ReactionKind) => {
+    window.dispatchEvent(new Event("name-mark-react"));
     setReactions((current) => [
       ...current,
       { id: crypto.randomUUID(), kind, x: 0 },
@@ -63,17 +69,18 @@ export function HomeExperience({
         onTool={setTool}
         zoom={zoom}
         onZoom={setZoom}
-      />
-      <ScrollWork />
-      <AboutMe />
-      <Homebase />
-      <ProjectsByMe projects={projects} />
-      <PlaygroundPreview experiments={experiments} />
+      >
+        <ScrollShuffle cards={scrollCards} />
+        <AboutMe />
+        <Homebase />
+        <ProjectsByMe projects={projects} />
+        <PlaygroundPreview experiments={experiments} />
+      </HomeWorkspace>
       {introDismissed ? (
         <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
       ) : null}
       {introDismissed ? (
-      <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
+      <ToolbarDock>
         <FloatingToolbar
           tool={tool}
           onTool={setTool}
@@ -83,8 +90,9 @@ export function HomeExperience({
           onZoomIn={() => setZoom((value) => Math.min(125, value === 50 ? 75 : value === 75 ? 100 : 125))}
           onReset={() => setZoom(100)}
         />
-      </div>
+      </ToolbarDock>
       ) : null}
+      {introDismissed ? <ToolbarClearance /> : null}
     </div>
   );
 }

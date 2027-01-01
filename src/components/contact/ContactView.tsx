@@ -6,13 +6,20 @@ import {
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
 import type { SocialLink } from "@/lib/content";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
-export function ContactView({ socials }: { socials: SocialLink[] }) {
+export function ContactView({
+  socials,
+  email,
+}: {
+  socials: SocialLink[];
+  email: string;
+}) {
   const links = [
-    { label: "Behance ↗", href: socials.find((link) => link.platform === "behance")?.url },
-    { label: "Instagram ↗", href: socials.find((link) => link.platform === "instagram")?.url },
-    { label: "X / Twitter ↗", href: socials.find((link) => link.platform === "x")?.url },
-  ];
+    { label: "Behance", platform: "behance", href: socials.find((link) => link.platform === "behance")?.url },
+    { label: "Instagram", platform: "instagram", href: socials.find((link) => link.platform === "instagram")?.url },
+    { label: "X / Twitter", platform: "x", href: socials.find((link) => link.platform === "x")?.url },
+  ].filter((link) => link.href);
 
   return (
     <WorkspaceChrome
@@ -32,7 +39,10 @@ export function ContactView({ socials }: { socials: SocialLink[] }) {
                   href={link.href}
                   className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[var(--color-border)] text-[14px] font-medium"
                 >
-                  {link.label}
+                  <span className="inline-flex items-center gap-2">
+                    <BrandLogo name={link.platform} />
+                    {link.label} ↗
+                  </span>
                 </a>
               ) : (
                 <span
@@ -54,6 +64,13 @@ export function ContactView({ socials }: { socials: SocialLink[] }) {
               ● Open to internships & roles
             </div>
             <InspectorField label="Working on">MissOut · Design & product</InspectorField>
+            {email ? (
+              <InspectorField label="Email">
+                <a href={`mailto:${email}`} className="hover:underline">
+                  {email}
+                </a>
+              </InspectorField>
+            ) : null}
             <p className="mt-8 text-[15px] leading-[23px] text-[var(--color-muted-text)]">
               You can also reach me by email or through the links on the left.
             </p>

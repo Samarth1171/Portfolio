@@ -12,6 +12,7 @@ import {
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
 import { siteCopy } from "@/lib/copy";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const sections = [
   ["overview", "Overview"],
@@ -160,8 +161,9 @@ export function AboutView() {
                 {items.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex h-[38px] items-center rounded-[10px] border border-[var(--color-border)] px-4 text-[14px] font-medium"
+                    className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] font-medium"
                   >
+                    <BrandLogo name={item} className="size-4 text-[var(--color-muted-text)]" />
                     {item}
                   </span>
                 ))}

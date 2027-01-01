@@ -9,7 +9,6 @@ import {
   PanelRow,
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
-import { MediaImage } from "@/components/ui/MediaImage";
 import type { Experiment, Post } from "@/lib/content";
 
 const art: Record<string, { src: string; bg: string; caption: string; discipline: string }> = {
@@ -183,10 +182,11 @@ export function PlaygroundView({
                       style={{ background: item?.bg ?? "#f2f3f4" }}
                     >
                       {item ? (
-                        <MediaImage
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
                           src={item.src}
-                          className="h-[110px] w-[150px]"
-                          imgClassName="max-h-[110px] object-contain"
+                          alt=""
+                          className="max-h-[110px] w-auto object-contain"
                         />
                       ) : null}
                     </div>

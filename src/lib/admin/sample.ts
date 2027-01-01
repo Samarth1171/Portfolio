@@ -44,6 +44,17 @@ type SampleState = {
     latestPostUrl: string;
     enabled: boolean;
   }>;
+  settings: {
+    email: string;
+  };
+  scrollCards: Array<{
+    id: string;
+    word: string;
+    caption: string;
+    imageSrc: string;
+    imageAlt: string;
+    order: number;
+  }>;
 };
 
 const globalStore = globalThis as { portfolioSample?: SampleState };
@@ -82,17 +93,26 @@ export async function sampleState() {
         },
       ],
       socials: [
-        { platform: "behance", label: "Behance", url: "", latestPostUrl: "", enabled: false },
-        { platform: "instagram", label: "Instagram", url: "", latestPostUrl: "", enabled: false },
-        { platform: "x", label: "X / Twitter", url: "", latestPostUrl: "", enabled: false },
         {
-          platform: "github",
-          label: "GitHub",
-          url: "https://github.com/Samarth1171",
+          platform: "behance",
+          label: "Behance",
+          url: "https://www.behance.net/samarthsaluja1",
+          latestPostUrl: "",
+          enabled: true,
+        },
+        { platform: "instagram", label: "Instagram", url: "", latestPostUrl: "", enabled: false },
+        {
+          platform: "x",
+          label: "X / Twitter",
+          url: "https://x.com/SamarthSaluja_",
           latestPostUrl: "",
           enabled: true,
         },
       ],
+      settings: {
+        email: "saluja.samarth07@gmail.com",
+      },
+      scrollCards: (await localContentRepository.listScrollCards()).map((card) => ({ ...card })),
     };
   }
   return globalStore.portfolioSample;

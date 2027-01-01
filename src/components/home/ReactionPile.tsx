@@ -55,6 +55,9 @@ export function ReactionPile({
   const matterRef = useRef<MatterApi | null>(null);
   const toolbarBodyRef = useRef<Body | null>(null);
   const toolbarRectRef = useRef<ToolbarRect | null>(null);
+  const markBodyRef = useRef<Body | null>(null);
+  const markKeyRef = useRef("");
+  const markListenRef = useRef(false);
   const reduced = useRef(false);
   const lastSpawnX = useRef<number | null>(null);
 
@@ -75,6 +78,16 @@ export function ReactionPile({
       const engine = engineRef.current ?? Matter.Engine.create({ gravity: { x: 0, y: 1.05 } });
       engineRef.current = engine;
       syncToolbarBody(Matter, engine, toolbarBodyRef, toolbarRectRef);
+      syncMarkBody(Matter, engine, markBodyRef, markKeyRef);
+      if (!markListenRef.current) {
+        markListenRef.current = true;
+        Matter.Events.on(engine, "collisionStart", (event) => {
+          const mark = markBodyRef.current;
+          if (!mark) return;
+          const hit = event.pairs.some((pair) => pair.bodyA === mark || pair.bodyB === mark);
+          if (hit) window.dispatchEvent(new Event("name-mark-hit"));
+        });
+      }
 
       const now = performance.now();
       for (const drop of fresh) {
@@ -152,6 +165,7 @@ export function ReactionPile({
       const dt = Math.min(32, time - last);
       last = time;
       syncToolbarBody(Matter, engine, toolbarBodyRef, toolbarRectRef);
+      syncMarkBody(Matter, engine, markBodyRef, markKeyRef);
       if (!reduced.current) Matter.Engine.update(engine, dt);
 
       const alive: Piece[] = [];
@@ -329,6 +343,36 @@ function syncToolbarBody(
       restitution: 0.18,
       chamfer: { radius: next.radius },
     },
+  );
+  bodyRef.current = body;
+  Matter.Composite.add(engine.world, body);
+}
+
+function syncMarkBody(
+  Matter: MatterApi,
+  engine: Engine,
+  bodyRef: { current: Body | null },
+  keyRef: { current: string },
+) {
+  const node = document.querySelector<HTMLElement>("[data-name-mark]");
+  const rect = node?.getBoundingClientRect();
+  const visible = rect && rect.width > 40 && rect.bottom > 0 && rect.top < window.innerHeight;
+  const key = visible
+    ? `${Math.round(rect.left)}:${Math.round(rect.top)}:${Math.round(rect.width)}:${Math.round(rect.height)}`
+    : "";
+  if (key === keyRef.current && (key ? bodyRef.current : !bodyRef.current)) return;
+  if (bodyRef.current) {
+    Matter.Composite.remove(engine.world, bodyRef.current);
+    bodyRef.current = null;
+  }
+  keyRef.current = key;
+  if (!visible || !rect) return;
+  const body = Matter.Bodies.rectangle(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+    rect.width,
+    rect.height * 0.72,
+    { isStatic: true, friction: 0.4, restitution: 0.28 },
   );
   bodyRef.current = body;
   Matter.Composite.add(engine.world, body);

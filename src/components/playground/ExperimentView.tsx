@@ -5,7 +5,6 @@ import {
   PanelRow,
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
-import { MediaImage } from "@/components/ui/MediaImage";
 import type { Experiment } from "@/lib/content";
 
 const art: Record<string, { src: string; bg: string; caption: string }> = {
@@ -80,11 +79,8 @@ export function ExperimentView({
           style={{ background: item?.bg ?? "#f2f3f4" }}
         >
           {item ? (
-            <MediaImage
-              src={item.src}
-              className="h-[180px] w-[240px]"
-              imgClassName="max-h-[180px] object-contain"
-            />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={item.src} alt="" className="max-h-[180px] w-auto object-contain" />
           ) : null}
         </div>
         <section className="mt-8">

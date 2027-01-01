@@ -18,13 +18,26 @@ export async function GET() {
     return NextResponse.json({ source: "sample", ...state });
   }
   try {
-    const [projects, experiments, posts, comments, enquiries] = await Promise.all([
-      portfolioRest<unknown[]>("projects?order=sort_order.asc"),
-      portfolioRest<unknown[]>("experiments?order=sort_order.asc"),
-      portfolioRest<unknown[]>("posts?order=updated_at.desc"),
-      portfolioRest<unknown[]>("comments?order=created_at.desc"),
-      portfolioRest<unknown[]>("enquiries?order=created_at.desc"),
-    ]);
+    const [projects, experiments, posts, comments, enquiries, socials, settingsRows] =
+      await Promise.all([
+        portfolioRest<unknown[]>("projects?order=sort_order.asc"),
+        portfolioRest<unknown[]>("experiments?order=sort_order.asc"),
+        portfolioRest<unknown[]>("posts?order=updated_at.desc"),
+        portfolioRest<unknown[]>("comments?order=created_at.desc"),
+        portfolioRest<unknown[]>("enquiries?order=created_at.desc"),
+        portfolioRest<
+          Array<{
+            platform: string;
+            label: string;
+            url: string | null;
+            latest_post_url: string | null;
+            enabled: boolean;
+          }>
+        >("social_links?platform=in.(behance,instagram,x)&order=platform.asc"),
+        portfolioRest<Array<{ copy: { email?: string } | null }>>(
+          "site_settings?id=eq.default&select=copy",
+        ),
+      ]);
     return NextResponse.json({
       source: "supabase",
       projects,
@@ -33,7 +46,20 @@ export async function GET() {
       comments,
       enquiries,
       experiences: state.experiences,
-      socials: state.socials,
+      socials:
+        socials.length > 0
+          ? socials.map((social) => ({
+              platform: social.platform,
+              label: social.label,
+              url: social.url ?? "",
+              latestPostUrl: social.latest_post_url ?? "",
+              enabled: social.enabled,
+            }))
+          : state.socials,
+      settings: {
+        email: settingsRows[0]?.copy?.email || state.settings.email,
+      },
+      scrollCards: await readScrollCards(state.scrollCards),
     });
   } catch {
     return NextResponse.json({ source: "sample", ...state });
@@ -124,17 +150,53 @@ export async function POST(request: Request) {
   }
   if (body.kind === "social" && body.item) {
     const platform = String(body.item.platform || "");
+    const next = {
+      url: String(body.item?.url || ""),
+      latestPostUrl: String(body.item?.latestPostUrl || ""),
+      enabled: Boolean(body.item?.enabled),
+    };
     state.socials = state.socials.map((social) =>
-      social.platform === platform
-        ? {
-            ...social,
-            url: String(body.item?.url || ""),
-            latestPostUrl: String(body.item?.latestPostUrl || ""),
-            enabled: Boolean(body.item?.enabled),
-          }
-        : social,
+      social.platform === platform ? { ...social, ...next } : social,
     );
+    if (supabaseConfig()) {
+      try {
+        await portfolioRest("social_links?on_conflict=platform", {
+          method: "POST",
+          profile: "write",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            platform,
+            label: state.socials.find((social) => social.platform === platform)?.label || platform,
+            url: next.url || null,
+            latest_post_url: next.latestPostUrl || null,
+            enabled: next.enabled && Boolean(next.url),
+          }),
+        });
+      } catch {
+        return NextResponse.json({ error: "Could not save social link" }, { status: 502 });
+      }
+    }
     return NextResponse.json({ ok: true });
+  }
+  if (body.kind === "settings" && body.item) {
+    const email = String(body.item.email || "").trim();
+    state.settings.email = email;
+    if (supabaseConfig()) {
+      try {
+        await portfolioRest("site_settings?on_conflict=id", {
+          method: "POST",
+          profile: "write",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            id: "default",
+            copy: { email },
+          }),
+        });
+      } catch {
+        return NextResponse.json({ error: "Could not save settings" }, { status: 502 });
+      }
+    }
+    return NextResponse.json({ ok: true, item: state.settings });
   }
   if (body.kind === "experience" && body.item) {
     const id = String(body.item.id || crypto.randomUUID());
@@ -149,5 +211,76 @@ export async function POST(request: Request) {
     state.experiences = [...state.experiences.filter((item) => item.id !== id), next];
     return NextResponse.json({ ok: true, item: next });
   }
+  if (body.kind === "scrollCard" && body.item) {
+    const id = String(body.item.id || "");
+    const current = state.scrollCards.find((card) => card.id === id);
+    if (!current) return NextResponse.json({ error: "Unknown card" }, { status: 404 });
+    const next = {
+      ...current,
+      word: String(body.item.word || current.word),
+      caption: String(body.item.caption || ""),
+      imageSrc: String(body.item.imageSrc || current.imageSrc),
+      imageAlt: String(body.item.imageAlt || current.imageAlt),
+    };
+    state.scrollCards = state.scrollCards.map((card) => (card.id === id ? next : card));
+    if (supabaseConfig()) {
+      try {
+        await portfolioRest(`scroll_cards?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          profile: "write",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            word: next.word,
+            caption: next.caption,
+            image_path: next.imageSrc,
+            image_alt: next.imageAlt,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      } catch {
+        return NextResponse.json(
+          { error: "Could not save the scroll card. Apply the scroll_cards migration first." },
+          { status: 502 },
+        );
+      }
+    }
+    return NextResponse.json({ ok: true, item: next });
+  }
   return NextResponse.json({ error: "Unknown item" }, { status: 400 });
+}
+
+async function readScrollCards(
+  fallback: Array<{
+    id: string;
+    word: string;
+    caption: string;
+    imageSrc: string;
+    imageAlt: string;
+    order: number;
+  }>,
+) {
+  if (!supabaseConfig()) return fallback;
+  try {
+    const rows = await portfolioRest<
+      Array<{
+        id: string;
+        word: string;
+        caption: string;
+        image_path: string | null;
+        image_alt: string;
+        sort_order: number;
+      }>
+    >("scroll_cards?order=sort_order.asc");
+    if (rows.length === 0) return fallback;
+    return rows.map((row) => ({
+      id: row.id,
+      word: row.word,
+      caption: row.caption,
+      imageSrc: row.image_path ?? "",
+      imageAlt: row.image_alt,
+      order: row.sort_order,
+    }));
+  } catch {
+    return fallback;
+  }
 }

@@ -18,17 +18,17 @@ function ChromeShell({
 }) {
   return (
     <div
-      className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]"
+      className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px] md:items-start"
       aria-busy="true"
       aria-live="polite"
     >
-      <aside className="hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+      <aside className="workspace-panel hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] md:block">
         {left}
       </aside>
-      <div className={cn("min-w-0 pb-28", canvas ? "canvas-dots bg-[var(--color-canvas)]" : "bg-[var(--color-surface)]")}>
+      <div className={cn("min-w-0 pb-[var(--toolbar-clearance)]", canvas ? "canvas-dots bg-[var(--color-canvas)]" : "bg-[var(--color-surface)]")}>
         {children}
       </div>
-      <aside className="hidden border-l border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+      <aside className="workspace-panel hidden border-l border-[var(--color-border)] bg-[var(--color-surface)] md:block">
         {right}
       </aside>
     </div>
@@ -72,11 +72,11 @@ function InspectorBones() {
 export function HomeSkeleton() {
   return (
     <div
-      className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]"
+      className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px] md:items-start"
       aria-busy="true"
       aria-live="polite"
     >
-      <aside className="hidden border-r border-[var(--color-border)] md:block">
+      <aside className="workspace-panel hidden border-r border-[var(--color-border)] md:block">
         <PanelBones rows={0} cards={3} />
       </aside>
       <div className="canvas-dots relative min-h-[640px] bg-[var(--color-canvas)]">
@@ -92,7 +92,7 @@ export function HomeSkeleton() {
           </div>
         </div>
       </div>
-      <aside className="hidden border-l border-[var(--color-border)] md:block">
+      <aside className="workspace-panel hidden border-l border-[var(--color-border)] md:block">
         <InspectorBones />
       </aside>
     </div>

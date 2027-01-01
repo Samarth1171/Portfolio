@@ -10,6 +10,7 @@ import {
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
 import type { Project } from "@/lib/content";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const sections = [
   ["overview", "Overview"],
@@ -98,7 +99,7 @@ export function CaseStudyView({ project }: { project: Project }) {
             <span className="absolute -bottom-[4px] -left-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
             <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
           </div>
-          <PixelCover variant="a" className="h-[240px] bg-[#d5d8dc] md:h-[395px]">
+          <PixelCover variant="a" className="h-[200px] bg-[#d5d8dc] md:h-[320px]">
             <span className="absolute inset-0 bg-[#cfd3d7]" />
             <PlaceholderCaption>{project.title} project cover</PlaceholderCaption>
           </PixelCover>
@@ -196,7 +197,24 @@ function BehanceProjectView({ project }: { project: Project }) {
             {project.medium || project.category ? (
               <InspectorField label="Medium">{project.medium ?? project.category}</InspectorField>
             ) : null}
-            <InspectorField label="Source">Behance</InspectorField>
+            <InspectorField label="Source">
+              <span className="inline-flex items-center gap-2">
+                <BrandLogo name="behance" />
+                Behance
+              </span>
+            </InspectorField>
+            {project.tools && project.tools.length > 0 ? (
+              <InspectorField label="Tools">
+                <span className="flex flex-wrap gap-2">
+                  {project.tools.map((tool) => (
+                    <span key={tool} className="inline-flex items-center gap-1.5">
+                      <BrandLogo name={tool} />
+                      {tool}
+                    </span>
+                  ))}
+                </span>
+              </InspectorField>
+            ) : null}
             {project.behanceUrl ? (
               <a
                 href={project.behanceUrl}

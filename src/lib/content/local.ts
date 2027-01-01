@@ -7,7 +7,7 @@ import {
   projectSchema,
 } from "./schemas";
 import type { ContentRepository } from "./repository";
-import type { CanvasPhoto, Experiment, Post, Project, SocialLink } from "./types";
+import type { CanvasPhoto, Experiment, Post, Project, ScrollCard, SocialLink } from "./types";
 
 /**
  * Local seed for stage 1. Projects, experiments, and posts stay empty until
@@ -23,8 +23,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 01",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 01",
-    x: 36,
-    y: 36,
+    x: 70,
+    y: 80,
     width: 288,
     height: 172,
     order: 1,
@@ -36,8 +36,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 02",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 02",
-    x: 600,
-    y: 8,
+    x: 980,
+    y: 36,
     width: 246,
     height: 154,
     order: 2,
@@ -49,8 +49,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 03",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 03",
-    x: 1148,
-    y: 48,
+    x: 1840,
+    y: 110,
     width: 280,
     height: 172,
     order: 3,
@@ -62,8 +62,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 04",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 04",
-    x: 36,
-    y: 760,
+    x: 60,
+    y: 1320,
     width: 262,
     height: 167,
     order: 4,
@@ -75,8 +75,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 05",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 05",
-    x: 1150,
-    y: 760,
+    x: 1860,
+    y: 1300,
     width: 268,
     height: 172,
     order: 5,
@@ -88,8 +88,8 @@ const canvasPhotos: CanvasPhoto[] = [
     title: "Photo 06",
     caption: "Caption coming soon.",
     alt: "Placeholder for photo 06",
-    x: 585,
-    y: 820,
+    x: 960,
+    y: 1460,
     width: 310,
     height: 144,
     order: 6,
@@ -157,14 +157,32 @@ const experiments: Experiment[] = [
 ].map((experiment) => experimentSchema.parse(experiment));
 const posts: Post[] = [].map((post) => postSchema.parse(post));
 
+const scrollCards: ScrollCard[] = siteCopy.scrollWords.map((word, index) => ({
+  id: `scroll-${index + 1}`,
+  word,
+  caption: siteCopy.scrollLines[index],
+  imageSrc: [
+    "/assets/behance/surge-ui-ux.png",
+    "/assets/behance/trance-product-design.png",
+    "/assets/behance/sheetan-matka-kulfi-packaging.png",
+    "/assets/behance/oasis-esya-23.png",
+  ][index],
+  imageAlt: `${word.replace(".", "")} process photo`,
+  order: index + 1,
+}));
+
 const socialLinks: SocialLink[] = [
-  { platform: "behance", label: "Behance", enabled: false },
-  { platform: "instagram", label: "Instagram", enabled: false },
-  { platform: "x", label: "X / Twitter", enabled: false },
   {
-    platform: "github",
-    label: siteCopy.github,
-    url: siteCopy.githubUrl,
+    platform: "behance",
+    label: "Behance",
+    url: siteCopy.behanceUrl,
+    enabled: true,
+  },
+  { platform: "instagram", label: "Instagram", enabled: false },
+  {
+    platform: "x",
+    label: "X / Twitter",
+    url: siteCopy.xUrl,
     enabled: true,
   },
 ];
@@ -176,6 +194,7 @@ export const localContentRepository: ContentRepository = {
       handle: siteCopy.handle,
       location: siteCopy.location,
       tagline: siteCopy.tagline,
+      email: siteCopy.contactEmail,
     };
   },
   async listProjects() {
@@ -213,5 +232,8 @@ export const localContentRepository: ContentRepository = {
   },
   async listSocialLinks() {
     return socialLinks.filter((link) => link.enabled && link.url);
+  },
+  async listScrollCards() {
+    return scrollCards;
   },
 };

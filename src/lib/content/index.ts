@@ -7,6 +7,7 @@ export type {
   Experiment,
   Post,
   Project,
+  ScrollCard,
   SiteSettings,
   SocialLink,
 } from "./types";

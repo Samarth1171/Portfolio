@@ -53,7 +53,19 @@ async function published<T>(path: string, fallback: () => Promise<T>) {
 }
 
 export const remoteContentRepository: ContentRepository = {
-  getSettings: () => localContentRepository.getSettings(),
+  async getSettings() {
+    const fallback = await localContentRepository.getSettings();
+    if (!supabaseConfig()) return fallback;
+    try {
+      const rows = await portfolioRest<Array<{ copy: { email?: string } | null }>>(
+        "site_settings?id=eq.default&select=copy",
+      );
+      const email = rows[0]?.copy?.email?.trim();
+      return { ...fallback, email: email || fallback.email };
+    } catch {
+      return fallback;
+    }
+  },
   async listProjects() {
     const rows = await published<ProjectRow[]>(
       "projects?status=eq.published&order=sort_order.asc",
@@ -61,7 +73,11 @@ export const remoteContentRepository: ContentRepository = {
     );
     if (!supabaseConfig()) return localContentRepository.listProjects();
     if (rows.length === 0) return localContentRepository.listProjects();
-    return rows.map(mapProject);
+    const local = await localContentRepository.listProjects();
+    return rows.map((row) => {
+      const project = mapProject(row);
+      return { ...project, tools: local.find((item) => item.slug === project.slug)?.tools };
+    });
   },
   async getProject(slug) {
     const projects = await this.listProjects();
@@ -117,6 +133,33 @@ export const remoteContentRepository: ContentRepository = {
     return posts.find((post) => post.slug === slug) ?? null;
   },
   listCanvasPhotos: () => localContentRepository.listCanvasPhotos(),
+  async listScrollCards() {
+    const fallback = await localContentRepository.listScrollCards();
+    if (!supabaseConfig()) return fallback;
+    try {
+      const rows = await portfolioRest<
+        Array<{
+          id: string;
+          word: string;
+          caption: string;
+          image_path: string | null;
+          image_alt: string;
+          sort_order: number;
+        }>
+      >("scroll_cards?status=eq.published&order=sort_order.asc");
+      if (rows.length === 0) return fallback;
+      return rows.map((row) => ({
+        id: row.id,
+        word: row.word,
+        caption: row.caption,
+        imageSrc: row.image_path || fallback[0]?.imageSrc || "",
+        imageAlt: row.image_alt || row.word,
+        order: row.sort_order,
+      }));
+    } catch {
+      return fallback;
+    }
+  },
   async listSocialLinks() {
     if (!supabaseConfig()) return localContentRepository.listSocialLinks();
     try {
@@ -127,7 +170,7 @@ export const remoteContentRepository: ContentRepository = {
           url: string | null;
           enabled: boolean;
         }>
-      >("social_links?enabled=eq.true");
+      >("social_links?enabled=eq.true&platform=in.(behance,instagram,x)");
       const links = rows
         .filter((row) => row.url)
         .map((row) => ({

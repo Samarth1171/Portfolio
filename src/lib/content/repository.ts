@@ -3,6 +3,7 @@ import type {
   Experiment,
   Post,
   Project,
+  ScrollCard,
   SiteSettings,
   SocialLink,
 } from "./types";
@@ -22,4 +23,5 @@ export type ContentRepository = {
   getPost(slug: string): Promise<Post | null>;
   listCanvasPhotos(): Promise<CanvasPhoto[]>;
   listSocialLinks(): Promise<SocialLink[]>;
+  listScrollCards(): Promise<ScrollCard[]>;
 };

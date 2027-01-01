@@ -86,7 +86,11 @@
   --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
 
   --navbar-height: 68px;
-  --toolbar-clearance: 108px;
+  --toolbar-height: 64px;
+  --toolbar-offset: 16px;
+  --toolbar-clearance: calc(
+    var(--toolbar-height) + var(--toolbar-offset) + env(safe-area-inset-bottom, 0px) + 16px
+  );
   --panel-left: 246px;
   --panel-right: 296px;
   --shadow-toolbar: 0 4px 15px rgba(0, 0, 0, 0.12);

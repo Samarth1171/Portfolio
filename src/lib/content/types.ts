@@ -17,6 +17,16 @@ export type Project = {
   coverSrc?: string;
   coverUrl?: string;
   publishedAt?: string;
+  tools?: string[];
+};
+
+export type ScrollCard = {
+  id: string;
+  word: string;
+  caption: string;
+  imageSrc: string;
+  imageAlt: string;
+  order: number;
 };
 
 export type Experiment = {
@@ -64,4 +74,5 @@ export type SiteSettings = {
   handle: string;
   location: string;
   tagline: string;
+  email: string;
 };

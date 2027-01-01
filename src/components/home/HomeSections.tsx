@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@/components/ui/Icon";
-import { MediaImage } from "@/components/ui/MediaImage";
 import { PixelCover, PlaceholderCaption } from "@/components/ui/PixelCover";
 import type { Experiment, Project, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function ScrollWork() {
   const ref = useRef<HTMLElement>(null);
@@ -491,10 +491,11 @@ export function PlaygroundPreview({ experiments }: { experiments: Experiment[] }
                     style={{ background: art?.bg ?? "#f2f3f4" }}
                   >
                     {art ? (
-                      <MediaImage
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
                         src={art.src}
-                        className="h-[120px] w-[160px]"
-                        imgClassName="max-h-[120px] w-auto object-contain"
+                        alt=""
+                        className="max-h-[120px] w-auto object-contain"
                       />
                     ) : null}
                   </div>
@@ -514,15 +515,21 @@ export function PlaygroundPreview({ experiments }: { experiments: Experiment[] }
   );
 }
 
-export function SiteFooter({ socials }: { socials: SocialLink[] }) {
+export function SiteFooter({
+  socials,
+  email,
+}: {
+  socials: SocialLink[];
+  email: string;
+}) {
   const elsewhere = [
-    { label: "Behance ↗", href: socials.find((link) => link.platform === "behance")?.url },
-    { label: "Instagram ↗", href: socials.find((link) => link.platform === "instagram")?.url },
-    { label: "X / Twitter ↗", href: socials.find((link) => link.platform === "x")?.url },
-  ];
+    { label: "Behance", platform: "behance", href: socials.find((link) => link.platform === "behance")?.url },
+    { label: "Instagram", platform: "instagram", href: socials.find((link) => link.platform === "instagram")?.url },
+    { label: "X / Twitter", platform: "x", href: socials.find((link) => link.platform === "x")?.url },
+  ].filter((link) => link.href);
 
   return (
-    <footer data-comment-section="footer" className="bg-white pb-[var(--toolbar-clearance)]">
+    <footer data-comment-section="footer" data-site-footer="" className="bg-white pb-[var(--toolbar-clearance)]">
       <div className="relative hidden h-[455px] overflow-hidden md:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -562,11 +569,19 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
           <p className="mt-3 text-[17px] leading-5 text-[var(--color-muted-text)]">
             Open to internships and design roles.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button href="/contact">
               {siteCopy.workWithMe}
               <ArrowUpRight />
             </Button>
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                className="text-[14px] font-medium leading-5 text-[var(--color-muted-text)] hover:text-[var(--color-ink)]"
+              >
+                {email}
+              </a>
+            ) : null}
           </div>
         </div>
         <div>
@@ -593,7 +608,10 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
                   href={link.href}
                   className="text-[15px] leading-[17px] text-[var(--color-muted-text)] hover:text-[var(--color-ink)]"
                 >
-                  {link.label}
+                  <span className="inline-flex items-center gap-2">
+                    <BrandLogo name={link.platform} />
+                    {link.label} ↗
+                  </span>
                 </a>
               ) : (
                 <span
@@ -615,11 +633,19 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
               <h2 className="font-[family-name:var(--font-display)] text-[30px] font-bold leading-9">
                 {siteCopy.footerHeading}
               </h2>
-              <div className="mt-5">
+              <div className="mt-5 flex flex-col items-start gap-3">
                 <Button href="/contact">
                   {siteCopy.workWithMe}
                   <ArrowUpRight />
                 </Button>
+                {email ? (
+                  <a
+                    href={`mailto:${email}`}
+                    className="text-[14px] font-medium leading-5 text-[var(--color-muted-text)]"
+                  >
+                    {email}
+                  </a>
+                ) : null}
               </div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

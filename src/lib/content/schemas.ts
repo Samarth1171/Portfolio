@@ -19,6 +19,7 @@ export const projectSchema = z.object({
   coverSrc: z.string().optional(),
   coverUrl: z.string().url().optional(),
   publishedAt: z.string().optional(),
+  tools: z.array(z.string()).optional(),
 });
 
 export const experimentSchema = z.object({

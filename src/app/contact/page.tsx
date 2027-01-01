@@ -14,6 +14,9 @@ export default function ContactPage() {
 }
 
 async function ContactPageContent() {
-  const socials = await content.listSocialLinks();
-  return <ContactView socials={socials} />;
+  const [socials, settings] = await Promise.all([
+    content.listSocialLinks(),
+    content.getSettings(),
+  ]);
+  return <ContactView socials={socials} email={settings.email} />;
 }

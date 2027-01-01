@@ -551,7 +551,7 @@ function PinLayer({
     const update = () => {
       const items = draft ? [...pins, { ...draft, id: "draft", text: "" }] : pins;
       setBoxes(
-        items.flatMap((pin, index) => {
+        items.flatMap((pin) => {
           const section = document.querySelector<HTMLElement>(
             `[data-comment-section="${pin.sectionId}"]`,
           );
@@ -560,7 +560,7 @@ function PinLayer({
           return [
             {
               ...pin,
-              id: pin.id === "draft" ? `draft-${index}` : pin.id,
+              id: pin.id === "draft" ? "draft-selection" : pin.id,
               left: rect.left + pin.x * rect.width,
               top: rect.top + pin.y * rect.height,
               boxW: Math.max(48, pin.width * rect.width),
@@ -590,7 +590,8 @@ function PinLayer({
         >
           {pin.draft ? (
             <span
-              className="absolute overflow-visible"
+              key="draft-selection"
+              className="comment-selection absolute"
               style={{ width: pin.boxW, height: pin.boxH }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -599,7 +600,7 @@ function PinLayer({
                 alt=""
                 className="absolute inset-0 h-full w-full"
               />
-              <span className="comment-shimmer rounded-[4px]" />
+              <span className="comment-shimmer-sweep" />
               <span className="absolute -right-3 -top-3 flex size-7 items-center justify-center rounded-full bg-[var(--canvas-comment)] text-[12px] font-semibold text-white">
                 {pins.length + 1}
               </span>

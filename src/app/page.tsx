@@ -12,12 +12,13 @@ export default function HomePage() {
 }
 
 async function HomePageContent() {
-  const [posts, photos, socials, projects, experiments] = await Promise.all([
+  const [posts, photos, socials, projects, experiments, scrollCards] = await Promise.all([
     content.listPosts(),
     content.listCanvasPhotos(),
     content.listSocialLinks(),
     content.listProjects(),
     content.listExperiments(),
+    content.listScrollCards(),
   ]);
 
   return (
@@ -27,6 +28,7 @@ async function HomePageContent() {
       socials={socials}
       projects={projects}
       experiments={experiments}
+      scrollCards={scrollCards}
     />
   );
 }

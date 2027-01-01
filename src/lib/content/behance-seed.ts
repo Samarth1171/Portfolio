@@ -26,6 +26,7 @@ export const behanceProjects: Project[] = [
     publishedAt: "2025-11-30T18:33:08.000Z",
   },
   {
+    tools: ["Illustrator", "Photoshop", "Blender"],
     slug: "sheetan-matka-kulfi-packaging",
     title: "शीटन (SHEETAN) MATKA KULFI PACKAGING",
     summary: "",
@@ -75,6 +76,7 @@ export const behanceProjects: Project[] = [
     publishedAt: "2025-05-30T13:35:20.000Z",
   },
   {
+    tools: ["Blender"],
     slug: "trance-product-design",
     title: "(TRANCE) PRODUCT DESIGN",
     summary: "",

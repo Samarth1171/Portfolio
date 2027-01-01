@@ -25,6 +25,15 @@ type Data = {
   enquiries: Array<{ id: string; name: string; email: string; topic: string; message: string; status: string }>;
   experiences: Array<{ id: string; organization: string; role: string; tenure: string; description: string }>;
   socials: Array<{ platform: string; label: string; url: string; latestPostUrl: string; enabled: boolean }>;
+  settings: { email: string };
+  scrollCards: Array<{
+    id: string;
+    word: string;
+    caption: string;
+    imageSrc: string;
+    imageAlt: string;
+    order: number;
+  }>;
 };
 
 const sections = [
@@ -36,6 +45,7 @@ const sections = [
   "Enquiries",
   "Social activity",
   "Experience",
+  "Scroll cards",
 ] as const;
 
 export function DashboardApp({ slug }: { slug: string }) {
@@ -137,6 +147,23 @@ export function DashboardApp({ slug }: { slug: string }) {
             <Stat label="New comments" value={data.comments.filter((item) => item.status === "new").length} />
             <Stat label="Unread enquiries" value={data.enquiries.filter((item) => item.status === "unread").length} />
             <Stat label="Draft posts" value={data.posts.filter((item) => item.status !== "published").length} />
+            <form
+              className="grid gap-2 rounded-[16px] bg-white p-5 md:col-span-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void save("settings", { email: String(form.get("email") || "") });
+              }}
+            >
+              <p className="text-[13px] text-[var(--color-muted-text)]">Contact email</p>
+              <input
+                name="email"
+                type="email"
+                defaultValue={data.settings?.email ?? ""}
+                className="h-11 rounded-[9px] border px-3"
+              />
+              <Button type="submit">Save email</Button>
+            </form>
           </div>
         ) : null}
 
@@ -267,6 +294,34 @@ export function DashboardApp({ slug }: { slug: string }) {
                   Show on the site
                 </label>
                 <Button type="submit">Save</Button>
+              </form>
+            ))}
+          </div>
+        ) : null}
+
+        {section === "Scroll cards" ? (
+          <div className="grid gap-3">
+            {(data.scrollCards ?? []).map((card) => (
+              <form
+                key={card.id}
+                className="grid gap-2 rounded-[12px] bg-white p-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = new FormData(event.currentTarget);
+                  void save("scrollCard", {
+                    id: card.id,
+                    word: String(form.get("word") || ""),
+                    caption: String(form.get("caption") || ""),
+                    imageSrc: String(form.get("imageSrc") || ""),
+                    imageAlt: String(form.get("imageAlt") || ""),
+                  });
+                }}
+              >
+                <input name="word" defaultValue={card.word} className="h-11 rounded-[9px] border px-3" />
+                <input name="caption" defaultValue={card.caption} className="h-11 rounded-[9px] border px-3" />
+                <input name="imageSrc" defaultValue={card.imageSrc} className="h-11 rounded-[9px] border px-3" />
+                <input name="imageAlt" defaultValue={card.imageAlt} className="h-11 rounded-[9px] border px-3" />
+                <Button type="submit">Save card</Button>
               </form>
             ))}
           </div>

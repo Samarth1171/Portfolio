@@ -75,14 +75,30 @@ export function Inspector({
           </section>
           <section className="border-b border-[var(--color-border)] px-5 py-4">
             <p className="text-[11px] leading-4 text-[var(--color-muted-text)]">
-              {siteCopy.locationLabel}
+              {siteCopy.currentlyLabel}
             </p>
-            <p className="mt-2 text-[14px] font-medium leading-5">
-              {siteCopy.location}
-            </p>
-            <p className="mt-1 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
-              {siteCopy.handle}
-            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex size-8 items-center justify-center rounded-[8px] bg-[var(--color-brand)] text-[14px] font-bold text-white">
+                B
+              </span>
+              <div>
+                <p className="text-[14px] font-medium leading-5">{siteCopy.collegeName}</p>
+                <p className="text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                  {siteCopy.collegeRole}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex size-8 items-center justify-center rounded-[8px] bg-[var(--color-accent)] text-[14px] font-bold text-[var(--color-ink)]">
+                M
+              </span>
+              <div>
+                <p className="text-[14px] font-medium leading-5">{siteCopy.missOutName}</p>
+                <p className="text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                  {siteCopy.missOutRole}
+                </p>
+              </div>
+            </div>
           </section>
           <section className="px-5 py-4">
             <p className="text-[11px] leading-4 text-[var(--color-muted-text)]">
@@ -90,6 +106,9 @@ export function Inspector({
             </p>
             <p className="mt-3 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
               {siteCopy.updatesEmpty}
+            </p>
+            <p className="mt-3 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+              {siteCopy.updatesSources}
             </p>
           </section>
         </>

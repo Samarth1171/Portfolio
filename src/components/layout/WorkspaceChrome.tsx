@@ -13,19 +13,19 @@ export function WorkspaceChrome({
   canvas?: boolean;
 }) {
   return (
-    <div className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]">
-      <aside className="hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+    <div className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px] md:items-start">
+      <aside className="workspace-panel hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] md:block">
         {left}
       </aside>
       <div
         className={cn(
-          "min-w-0 pb-28",
+          "min-w-0 pb-[var(--toolbar-clearance)]",
           canvas ? "canvas-dots bg-[var(--color-canvas)]" : "bg-[var(--color-surface)]",
         )}
       >
         {children}
       </div>
-      <aside className="hidden border-l border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+      <aside className="workspace-panel hidden border-l border-[var(--color-border)] bg-[var(--color-surface)] md:block">
         {right}
       </aside>
     </div>

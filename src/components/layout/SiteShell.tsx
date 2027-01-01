@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { PublicTools } from "./PublicTools";
+import { ToolbarClearance } from "./ToolbarClearance";
 import { siteCopy } from "@/lib/copy";
 import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 
@@ -40,6 +41,7 @@ export function SiteShell({
       <div id="content">{children}</div>
       {showFooter ? footer : null}
       {hideNav || pathname === "/" ? null : <PublicTools />}
+      {hideNav ? null : <ToolbarClearance />}
     </>
   );
 }

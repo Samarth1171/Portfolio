@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FloatingToolbar, type HomeTool } from "@/components/home/FloatingToolbar";
 import { VisitorTools } from "@/components/home/VisitorTools";
 import type { ReactionKind } from "@/components/home/ReactionPile";
+import { ToolbarDock } from "@/components/layout/ToolbarDock";
 
 export function PublicTools() {
   const pathname = usePathname();
@@ -23,7 +24,7 @@ export function PublicTools() {
   return (
     <>
       <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
-      <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
+      <ToolbarDock>
         <FloatingToolbar
           tool={tool}
           onTool={setTool}
@@ -33,7 +34,7 @@ export function PublicTools() {
           onZoomIn={() => setZoom((value) => Math.min(125, value + 25))}
           onReset={() => setZoom(100)}
         />
-      </div>
+      </ToolbarDock>
     </>
   );
 }
