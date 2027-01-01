@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import type { Post, SocialLink } from "@/lib/content";
+import { siteCopy } from "@/lib/copy";
+
+export function BlogPanel({
+  posts,
+  socials,
+}: {
+  posts: Post[];
+  socials: SocialLink[];
+}) {
+  return (
+    <aside className="flex h-full flex-col bg-[var(--color-surface)]">
+      <div className="flex items-center justify-between px-[18px] py-5">
+        <h2 className="text-[16px] font-semibold leading-[22px]">{siteCopy.blogs}</h2>
+        <Link
+          href="/playground"
+          className="text-[14px] font-medium text-[var(--color-muted-text)]"
+          aria-label="View all posts"
+        >
+          ↗
+        </Link>
+      </div>
+      <div className="h-px bg-[var(--color-border)]" />
+      <div className="flex flex-1 flex-col gap-2 overflow-auto px-2.5 py-4">
+        {posts.length === 0 ? (
+          <p className="px-2 text-[13px] leading-5 text-[var(--color-muted-text)]">
+            {siteCopy.emptyPosts}
+          </p>
+        ) : (
+          posts.map((post) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="ui-transition rounded-[9px] border border-transparent px-2.5 py-2.5 hover:border-[var(--color-border)] hover:bg-[var(--color-paper)]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[14px] font-medium leading-5">{post.title}</p>
+                <span className="text-[12px] text-[var(--color-muted-text)]">↗</span>
+              </div>
+              <p className="mt-1 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                {post.date ?? "Date"} · {post.readingTime ?? "—"} min read
+              </p>
+            </Link>
+          ))
+        )}
+        {posts.length > 0 ? (
+          <Link
+            href="/playground"
+            className="px-2 pt-2 text-[14px] font-medium text-[var(--color-muted-text)]"
+          >
+            {siteCopy.viewAllPosts}
+          </Link>
+        ) : null}
+      </div>
+      {socials.length > 0 ? (
+        <div className="border-t border-[var(--color-border)] px-5 py-4">
+          <p className="mb-2.5 text-[16px] font-semibold leading-[22px]">Elsewhere</p>
+          <div className="flex flex-col gap-2.5">
+            {socials.map((link) => (
+              <Button
+                key={link.platform}
+                href={link.url!}
+                variant="secondary"
+                size="sm"
+                className="w-full"
+              >
+                {link.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </aside>
+  );
+}

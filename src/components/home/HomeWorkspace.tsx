@@ -1,0 +1,412 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
+import { Button } from "@/components/ui/Button";
+import { IntroScreen } from "@/components/intro/IntroScreen";
+import type { CanvasPhoto, Post, SocialLink } from "@/lib/content";
+import { siteCopy } from "@/lib/copy";
+import {
+  dismissIntro,
+  getIntroServerSnapshot,
+  isIntroDismissed,
+  subscribeIntro,
+} from "@/lib/intro";
+import { BlogPanel } from "./BlogPanel";
+import { FloatingToolbar } from "./FloatingToolbar";
+import { Inspector } from "./Inspector";
+import { RoamingCursors } from "./RoamingCursors";
+
+const ZOOM_STEPS = [50, 75, 100, 125];
+const WORLD = { width: 1480, height: 1040 };
+
+type Tool = "select" | "pan";
+
+export function HomeWorkspace({
+  posts,
+  photos,
+  socials,
+}: {
+  posts: Post[];
+  photos: CanvasPhoto[];
+  socials: SocialLink[];
+}) {
+  const introDismissed = useSyncExternalStore(
+    subscribeIntro,
+    isIntroDismissed,
+    getIntroServerSnapshot,
+  );
+  const [zoom, setZoom] = useState(100);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [tool, setTool] = useState<Tool>("select");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [inspectorTab, setInspectorTab] = useState("details");
+  const [mobileSheet, setMobileSheet] = useState<"blogs" | "details" | null>(null);
+  const [fit, setFit] = useState({ hero: 1, world: 0.55 });
+  const canvasRef = useRef<HTMLElement>(null);
+  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const node = canvasRef.current;
+    if (!node) return;
+    const update = () => {
+      const { width, height } = node.getBoundingClientRect();
+      setFit({
+        hero: Math.min((width - 28) / 820, (height - 180) / 760, 1),
+        world: Math.min((width - 16) / WORLD.width, (height - 96) / WORLD.height),
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const selected = useMemo(
+    () => photos.find((photo) => photo.id === selectedId) ?? null,
+    [photos, selectedId],
+  );
+
+  const zoomedOut = zoom <= 75;
+  const scale =
+    zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
+
+  const enter = useCallback(() => {
+    dismissIntro();
+  }, []);
+
+  const changeZoom = useCallback((next: number) => {
+    const clamped = Math.min(125, Math.max(50, next));
+    setZoom(clamped);
+    if (clamped >= 100) {
+      setPan({ x: 0, y: 0 });
+      setSelectedId(null);
+    }
+  }, []);
+
+  const stepZoom = (direction: -1 | 1) => {
+    const index = ZOOM_STEPS.findIndex((step) => step === zoom);
+    const nextIndex = Math.min(
+      ZOOM_STEPS.length - 1,
+      Math.max(0, (index === -1 ? 2 : index) + direction),
+    );
+    changeZoom(ZOOM_STEPS[nextIndex]);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedId(null);
+        setMobileSheet(null);
+        setTool("select");
+      }
+      if (event.key === "+" || event.key === "=") stepZoom(1);
+      if (event.key === "-" || event.key === "_") stepZoom(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button, a")) return;
+    if (tool !== "pan" && !zoomedOut) return;
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      panX: pan.x,
+      panY: pan.y,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    setPan({
+      x: drag.current.panX + (event.clientX - drag.current.x),
+      y: drag.current.panY + (event.clientY - drag.current.y),
+    });
+  };
+
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
+  return (
+    <>
+      <IntroScreen open={!introDismissed} onEnter={enter} />
+
+      <div className="flex min-h-[calc(100dvh-var(--navbar-height))] flex-col md:min-h-[calc(100dvh-var(--navbar-height))]">
+        <div className="grid min-h-[calc(100dvh-var(--navbar-height)-49px)] flex-1 grid-cols-1 md:min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]">
+          <div className="hidden border-r border-[var(--color-border)] md:block">
+            <BlogPanel posts={posts} socials={socials} />
+          </div>
+
+          <section
+            ref={canvasRef}
+            className="relative min-h-[640px] overflow-hidden canvas-dots"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setSelectedId(null);
+            }}
+          >
+            <p className="absolute left-4 top-4 z-10 text-[12px] leading-[18px] text-[var(--color-muted-text)] md:left-7 md:top-6">
+              {zoomedOut ? siteCopy.photoBoardName : siteCopy.canvasName}
+            </p>
+
+            <div className="absolute left-3 right-3 top-12 z-10 flex justify-between md:hidden">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setMobileSheet("blogs");
+                }}
+              >
+                Blogs
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setMobileSheet("details");
+                }}
+              >
+                Details
+              </Button>
+            </div>
+
+            <div
+              className="absolute inset-0 touch-none"
+              style={{ cursor: tool === "pan" || zoomedOut ? "grab" : "default" }}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+            >
+              <div
+                className="absolute left-1/2 top-1/2 origin-center ui-transition"
+                style={{
+                  width: WORLD.width,
+                  height: WORLD.height,
+                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${scale})`,
+                }}
+              >
+                {photos.map((photo) => (
+                  <PhotoTile
+                    key={photo.id}
+                    photo={photo}
+                    visible={zoomedOut}
+                    selected={photo.id === selectedId}
+                    onSelect={() => {
+                      setSelectedId(photo.id);
+                      setInspectorTab("details");
+                    }}
+                  />
+                ))}
+
+                <HeroMark selected={!zoomedOut && !selectedId} />
+              </div>
+            </div>
+
+            {!zoomedOut ? (
+              <div className="hidden md:block">
+                <RoamingCursors />
+              </div>
+            ) : null}
+
+            <p className="pointer-events-none absolute bottom-[5.75rem] left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
+              <span className="md:hidden">
+                {zoomedOut ? siteCopy.photoBoardHintMobile : siteCopy.zoomHintMobile}
+              </span>
+              <span className="hidden md:inline">
+                {zoomedOut ? siteCopy.photoBoardHint : siteCopy.zoomHint}
+              </span>
+            </p>
+
+            <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
+              <FloatingToolbar
+                tool={tool}
+                onTool={setTool}
+                zoom={zoom}
+                onZoomOut={() => stepZoom(-1)}
+                onZoomIn={() => stepZoom(1)}
+                onReset={() => changeZoom(100)}
+              />
+            </div>
+          </section>
+
+          <div className="hidden border-l border-[var(--color-border)] md:block">
+            <Inspector tab={inspectorTab} onTab={setInspectorTab} photo={selected} />
+          </div>
+        </div>
+      </div>
+
+      {mobileSheet ? (
+        <div className="fixed inset-0 z-30 bg-[var(--color-surface)] md:hidden">
+          <div className="flex items-center justify-between px-5 py-4">
+            <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">
+              {mobileSheet === "blogs" ? siteCopy.blogs : siteCopy.details}
+            </h2>
+            <Button variant="secondary" size="sm" onClick={() => setMobileSheet(null)}>
+              Close
+            </Button>
+          </div>
+          {mobileSheet === "blogs" ? (
+            <BlogPanel posts={posts} socials={socials} />
+          ) : (
+            <Inspector tab={inspectorTab} onTab={setInspectorTab} photo={selected} />
+          )}
+        </div>
+      ) : null}
+
+      {selected && zoomedOut ? (
+        <div className="fixed inset-x-3 bottom-24 z-20 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-lg md:hidden">
+          <p className="text-[18px] font-semibold">{selected.title}</p>
+          <p className="mt-1 text-[14px] text-[var(--color-muted-text)]">
+            {selected.caption}
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function HeroMark({ selected }: { selected: boolean }) {
+  return (
+    <div
+      className="absolute left-1/2 top-[250px] w-[760px] -translate-x-1/2"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <p className="mb-6 text-center text-[22px] font-semibold text-[var(--color-muted-text)] md:text-[25px]">
+        {siteCopy.greeting}
+      </p>
+      <div className="relative">
+        {selected ? (
+          <>
+            <div className="pointer-events-none absolute -inset-3 border-[1.5px] border-[var(--canvas-selection)]">
+              <Handle className="-left-[5px] -top-[5px]" />
+              <Handle className="-right-[5px] -top-[5px]" />
+              <Handle className="-bottom-[5px] -left-[5px]" />
+              <Handle className="-bottom-[5px] -right-[5px]" />
+              <span className="absolute -top-6 left-0 font-[family-name:var(--font-mono)] text-[11px] text-[var(--canvas-selection)]">
+                {siteCopy.nameMark}
+              </span>
+            </div>
+          </>
+        ) : null}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/wordmark-samarth-saluja-lettering.svg"
+          alt={siteCopy.name}
+          className="mx-auto h-auto w-full"
+        />
+      </div>
+      {selected ? (
+        <div className="mx-auto mt-2 w-fit rounded-[4px] bg-[var(--canvas-selection)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] text-white">
+          760 × 414
+        </div>
+      ) : null}
+      <p className="mt-6 text-center font-[family-name:var(--font-display)] text-[24px] font-bold leading-8 text-[var(--color-ink)] md:text-[28px]">
+        <span className="md:hidden">
+          Learning through
+          <br />
+          experimenting
+        </span>
+        <span className="hidden md:inline">{siteCopy.tagline}</span>
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <Button href="/works">{siteCopy.viewWork}</Button>
+        <Button href="/contact" variant="secondary">
+          {siteCopy.sayHi}
+        </Button>
+      </div>
+      <div className="absolute -right-2 top-[58%] hidden w-[156px] rotate-6 bg-[var(--color-accent-soft)] px-4 py-3.5 shadow-[0_6px_16px_rgba(0,0,0,0.12)] lg:block">
+        <p className="text-[11px] leading-4 opacity-55">{siteCopy.noteLabel}</p>
+        <p className="mt-1.5 text-[18px] font-semibold leading-6">
+          {siteCopy.noteBody.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PhotoTile({
+  photo,
+  visible,
+  selected,
+  onSelect,
+}: {
+  photo: CanvasPhoto;
+  visible: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="absolute text-left ui-transition"
+      style={{
+        left: photo.x,
+        top: photo.y,
+        width: photo.width,
+        opacity: visible ? 1 : 0,
+        pointerEvents: visible ? "auto" : "none",
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect();
+      }}
+    >
+      <div className="relative rounded-[3px] border border-[var(--color-border)] bg-[var(--color-surface)] p-[7px]">
+        {selected ? (
+          <div className="pointer-events-none absolute -inset-[3px] border-2 border-[var(--canvas-selection)]">
+            <Handle className="-left-[5px] -top-[5px]" />
+            <Handle className="-right-[5px] -top-[5px]" />
+            <Handle className="-bottom-[5px] -left-[5px]" />
+            <Handle className="-bottom-[5px] -right-[5px]" />
+            <span className="absolute -top-[26px] left-0 rounded-[3px] bg-[var(--canvas-selection)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] text-white">
+              Photo {String(photo.index).padStart(2, "0")}
+            </span>
+          </div>
+        ) : null}
+        <div
+          className="flex items-center justify-center rounded-[2px] bg-[var(--color-paper)] text-[var(--color-muted-text)]"
+          style={{ height: photo.height }}
+        >
+          {photo.src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-[13px]">{photo.title}</span>
+          )}
+        </div>
+      </div>
+      <p className="mt-2 text-[14px] font-medium">{photo.title}</p>
+      <p className="text-[12px] text-[var(--color-muted-text)]">{photo.caption}</p>
+    </button>
+  );
+}
+
+function Handle({ className }: { className: string }) {
+  return (
+    <span
+      className={`absolute size-2 border-[1.5px] border-[var(--canvas-selection)] bg-white ${className}`}
+    />
+  );
+}

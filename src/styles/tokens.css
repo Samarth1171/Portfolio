@@ -1,0 +1,85 @@
+/* Design tokens named after the Figma variables.
+   Final UI uses the cool monochrome palette. Warm Value-mode colours are not used. */
+
+:root {
+  /* Portfolio / Primitives · Monochrome */
+  --palette-paper: #f8f8f9;
+  --palette-white: #ffffff;
+  --palette-chrome: #ffffff;
+  --palette-canvas: #f2f3f4;
+  --palette-ink: #171719;
+  --palette-subtle: #717176;
+  --palette-line: #dddfe2;
+  --palette-brand: #212123;
+  --palette-brand-hover: #343437;
+  --palette-brand-pressed: #111113;
+  --palette-muted: #e5e6e9;
+  --palette-selection-soft: #e3e4e6;
+  --palette-focus: #303136;
+
+  /* Portfolio / Semantic */
+  --color-surface: var(--palette-white);
+  --color-chrome: var(--palette-chrome);
+  --color-canvas: var(--palette-canvas);
+  --color-paper: var(--palette-paper);
+  --color-ink: var(--palette-ink);
+  --color-muted-text: var(--palette-subtle);
+  --color-border: var(--palette-line);
+  --color-brand: var(--palette-brand);
+  --color-brand-hover: var(--palette-brand-hover);
+  --color-brand-pressed: var(--palette-brand-pressed);
+  --color-disabled: var(--palette-muted);
+  --color-selection-soft: var(--palette-selection-soft);
+  --color-focus: var(--palette-focus);
+  --color-accent-soft: #edeef0;
+  --color-mint: #f3f3f4;
+
+  /* Portfolio / Canvas accents */
+  --canvas-selection: #0d99ff;
+  --canvas-comment: #8057d5;
+  --canvas-samarth: #8a3434;
+  --color-selection: var(--canvas-selection);
+  --color-comment: var(--canvas-comment);
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 100px;
+  --radius-toolbar: 11px;
+  --radius-field: 9px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 320ms;
+  --duration-intro: 560ms;
+
+  /* Type */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-inter), Inter, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+
+  --navbar-height: 68px;
+  --panel-left: 246px;
+  --panel-right: 296px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-intro: 0ms;
+  }
+}
