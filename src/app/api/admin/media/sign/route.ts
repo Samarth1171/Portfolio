@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const config = supabaseConfig();
-  if (!config) {
+  if (!config && !process.env.CURSOR_APP_ID) {
     const body = (await request.json()) as { filename?: string; contentType?: string };
     const safe = (body.filename || "photo.webp").replace(/[^a-zA-Z0-9._-]/g, "-");
     const path = `uploads/${Date.now()}-${safe}`;
@@ -18,6 +18,12 @@ export async function POST(request: Request) {
       contentType: body.contentType || "image/webp",
       local: true,
     });
+  }
+  if (!config) {
+    return NextResponse.json(
+      { error: "Photo storage needs SUPABASE_SECRET_KEY and the portfolio-media bucket." },
+      { status: 503 },
+    );
   }
 
   const body = (await request.json()) as { filename?: string; contentType?: string };
