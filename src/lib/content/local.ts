@@ -120,7 +120,7 @@ const projects: Project[] = [
       "The product decision was to separate Stage and Backstage, and keep events, registrations, and passes connected. Creation starts with the kind of event: a festival has multiple events, sponsors, and contingents, while a standalone workshop or competition does not need all of that. Team permissions keep each person’s work separate without taking away the organiser’s control. Those choices came from what attendees and organisers needed to do, and from organisers asking what else they could run on MissOut.",
     outcome:
       "MissOut has 4,500+ users. Seeing registrations come in at college festivals was a turning point. Organisers started asking what else they could run on MissOut, and that feedback shaped what the product needed next.",
-    coverSrc: "/assets/projects/missout/backstage-home.webp",
+    coverSrc: "/assets/projects/missout/cover.webp",
     liveUrl: "https://missout.in/",
     team: "Samarth Saluja, Shantanu Borkar, Aryan Puri",
     tools: ["Figma"],
@@ -221,7 +221,7 @@ const projects: Project[] = [
     approach: "[Placeholder] Process to be added.",
     outcome: "[Placeholder] Outcome to be added.",
     medium: "Graphic design",
-    coverSrc: "/assets/projects/missout/backstage-home.webp",
+    coverSrc: "/assets/projects/missout/cover.webp",
   },
   ...behanceProjects.map((project) => ({ ...project, order: project.order + 1 })),
 ].map((project) => projectSchema.parse(project));

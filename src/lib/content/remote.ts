@@ -125,7 +125,10 @@ export const remoteContentRepository: ContentRepository = {
         gallery: project.gallery?.length ? project.gallery : seed?.gallery,
         decisions: project.decisions?.length ? project.decisions : seed?.decisions,
         coverSrc:
-          project.coverSrc ?? seed?.coverSrc,
+          (project.slug === "missout" || project.slug === "missout-graphic-design") &&
+          (!project.coverSrc || project.coverSrc.includes("backstage-home"))
+            ? seed?.coverSrc
+            : (project.coverSrc ?? seed?.coverSrc),
         team: project.team ?? seed?.team,
         tagline: project.tagline ?? seed?.tagline,
         tools: project.tools?.length ? project.tools : seed?.tools,

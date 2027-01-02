@@ -241,7 +241,7 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(featured[0]?.slug ?? "");
 
   return (
-    <section data-comment-section="projects" className="bg-white px-5 py-10 md:px-[166px] md:py-[53px]">
+    <section data-comment-section="projects" className="bg-white px-5 py-10 md:px-8 md:py-[53px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-[family-name:var(--font-display)] text-[32px] font-bold md:text-[56px] md:leading-[66px]">
           Live projects
@@ -295,7 +295,7 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                     >
                       {project.coverSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                        <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-contain object-center" />
                       ) : (
                         <>
                           <span
@@ -358,7 +358,9 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                       </div>
                       <div
                         className={`grid min-h-[417px] items-center gap-6 px-5 py-5 ${
-                          flipped ? "md:grid-cols-[340px_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_354px]"
+                          flipped
+                            ? "md:grid-cols-[minmax(240px,340px)_minmax(0,1fr)]"
+                            : "md:grid-cols-[minmax(240px,1fr)_minmax(180px,300px)]"
                         }`}
                       >
                         <div className={flipped ? "md:order-2" : ""}>
