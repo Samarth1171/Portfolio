@@ -106,6 +106,7 @@ export function DashboardApp({ slug }: { slug: string }) {
   const [toast, setToast] = useState<string | null>(null);
   const [editing, setEditing] = useState<Project | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [dataSource, setDataSource] = useState<string>("Checking");
 
   const load = async () => {
     const response = await fetch("/api/admin/data");
@@ -119,6 +120,15 @@ export function DashboardApp({ slug }: { slug: string }) {
       projects: payload.projects.map((project) => normalizeProject(project)).sort((a, b) => a.order - b.order),
     });
   };
+
+  useEffect(() => {
+    void fetch("/api/health")
+      .then(async (response) => {
+        const payload = (await response.json()) as { source?: string };
+        setDataSource(payload.source === "Supabase" ? "Supabase" : "Sample");
+      })
+      .catch(() => setDataSource("Sample"));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -204,7 +214,7 @@ export function DashboardApp({ slug }: { slug: string }) {
       <aside className="border-b border-[var(--color-border)] bg-white p-4 md:border-b-0 md:border-r">
         <p className="font-[family-name:var(--font-display)] text-[20px] font-bold">Samarth’s site</p>
         <p className="mt-1 text-[12px] text-[var(--color-muted-text)]">
-          {data.source === "sample" ? "Sample storage until the database is connected." : "Connected to the portfolio database."}
+          Data source: {dataSource}
         </p>
         <nav className="mt-4 flex gap-2 overflow-x-auto md:mt-6 md:grid md:gap-1">
           {sections.map(([name]) => (

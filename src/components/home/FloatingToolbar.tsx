@@ -25,7 +25,7 @@ export function FloatingToolbar({
   return (
     <div
       data-floating-toolbar=""
-      className="pointer-events-auto flex h-[52px] max-w-[calc(100vw-16px)] items-center justify-center gap-0 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:h-[56px] min-[360px]:gap-0.5 min-[360px]:px-1.5 md:h-16 md:gap-1.5 md:px-2.5"
+      className="pointer-events-auto flex h-[52px] max-w-[calc(100vw-16px)] items-center justify-start gap-0 overflow-x-auto rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:h-[56px] min-[360px]:justify-center min-[360px]:gap-0.5 min-[360px]:px-1.5 md:h-16 md:gap-1.5 md:px-2.5"
     >
       <ToolbarButton
         label="Select"
@@ -70,14 +70,14 @@ export function FloatingToolbar({
       </ToolbarButton>
       <ToolbarButton
         label="Leave a “nerd”"
-        className="touch-manipulation w-11 min-w-11 border border-[var(--color-border)] bg-white px-0 min-[360px]:w-auto min-[360px]:px-2"
+        className="touch-manipulation w-9 min-w-9 border border-[var(--color-border)] bg-white px-0 min-[390px]:w-auto min-[390px]:px-2"
         onClick={() => onReact("nerd")}
       >
         <span className="text-[13px] font-semibold">nerd</span>
       </ToolbarButton>
       <span className="mx-0.5 h-7 w-px shrink-0 bg-[var(--color-border)] md:mx-1" />
       <div className="flex items-center gap-0 md:gap-1">
-        <ToolbarButton label="Zoom out" onClick={onZoomOut} className="w-8 min-[360px]:w-9 md:w-12">
+        <ToolbarButton label="Zoom out" onClick={onZoomOut} className="w-7 min-[390px]:w-8 md:w-12">
           <MinusIcon />
         </ToolbarButton>
         <button
@@ -89,7 +89,7 @@ export function FloatingToolbar({
         >
           {zoom}%
         </button>
-        <ToolbarButton label="Zoom in" onClick={onZoomIn} className="w-8 min-[360px]:w-9 md:w-12">
+        <ToolbarButton label="Zoom in" onClick={onZoomIn} className="w-7 min-[390px]:w-8 md:w-12">
           <PlusIcon />
         </ToolbarButton>
       </div>

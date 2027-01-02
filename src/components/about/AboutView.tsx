@@ -91,7 +91,7 @@ export function AboutView({ aboutPhoto }: { aboutPhoto?: string }) {
             A little about me.
           </h1>
           <div className="relative mx-auto mt-6 w-full">
-            <PixelCover variant="a" className="h-[248px] bg-[#d5d8dc]">
+            <PixelCover variant="a" className="h-[248px] bg-[#c5c8cc]">
               {aboutPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={aboutPhoto} alt="Samarth Saluja" className="absolute inset-0 h-full w-full object-cover" />

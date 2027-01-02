@@ -73,11 +73,7 @@ function mapProject(row: ProjectRow): Project {
 
 async function published<T>(path: string, fallback: () => Promise<T>) {
   if (!supabaseConfig()) return fallback();
-  try {
-    return await portfolioRest<T>(path);
-  } catch {
-    return fallback();
-  }
+  return portfolioRest<T>(path);
 }
 
 export const remoteContentRepository: ContentRepository = {
@@ -105,7 +101,6 @@ export const remoteContentRepository: ContentRepository = {
       async () => [],
     );
     if (!supabaseConfig()) return localContentRepository.listProjects();
-    if (rows.length === 0) return localContentRepository.listProjects();
     const local = await localContentRepository.listProjects();
     return rows.map((row) => {
       const project = mapProject(row);

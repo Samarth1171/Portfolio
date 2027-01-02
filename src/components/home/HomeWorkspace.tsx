@@ -208,9 +208,9 @@ export function HomeWorkspace({
     <>
       <IntroScreen open={!introDismissed} onEnter={enter} />
 
-      <div className="flex min-h-[calc(100dvh-var(--navbar-height))] flex-col md:min-h-[calc(100dvh-var(--navbar-height))]">
-        <div className="grid min-h-[calc(100dvh-var(--navbar-height)-49px)] flex-1 grid-cols-1 md:min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px] md:items-start">
-          <div className="workspace-panel hidden border-r border-[var(--color-border)] md:block">
+      <div className="flex flex-col">
+        <div className="grid h-[calc(100dvh-var(--navbar-height)-49px)] grid-cols-1 md:h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]">
+          <div className="hidden h-full overflow-y-auto border-r border-[var(--color-border)] md:block">
             <BlogPanel posts={posts} socials={socials} />
           </div>
 
@@ -294,6 +294,7 @@ export function HomeWorkspace({
                   selected={!zoomedOut && !selectedId}
                   scale={scale}
                   compact={phoneLayout}
+                  lift={phoneLayout ? 0 : 50 / Math.max(scale, 0.2)}
                 />
               </div>
             </div>
@@ -313,13 +314,13 @@ export function HomeWorkspace({
             )}
 
           </section>
-          {children}
           </div>
 
-          <div className="workspace-panel hidden border-l border-[var(--color-border)] md:block">
+          <div className="hidden h-full overflow-y-auto border-l border-[var(--color-border)] md:block">
             <Inspector tab={inspectorTab} onTab={setInspectorTab} photo={selected} />
           </div>
         </div>
+        {children}
       </div>
 
       {mobileSheet ? (
@@ -356,10 +357,12 @@ function HeroMark({
   selected,
   scale,
   compact,
+  lift = 0,
 }: {
   selected: boolean;
   scale: number;
   compact: boolean;
+  lift?: number;
 }) {
   const boost = 1 / Math.max(scale, 0.2);
   const greetingSize = (compact ? 22 : 28) * boost;
@@ -383,7 +386,8 @@ function HeroMark({
   }, []);
   return (
     <div
-      className="absolute left-1/2 top-[518px] w-[760px] -translate-x-1/2"
+      className="absolute left-1/2 w-[760px] -translate-x-1/2"
+      style={{ top: 518 - lift }}
       onClick={(event) => event.stopPropagation()}
     >
       <p

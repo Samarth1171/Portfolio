@@ -16,8 +16,8 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)] md:bg-[var(--color-paper)]">
-      <div className="flex h-14 items-stretch bg-[var(--color-surface)] md:h-[68px] md:bg-transparent">
+    <header className="sticky top-0 z-40 bg-[var(--color-surface)] md:border-b md:border-[var(--color-border)] md:bg-[var(--color-paper)]">
+      <div className="flex h-14 w-full items-stretch border-b border-[var(--color-border)] bg-[var(--color-surface)] md:h-[68px] md:border-b-0 md:bg-transparent">
         <Link
           href="/"
           className="flex min-w-0 shrink-0 items-center justify-center gap-2.5 bg-[var(--color-surface)] px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] md:h-[68px] md:w-[246px] md:border-r md:border-[var(--color-border)] md:px-4"
@@ -64,7 +64,7 @@ export function Navbar() {
 
       <nav
         aria-label={siteCopy.navLabel}
-        className="grid grid-cols-5 bg-[var(--color-surface)] md:hidden"
+        className="grid grid-cols-5 border-b border-[var(--color-border)] bg-[var(--color-paper)] md:hidden"
       >
         {navItems.map((item) => (
           <FileTab
