@@ -1,0 +1,21 @@
+<svg width="464" height="248" viewBox="0 0 464 248" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Area selection">
+<rect x="5" y="5" width="454" height="238" rx="4" stroke="#8057D5" stroke-width="2" stroke-dasharray="6 4"/>
+<g id="Area handle">
+<rect x="0.5" y="0.5" width="7" height="7" fill="white"/>
+<rect x="0.5" y="0.5" width="7" height="7" stroke="#8057D5"/>
+</g>
+<g id="Area handle_2">
+<rect x="456.5" y="0.5" width="7" height="7" fill="white"/>
+<rect x="456.5" y="0.5" width="7" height="7" stroke="#8057D5"/>
+</g>
+<g id="Area handle_3">
+<rect x="0.5" y="240.5" width="7" height="7" fill="white"/>
+<rect x="0.5" y="240.5" width="7" height="7" stroke="#8057D5"/>
+</g>
+<g id="Area handle_4">
+<rect x="456.5" y="240.5" width="7" height="7" fill="white"/>
+<rect x="456.5" y="240.5" width="7" height="7" stroke="#8057D5"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,113 @@
+/* Design tokens matching docs/tokens/tokens.json.
+   Final UI uses the cool Monochrome values and the CSS variables from design context. */
+
+:root {
+  /* Portfolio / Primitives · Monochrome */
+  --palette-paper: #f8f8f9;
+  --palette-white: #ffffff;
+  --palette-chrome: #ffffff;
+  --palette-canvas: #f2f3f4;
+  --palette-ink: #171719;
+  --palette-subtle: #656569;
+  --palette-line: #dddfe2;
+  --palette-line-strong: #8b8c8e;
+  --palette-maroon: #212123;
+  --palette-maroon-hover: #343437;
+  --palette-maroon-press: #111113;
+  --palette-yellow: #dfe0e2;
+  --palette-butter: #edeef0;
+  --palette-blue: #303136;
+  --palette-blue-light: #e3e4e6;
+  --palette-lavender: #f0f1f2;
+  --palette-mint: #f3f3f4;
+  --palette-green: #505155;
+  --palette-muted: #e5e6e9;
+  --palette-blue-dark: #1e1f22;
+  --palette-sticky: #ffffff;
+
+  /* Portfolio / Semantic · Light */
+  --color-surface: #ffffff;
+  --color-chrome: var(--palette-chrome);
+  --color-canvas: var(--palette-canvas);
+  --color-paper: var(--palette-paper);
+  --color-ink: var(--palette-ink);
+  --color-muted-text: var(--palette-subtle);
+  --color-border: var(--palette-line);
+  --color-border-strong: var(--palette-line-strong);
+  --color-brand: var(--palette-maroon);
+  --color-brand-hover: var(--palette-maroon-hover);
+  --color-brand-pressed: var(--palette-maroon-press);
+  --color-accent: var(--palette-yellow);
+  --color-accent-soft: var(--palette-butter);
+  --color-selection: var(--palette-blue);
+  --color-selection-soft: var(--palette-blue-light);
+  --color-selection-pressed: var(--palette-blue-dark);
+  --color-lavender: var(--palette-lavender);
+  --color-mint: var(--palette-mint);
+  --color-success: var(--palette-green);
+  --color-disabled: var(--palette-muted);
+  --color-sticky: var(--palette-sticky);
+  --color-focus: #303136;
+
+  /* Portfolio / Canvas accents */
+  --canvas-selection: #0073e4;
+  --canvas-comment: #7f56d4;
+  --canvas-samarth: #8a3434;
+  --canvas-dot: #d5d7db;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 100px;
+  --radius-toolbar: 11px;
+  --radius-field: 9px;
+  --radius-toolbar-shell: 18px;
+
+  /* Motion from prototype interactions */
+  --ease-standard: cubic-bezier(0, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 230ms;
+  --duration-slow: 420ms;
+  --duration-intro: 420ms;
+
+  /* Type */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-inter), Inter, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+
+  --navbar-height: 68px;
+  --toolbar-height: 64px;
+  --toolbar-offset: 16px;
+  --toolbar-clearance: calc(
+    var(--toolbar-height) + var(--toolbar-offset) + env(safe-area-inset-bottom, 0px) + 16px
+  );
+  --panel-left: 246px;
+  --panel-right: 296px;
+  --shadow-toolbar: 0 4px 15px rgba(0, 0, 0, 0.12);
+  --shadow-note: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --navbar-height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-intro: 0ms;
+  }
+}
