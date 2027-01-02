@@ -25,6 +25,7 @@ import {
 import { BlogPanel } from "./BlogPanel";
 import type { HomeTool } from "./FloatingToolbar";
 import { Inspector } from "./Inspector";
+import { NameMarkHalftone } from "./NameMarkHalftone";
 import { RoamingCursors } from "./RoamingCursors";
 
 const ZOOM_STEPS = [50, 75, 100, 125];
@@ -97,7 +98,7 @@ export function HomeWorkspace({
   const zoomedOut = zoom <= 75;
   const scale = zoom >= 100 ? fit.hero * (zoom / 100) : Math.min(0.92, fit.world * (zoom / 50) * 1.28);
   useLayoutEffect(() => {
-    if (zoomedOut || fit.height === 0) return;
+    if (zoomedOut || phoneLayout || fit.height === 0) return;
     const canvas = canvasRef.current;
     const ctas = canvas?.querySelector<HTMLElement>("[data-hero-ctas]");
     const hint = canvas?.querySelector<HTMLElement>("[data-zoom-hint]");
@@ -263,7 +264,7 @@ export function HomeWorkspace({
             </div>
 
             <div
-              className="absolute inset-0 z-[1] touch-none"
+              className="absolute inset-0 z-[1] touch-pan-y"
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
@@ -290,16 +291,24 @@ export function HomeWorkspace({
                   />
                 ))}
 
-                <HeroMark
-                  selected={!zoomedOut && !selectedId}
-                  scale={scale}
-                  compact={phoneLayout}
-                  lift={phoneLayout ? 0 : 50 / Math.max(scale, 0.2)}
-                />
+                {phoneLayout ? null : (
+                  <HeroMark
+                    selected={!zoomedOut && !selectedId}
+                    scale={scale}
+                    compact={false}
+                    lift={50 / Math.max(scale, 0.2)}
+                  />
+                )}
               </div>
             </div>
 
-            {!zoomedOut ? <RoamingCursors /> : null}
+            {phoneLayout && !zoomedOut ? (
+              <div className="pointer-events-none absolute inset-x-0 top-[104px] bottom-[calc(var(--toolbar-clearance)+34px)] z-[2] flex items-center justify-center px-4">
+                <div className="pointer-events-auto w-full max-w-[360px]">
+                  <HeroMark selected={!selectedId} scale={1} compact stacked />
+                </div>
+              </div>
+            ) : null}
 
             {zoomedOut ? (
               <p data-zoom-hint="" className="pointer-events-none absolute bottom-[calc(var(--toolbar-clearance)+8px)] left-1/2 z-10 w-[min(100%-32px,420px)] -translate-x-1/2 text-center text-[12px] leading-[18px] text-[var(--color-muted-text)]">
@@ -314,6 +323,7 @@ export function HomeWorkspace({
             )}
 
           </section>
+          {!zoomedOut ? <RoamingCursors /> : null}
           </div>
 
           <div className="hidden h-full overflow-y-auto border-l border-[var(--color-border)] md:block">
@@ -357,51 +367,37 @@ function HeroMark({
   selected,
   scale,
   compact,
+  stacked = false,
   lift = 0,
 }: {
   selected: boolean;
   scale: number;
   compact: boolean;
+  stacked?: boolean;
   lift?: number;
 }) {
-  const boost = 1 / Math.max(scale, 0.2);
-  const greetingSize = (compact ? 22 : 28) * boost;
-  const taglineSize = (compact ? 24 : 28) * boost;
+  const boost = stacked ? 1 : 1 / Math.max(scale, 0.2);
+  const greetingSize = stacked ? undefined : (compact ? 22 : 28) * boost;
+  const taglineSize = stacked ? undefined : (compact ? 24 : 28) * boost;
 
-  useEffect(() => {
-    const hit = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      document.querySelectorAll<HTMLElement>("[data-name-mark]").forEach((node) => {
-        node.classList.remove("name-mark-react");
-        void node.offsetWidth;
-        node.classList.add("name-mark-react");
-      });
-    };
-    window.addEventListener("name-mark-hit", hit);
-    window.addEventListener("name-mark-react", hit);
-    return () => {
-      window.removeEventListener("name-mark-hit", hit);
-      window.removeEventListener("name-mark-react", hit);
-    };
-  }, []);
   return (
     <div
-      className="absolute left-1/2 w-[760px] -translate-x-1/2"
-      style={{ top: 518 - lift }}
+      className={stacked ? "relative mx-auto w-full" : "absolute left-1/2 w-[760px] -translate-x-1/2"}
+      style={stacked ? undefined : { top: 518 - lift }}
       onClick={(event) => event.stopPropagation()}
     >
       <p
         data-hero-greeting
         className="text-center font-semibold text-[var(--color-muted-text)]"
         style={{
-          fontSize: greetingSize,
+          fontSize: greetingSize ?? "clamp(18px, 5.2vw, 22px)",
           lineHeight: 1.2,
-          marginBottom: (compact ? 36 : 46) * boost,
+          marginBottom: stacked ? 28 : (compact ? 36 : 46) * boost,
         }}
       >
         {siteCopy.greeting}
       </p>
-      <div className="relative">
+      <div className={stacked ? "relative mx-auto w-[clamp(210px,72vw,328px)]" : "relative"}>
         {selected ? (
           <>
             <div className="pointer-events-none absolute -inset-3 border-[1.5px] border-[var(--canvas-selection)]">
@@ -415,19 +411,15 @@ function HeroMark({
             </div>
           </>
         ) : null}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          data-name-mark=""
+        <NameMarkHalftone
           src="/assets/wordmark-samarth-saluja-lettering.svg"
           alt={siteCopy.name}
-          className="name-mark mx-auto hidden h-auto w-full md:block"
+          className="mx-auto hidden w-full md:block"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          data-name-mark=""
+        <NameMarkHalftone
           src="/assets/wordmark-samarth-saluja-mobile.svg"
           alt=""
-          className="name-mark mx-auto h-auto w-full md:hidden"
+          className="mx-auto w-full md:hidden"
         />
       </div>
       {selected ? (
@@ -438,8 +430,8 @@ function HeroMark({
       <p
         className="text-center font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
         style={{
-          marginTop: 24 * boost,
-          fontSize: taglineSize,
+          marginTop: stacked ? 16 : 24 * boost,
+          fontSize: taglineSize ?? "clamp(20px, 6vw, 24px)",
           lineHeight: 1.2,
         }}
       >
@@ -453,17 +445,21 @@ function HeroMark({
       <div
         data-hero-ctas=""
         className="mt-6 flex flex-wrap items-center justify-center gap-3"
-        style={{
-          transform: `scale(${1 / Math.max(scale, 0.2)})`,
-          transformOrigin: "center top",
-          minHeight: 48 / Math.max(scale, 0.2),
-        }}
+        style={
+          stacked
+            ? undefined
+            : {
+                transform: `scale(${1 / Math.max(scale, 0.2)})`,
+                transformOrigin: "center top",
+                minHeight: 48 / Math.max(scale, 0.2),
+              }
+        }
       >
-        <Button href="/works" size="lg" className="min-w-[168px]">
+        <Button href="/works" size="lg" className={stacked ? "min-w-0 px-4" : "min-w-[168px]"}>
           {siteCopy.viewWork}
           <ArrowUpRight />
         </Button>
-        <Button href="/contact" variant="secondary" size="lg" className="min-w-[148px]">
+        <Button href="/contact" variant="secondary" size="lg" className={stacked ? "min-w-0 px-4" : "min-w-[148px]"}>
           {siteCopy.sayHi}
           <ArrowUpRight />
         </Button>

@@ -10,6 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:toolbar": "node scripts/check-toolbar.mjs",
+    "check:home-mobile": "node scripts/check-home-mobile.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

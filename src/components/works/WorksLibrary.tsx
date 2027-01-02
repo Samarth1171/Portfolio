@@ -207,7 +207,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
                 <Link key={project.slug} href={`/works/${project.slug}`} className="block">
                   <PixelCover
                     variant={irregular[index % irregular.length]}
-                    className="h-[170px] bg-[#c5c8cc]"
+                    className="h-[170px]"
                   >
                     {project.coverSrc ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -266,10 +266,10 @@ function ProjectCard({
         onFocus={onSelect}
         className="ui-transition block rounded-[13px] border border-[var(--color-border)] bg-white p-[11px] hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)]"
       >
-        <PixelCover variant={variant} className="h-[180px] bg-[#d5d8dc] md:h-[260px]">
+        <PixelCover variant={variant} className="h-[180px] md:h-[260px]">
           {project.coverSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-contain object-center" />
+            <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
           ) : (
             <>
               <span className="absolute inset-0 bg-[#cfd3d7]" />

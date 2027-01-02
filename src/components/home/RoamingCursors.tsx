@@ -60,6 +60,16 @@ export function RoamingCursors() {
     let onscreen = true;
     let last = performance.now();
 
+    const syncHeroBox = () => {
+      const hero = document.querySelector<HTMLElement>("[data-comment-section='hero']");
+      if (!hero) return;
+      const rect = hero.getBoundingClientRect();
+      root.style.top = `${rect.top}px`;
+      root.style.left = `${rect.left}px`;
+      root.style.width = `${rect.width}px`;
+      root.style.height = `${rect.height}px`;
+    };
+
     const bounds = () => {
       const rect = root.getBoundingClientRect();
       const toolbar = document.querySelector("[data-floating-toolbar]")?.getBoundingClientRect();
@@ -98,6 +108,7 @@ export function RoamingCursors() {
 
     const tick = (now: number) => {
       if (!running) return;
+      syncHeroBox();
       const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
       const size = bounds();
@@ -151,6 +162,7 @@ export function RoamingCursors() {
     const sync = () => {
       if (reduced.matches) {
         stop();
+        syncHeroBox();
         place();
         return;
       }
@@ -158,14 +170,25 @@ export function RoamingCursors() {
       else stop();
     };
 
+    syncHeroBox();
     place();
-    const resize = new ResizeObserver(() => {
+    const onViewport = () => {
+      syncHeroBox();
       states.forEach((state, index) => {
         clamp(state, index);
         paint(index);
       });
-    });
+    };
+    const resize = new ResizeObserver(onViewport);
+    const hero = document.querySelector<HTMLElement>("[data-comment-section='hero']");
+    if (hero) resize.observe(hero);
     resize.observe(root);
+    window.addEventListener("scroll", onViewport, { passive: true });
+    window.addEventListener("resize", onViewport);
+    const layoutFrame = requestAnimationFrame(() => {
+      onViewport();
+      place();
+    });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -186,8 +209,12 @@ export function RoamingCursors() {
 
     return () => {
       stop();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(layoutFrame);
       resize.disconnect();
       observer.disconnect();
+      window.removeEventListener("scroll", onViewport);
+      window.removeEventListener("resize", onViewport);
       document.removeEventListener("visibilitychange", onVisibility);
       reduced.removeEventListener("change", sync);
     };
@@ -196,7 +223,7 @@ export function RoamingCursors() {
   return (
     <div
       ref={rootRef}
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed z-[90] overflow-hidden"
       aria-hidden
     >
       {CURSORS.map((cursor, index) => (

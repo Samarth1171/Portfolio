@@ -1,13 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import { ContactForm } from "@/components/contact/ContactForm";
-import {
-  InspectorField,
-  PanelHeading,
-  PanelRow,
-  WorkspaceChrome,
-} from "@/components/layout/WorkspaceChrome";
 import type { SocialLink } from "@/lib/content";
 import { BrandLogo } from "@/components/ui/BrandLogo";
-import { PixelCover } from "@/components/ui/PixelCover";
+import { siteCopy } from "@/lib/copy";
 
 export function ContactView({
   socials,
@@ -16,6 +13,7 @@ export function ContactView({
   socials: SocialLink[];
   email: string;
 }) {
+  const [copied, setCopied] = useState(false);
   const links = [
     { label: "Behance", platform: "behance", href: socials.find((link) => link.platform === "behance")?.url },
     { label: "Instagram", platform: "instagram", href: socials.find((link) => link.platform === "instagram")?.url },
@@ -23,109 +21,74 @@ export function ContactView({
   ].filter((link) => link.href);
 
   return (
-    <WorkspaceChrome
-      left={
-        <div>
-          <PanelHeading>Contact</PanelHeading>
-          <div className="py-3">
-            <PanelRow selected>Send a message</PanelRow>
+    <main data-comment-section="contact" className="mx-auto grid max-w-[1120px] gap-12 px-5 py-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16 md:px-10 md:py-16">
+      <div>
+        <p className="font-[family-name:var(--font-mono)] text-[12px] tracking-[0.08em] text-[var(--color-muted-text)]">
+          Contact
+        </p>
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[40px] font-bold leading-[1.05] md:text-[56px]">
+          Let’s work together.
+        </h1>
+        <p className="mt-4 max-w-[36ch] text-[18px] leading-[1.6] text-[var(--color-muted-text)]">
+          Send a note about a project, an internship, or an idea.
+        </p>
+
+        <div className="mt-8">
+          <p className="text-[12px] text-[var(--color-muted-text)]">Email</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${email}`} className="text-[18px] font-medium hover:underline">
+              {email}
+            </a>
+            <button
+              type="button"
+              className="h-9 rounded-[8px] border border-[var(--color-border)] px-3 text-[13px] font-medium hover:bg-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+              onClick={async () => {
+                await navigator.clipboard.writeText(email);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1600);
+              }}
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
           </div>
-          <div className="h-px bg-[var(--color-border)]" />
-          <p className="px-[18px] pt-5 text-[16px] font-semibold">Elsewhere</p>
-          <div className="mt-3 flex flex-col gap-2 px-[17px]">
+        </div>
+
+        <div className="mt-8">
+          <p className="text-[12px] text-[var(--color-muted-text)]">Elsewhere</p>
+          <div className="mt-3 flex flex-col gap-2">
             {links.map((link) =>
               link.href ? (
                 <a
                   key={link.label}
                   href={link.href}
-                  data-cursor="Open"
-                  className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[var(--color-border)] text-[14px] font-medium"
+                  className="inline-flex items-center gap-2 text-[15px] font-medium hover:underline"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <BrandLogo name={link.platform} />
-                    {link.label} ↗
-                  </span>
-                </a>
-              ) : (
-                <span
-                  key={link.label}
-                  className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[var(--color-border)] text-[14px] font-medium text-[var(--color-muted-text)]"
-                >
+                  <BrandLogo name={link.platform} />
                   {link.label}
-                </span>
-              ),
+                </a>
+              ) : null,
             )}
           </div>
         </div>
-      }
-      right={
-        <div>
-          <PanelHeading>Availability</PanelHeading>
-          <div className="px-5 pt-5">
-            <div className="inline-flex h-9 items-center rounded-[18px] border border-[var(--color-border)] bg-[var(--color-paper)] px-3 text-[12px]">
-              ● Open to internships & roles
-            </div>
-            <InspectorField label="Working on">MissOut · Design & product</InspectorField>
-            {email ? (
-              <InspectorField label="Email">
-                <a href={`mailto:${email}`} className="hover:underline">
-                  {email}
-                </a>
-              </InspectorField>
-            ) : null}
-            <p className="mt-8 text-[15px] leading-[23px] text-[var(--color-muted-text)]">
-              You can also reach me by email or through the links on the left.
-            </p>
+
+        <dl className="mt-8 grid gap-4">
+          <div>
+            <dt className="text-[12px] text-[var(--color-muted-text)]">Location</dt>
+            <dd className="mt-1 text-[16px]">{siteCopy.location}</dd>
           </div>
-        </div>
-      }
-    >
-      <main data-comment-section="contact" className="relative overflow-hidden px-5 py-8 md:px-14 md:py-12">
-        <PixelCover
-          variant="irregular2"
-          className="pointer-events-none absolute -right-8 top-6 hidden h-28 w-40 bg-[#dfff69] md:flex"
-        >
-          <span className="sr-only">Accent shape</span>
-        </PixelCover>
-        <PixelCover
-          variant="irregular1"
-          className="pointer-events-none absolute -left-6 bottom-10 hidden h-24 w-32 bg-[#ffd75b] md:flex"
-        >
-          <span className="sr-only">Accent shape</span>
-        </PixelCover>
-        <div className="relative">
-          <p className="font-[family-name:var(--font-mono)] text-[12px] text-[var(--canvas-selection)]">
-            Contact
-          </p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-[40px] font-bold md:text-[48px] md:leading-[58px]">
-            Let’s work together.
-          </h1>
-          <p className="mt-3 max-w-[1030px] text-[16px] leading-7 text-[var(--color-muted-text)] md:text-[18px] md:leading-[22px]">
-            <span className="md:hidden">Send me a message about a project, opportunity or idea.</span>
-            <span className="hidden md:inline">
-              Have a project, opportunity or just something to share? Send me a message.
-            </span>
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <span className="inline-flex h-8 items-center rounded-[8px] bg-[#dfff69] px-3 text-[12px] font-medium">
-              Internships
-            </span>
-            <span className="inline-flex h-8 items-center rounded-[8px] bg-[#d9ecff] px-3 text-[12px] font-medium">
-              Product design
-            </span>
-            <span className="inline-flex h-8 items-center rounded-[8px] bg-[#efe4ff] px-3 text-[12px] font-medium">
-              Collaborations
-            </span>
+          <div>
+            <dt className="text-[12px] text-[var(--color-muted-text)]">Availability</dt>
+            <dd className="mt-1 inline-flex items-center gap-2 text-[16px]">
+              <span className="size-2 rounded-full bg-[#dfff69] ring-1 ring-[var(--color-border)]" />
+              {siteCopy.statusValue}
+            </dd>
           </div>
-        </div>
-        <div className="relative mx-auto mt-8 max-w-[854px] rounded-[16px] border border-[var(--color-border)] bg-white p-4 shadow-[0_8px_17px_#0000000d] md:p-6">
-          <span className="absolute -left-1.5 -top-1.5 size-2.5 border border-[var(--canvas-selection)] bg-white" />
-          <span className="absolute -right-1.5 -top-1.5 size-2.5 border border-[var(--canvas-selection)] bg-white" />
-          <span className="absolute -bottom-1.5 -left-1.5 size-2.5 border border-[var(--canvas-selection)] bg-white" />
-          <span className="absolute -bottom-1.5 -right-1.5 size-2.5 border border-[var(--canvas-selection)] bg-white" />
-          <ContactForm />
-        </div>
-      </main>
-    </WorkspaceChrome>
+        </dl>
+      </div>
+
+      <div>
+        <ContactForm />
+      </div>
+    </main>
   );
 }

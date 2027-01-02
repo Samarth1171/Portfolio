@@ -291,11 +291,11 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                   <a href={`/works/${project.slug}`} data-cursor="View" className="block md:hidden">
                     <PixelCover
                       variant={flipped ? "b" : "a"}
-                      className="h-[210px] w-full bg-[#d9ecff]"
+                      className="h-[210px] w-full"
                     >
                       {project.coverSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-contain object-center" />
+                        <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
                       ) : (
                         <>
                           <span
@@ -387,7 +387,7 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                               <img
                                 src={project.coverSrc}
                                 alt={`${project.title} cover`}
-                                className="absolute inset-0 h-full w-full object-contain object-center"
+                                className="absolute inset-0 h-full w-full object-cover object-center"
                               />
                             ) : (
                               <>

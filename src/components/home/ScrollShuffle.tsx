@@ -31,10 +31,10 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
       cardNodes.forEach((card, index) => {
         gsap.set(card, {
           xPercent: 0,
-          yPercent: index === 0 ? 0 : 110,
+          yPercent: index === 0 ? 0 : 120,
           scale: 1,
           rotate: 0,
-          opacity: 1,
+          opacity: index === 0 ? 1 : 0,
           zIndex: index + 1,
         });
       });
@@ -46,7 +46,7 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: section,
-          start: "top top",
+          start: () => `top ${document.querySelector("header")?.getBoundingClientRect().height ?? 68}px`,
           end: () => `+=${Math.round(window.innerHeight * Math.max(cards.length, 1))}`,
           pin: true,
           scrub: true,
@@ -58,7 +58,7 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
       for (let index = 0; index < cardNodes.length - 1; index += 1) {
         const outgoing = index + 1;
         const odd = outgoing % 2 === 1;
-        timeline.to(cardNodes[index + 1], { yPercent: 0, duration: 1 }, index);
+        timeline.to(cardNodes[index + 1], { yPercent: 0, opacity: 1, duration: 1 }, index);
         timeline.to(
           cardNodes[index],
           {
@@ -118,13 +118,13 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
     <section
       ref={sectionRef}
       data-comment-section="scroll"
-      className="relative h-[100dvh] overflow-hidden bg-white"
+      className="relative h-[calc(100dvh-var(--navbar-height))] overflow-hidden bg-white"
     >
-      <div className="flex h-full flex-col px-5 pb-[var(--toolbar-clearance)] pt-[calc(var(--navbar-height)+12px)] md:px-10">
+      <div className="flex h-full flex-col px-5 pb-[calc(var(--toolbar-clearance)+8px)] pt-4 md:px-10">
         <p className="text-center text-[16px] font-semibold text-[var(--color-muted-text)] md:text-[19px]">
           {siteCopy.scrollIntro}
         </p>
-        <div className="relative mt-4 min-h-0 flex-1">
+        <div className="relative mt-3 min-h-0 flex-1 overflow-hidden">
           {cards.map((card, index) => {
             const side = index % 2 === 0 ? "left" : "right";
             return (
@@ -146,7 +146,7 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
               </div>
             );
           })}
-          <div className="absolute left-1/2 top-[38%] z-10 w-[min(62vw,280px)] -translate-x-1/2 -translate-y-1/2 md:top-1/2 md:w-[300px]">
+          <div className="absolute left-1/2 top-1/2 z-10 h-[min(100%,calc(100dvh-var(--navbar-height)-var(--toolbar-clearance)-88px))] w-auto max-w-[min(62vw,280px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden aspect-[4/5] md:max-w-[300px]">
             {cards.map((card) => (
               <div
                 key={card.id}
@@ -169,12 +169,12 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
 function ShufflePhoto({ card }: { card: ScrollCard }) {
   return (
     <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_16px_40px_rgba(23,23,25,0.14)]">
-      <PixelCover variant="a" className="aspect-[4/5] w-full bg-[#eceef1]">
+      <PixelCover variant="a" className="aspect-[4/5] h-full w-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={card.imageSrc}
           alt={card.imageAlt}
-          className="h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       </PixelCover>
     </div>

@@ -52,7 +52,6 @@ export function HomeExperience({
   );
 
   const dropReaction = (kind: ReactionKind) => {
-    window.dispatchEvent(new Event("name-mark-react"));
     setReactions((current) => [
       ...current,
       { id: crypto.randomUUID(), kind, x: 0 },

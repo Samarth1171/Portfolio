@@ -42,8 +42,8 @@ export function SiteShell({
       {hideNav ? null : <Navbar />}
       <div id="content">{children}</div>
       {showFooter ? footer : null}
-      {hideNav || pathname === "/" ? null : <PublicTools />}
-      {hideNav ? null : <ToolbarClearance />}
+      {hideNav || pathname === "/" || pathname.startsWith("/contact") ? null : <PublicTools />}
+      {hideNav || pathname.startsWith("/contact") ? null : <ToolbarClearance />}
       {hideNav ? null : <CustomCursor />}
       {hideNav ? null : <TextSelection />}
     </>

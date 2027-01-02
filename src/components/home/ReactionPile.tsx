@@ -354,7 +354,10 @@ function syncMarkBody(
   bodyRef: { current: Body | null },
   keyRef: { current: string },
 ) {
-  const node = document.querySelector<HTMLElement>("[data-name-mark]");
+  const node = [...document.querySelectorAll<HTMLElement>("[data-name-mark]")].find((candidate) => {
+    const box = candidate.getBoundingClientRect();
+    return box.width > 40 && box.bottom > 0 && box.top < window.innerHeight;
+  });
   const rect = node?.getBoundingClientRect();
   const visible = rect && rect.width > 40 && rect.bottom > 0 && rect.top < window.innerHeight;
   const key = visible

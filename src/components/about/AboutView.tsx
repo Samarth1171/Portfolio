@@ -91,7 +91,7 @@ export function AboutView({ aboutPhoto }: { aboutPhoto?: string }) {
             A little about me.
           </h1>
           <div className="relative mx-auto mt-6 w-full">
-            <PixelCover variant="a" className="h-[248px] bg-[#c5c8cc]">
+            <PixelCover variant="a" className="h-[248px]">
               {aboutPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={aboutPhoto} alt="Samarth Saluja" className="absolute inset-0 h-full w-full object-cover" />
@@ -135,7 +135,7 @@ export function AboutView({ aboutPhoto }: { aboutPhoto?: string }) {
               <span className="absolute -bottom-[4px] -left-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
               <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
             </div>
-            <PixelCover variant="a" className="h-[260px] bg-[#d5d8dc]">
+            <PixelCover variant="a" className="h-[260px]">
               {aboutPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={aboutPhoto} alt="Samarth Saluja" className="absolute inset-0 h-full w-full object-cover" />

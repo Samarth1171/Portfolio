@@ -21,12 +21,13 @@ export function PixelCover({
   const mask = `url(${masks[variant]})`;
   return (
     <div
-      className={cn("relative flex items-center justify-center overflow-hidden", className)}
+      className={cn("relative overflow-hidden", className)}
       style={{
         WebkitMaskImage: mask,
         maskImage: mask,
         WebkitMaskSize: "100% 100%",
         maskSize: "100% 100%",
+        maskMode: "alpha",
         WebkitMaskRepeat: "no-repeat",
         maskRepeat: "no-repeat",
       }}
