@@ -18,6 +18,9 @@
 # production
 /build
 
+# local dashboard uploads when Supabase storage is not configured
+/.data/
+
 # misc
 .DS_Store
 *.pem

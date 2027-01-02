@@ -8,10 +8,16 @@ export async function POST(request: Request) {
   }
   const config = supabaseConfig();
   if (!config) {
-    return NextResponse.json(
-      { error: "Photo storage needs SUPABASE_SECRET_KEY and the portfolio-media bucket." },
-      { status: 503 },
-    );
+    const body = (await request.json()) as { filename?: string; contentType?: string };
+    const safe = (body.filename || "photo.webp").replace(/[^a-zA-Z0-9._-]/g, "-");
+    const path = `uploads/${Date.now()}-${safe}`;
+    return NextResponse.json({
+      path,
+      uploadUrl: `/api/admin/media/local?path=${encodeURIComponent(path)}`,
+      publicPath: `/api/media?path=${encodeURIComponent(path)}`,
+      contentType: body.contentType || "image/webp",
+      local: true,
+    });
   }
 
   const body = (await request.json()) as { filename?: string; contentType?: string };

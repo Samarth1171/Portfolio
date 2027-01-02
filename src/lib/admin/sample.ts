@@ -7,7 +7,7 @@ export type CommentRecord = {
   sectionId: string;
   text: string;
   name?: string;
-  status: "new" | "resolved" | "archived";
+  status: "new" | "read" | "resolved" | "archived";
   createdAt: string;
 };
 
@@ -33,7 +33,7 @@ export type ExperienceRecord = {
 type SampleState = {
   projects: Project[];
   experiments: Experiment[];
-  posts: Array<Post & { body: string; tags: string[] }>;
+  posts: Array<Post & { body: string; tags: string[]; coverSrc?: string; category?: string; order?: number }>;
   comments: CommentRecord[];
   enquiries: EnquiryRecord[];
   experiences: ExperienceRecord[];
@@ -70,7 +70,13 @@ export async function sampleState() {
     globalStore.portfolioSample = {
       projects: projects.map((project) => ({ ...project })),
       experiments: experiments.map((experiment) => ({ ...experiment })),
-      posts: posts.map((post) => ({ ...post, body: "", tags: [] })),
+      posts: posts.map((post, index) => ({
+        ...post,
+        body: "",
+        tags: [],
+        category: "Writing",
+        order: index + 1,
+      })),
       comments: [],
       enquiries: [],
       experiences: [

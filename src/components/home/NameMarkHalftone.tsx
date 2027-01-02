@@ -4,20 +4,29 @@ import { useEffect, useRef } from "react";
 
 type Press = { x: number; y: number; start: number; radius: number };
 
-type Mask = {
+type Artwork = {
   cssWidth: number;
   cssHeight: number;
   pixelWidth: number;
   pixelHeight: number;
   alpha: Uint8ClampedArray;
+  luminance: Uint8ClampedArray;
+  red: Uint8ClampedArray;
+  green: Uint8ClampedArray;
+  blue: Uint8ClampedArray;
 };
 
-const GRID = 5;
-const INK = "#111111";
-const DESKTOP_RADIUS = 76;
-const MOBILE_RADIUS = 50;
-const DURATION = 820;
+const SCREEN = (45 * Math.PI) / 180;
+const CELL = 4.2;
+const DESKTOP_RADIUS = 78;
+const MOBILE_RADIUS = 52;
+const DURATION = 860;
 const REDUCED_DURATION = 240;
+
+function hash(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
 
 export function NameMarkHalftone({
   src,
@@ -39,16 +48,16 @@ export function NameMarkHalftone({
     if (!image || !canvas) return;
 
     let frame = 0;
-    let mask: Mask | null = null;
-    let maskKey = "";
+    let artwork: Artwork | null = null;
+    let artworkKey = "";
 
-    const readMask = () => {
+    const readArtwork = () => {
       const cssWidth = image.clientWidth;
       const cssHeight = image.clientHeight;
       if (!cssWidth || !cssHeight || !image.naturalWidth) return null;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const key = `${cssWidth}x${cssHeight}x${dpr}x${image.currentSrc}`;
-      if (mask && maskKey === key) return mask;
+      if (artwork && artworkKey === key) return artwork;
 
       const pixelWidth = Math.round(cssWidth * dpr);
       const pixelHeight = Math.round(cssHeight * dpr);
@@ -59,28 +68,51 @@ export function NameMarkHalftone({
       if (!offscreenCtx) return null;
       offscreenCtx.drawImage(image, 0, 0, pixelWidth, pixelHeight);
       const pixels = offscreenCtx.getImageData(0, 0, pixelWidth, pixelHeight).data;
-      const alpha = new Uint8ClampedArray(pixelWidth * pixelHeight);
+      const count = pixelWidth * pixelHeight;
+      const alpha = new Uint8ClampedArray(count);
+      const luminance = new Uint8ClampedArray(count);
+      const red = new Uint8ClampedArray(count);
+      const green = new Uint8ClampedArray(count);
+      const blue = new Uint8ClampedArray(count);
       for (let index = 0, pixel = 0; index < pixels.length; index += 4, pixel += 1) {
+        const r = pixels[index];
+        const g = pixels[index + 1];
+        const b = pixels[index + 2];
+        red[pixel] = r;
+        green[pixel] = g;
+        blue[pixel] = b;
         alpha[pixel] = pixels[index + 3];
+        luminance[pixel] = Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
       }
-      mask = { cssWidth, cssHeight, pixelWidth, pixelHeight, alpha };
-      maskKey = key;
-      return mask;
+      artwork = { cssWidth, cssHeight, pixelWidth, pixelHeight, alpha, luminance, red, green, blue };
+      artworkKey = key;
+      return artwork;
+    };
+
+    const sample = (art: Artwork, x: number, y: number) => {
+      const px = Math.min(art.pixelWidth - 1, Math.max(0, Math.floor(x)));
+      const py = Math.min(art.pixelHeight - 1, Math.max(0, Math.floor(y)));
+      const index = py * art.pixelWidth + px;
+      return {
+        alpha: art.alpha[index],
+        luminance: art.luminance[index],
+        color: `rgb(${art.red[index]} ${art.green[index]} ${art.blue[index]})`,
+      };
     };
 
     const paint = () => {
-      const current = readMask();
+      const art = readArtwork();
       const ctx = canvas.getContext("2d");
-      if (!current || !ctx) return;
+      if (!art || !ctx) return;
 
-      const dpr = current.pixelWidth / current.cssWidth;
-      if (canvas.width !== current.pixelWidth || canvas.height !== current.pixelHeight) {
-        canvas.width = current.pixelWidth;
-        canvas.height = current.pixelHeight;
+      const dpr = art.pixelWidth / art.cssWidth;
+      if (canvas.width !== art.pixelWidth || canvas.height !== art.pixelHeight) {
+        canvas.width = art.pixelWidth;
+        canvas.height = art.pixelHeight;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, current.cssWidth, current.cssHeight);
-      ctx.drawImage(image, 0, 0, current.cssWidth, current.cssHeight);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, art.pixelWidth, art.pixelHeight);
+      ctx.drawImage(image, 0, 0, art.pixelWidth, art.pixelHeight);
 
       const now = performance.now();
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,52 +120,97 @@ export function NameMarkHalftone({
       pressesRef.current = pressesRef.current.filter((press) => now - press.start < duration);
       if (pressesRef.current.length === 0) return;
 
-      const minX = Math.max(0, Math.min(...pressesRef.current.map((press) => press.x - press.radius)));
-      const maxX = Math.min(current.cssWidth, Math.max(...pressesRef.current.map((press) => press.x + press.radius)));
-      const minY = Math.max(0, Math.min(...pressesRef.current.map((press) => press.y - press.radius)));
-      const maxY = Math.min(current.cssHeight, Math.max(...pressesRef.current.map((press) => press.y + press.radius)));
+      const dots = document.createElement("canvas");
+      dots.width = art.pixelWidth;
+      dots.height = art.pixelHeight;
+      const dotsCtx = dots.getContext("2d");
+      if (!dotsCtx) return;
 
-      for (let y = Math.floor(minY / GRID) * GRID + GRID / 2; y < maxY; y += GRID) {
-        for (let x = Math.floor(minX / GRID) * GRID + GRID / 2; x < maxX; x += GRID) {
-          let strength = 0;
-          let grade = 0;
-          for (const press of pressesRef.current) {
+      const cos = Math.cos(SCREEN);
+      const sin = Math.sin(SCREEN);
+      const span = Math.hypot(art.cssWidth, art.cssHeight);
+      const steps = Math.ceil(span / CELL) + 2;
+
+      for (const press of pressesRef.current) {
+        const life = 1 - Math.min(1, (now - press.start) / duration);
+        const eased = reduced ? life : life * life * (3 - 2 * life);
+        const ripple = reduced ? 0 : Math.sin((1 - life) * Math.PI) * 10;
+
+        for (let row = -steps; row <= steps; row += 1) {
+          for (let col = -steps; col <= steps; col += 1) {
+            const gx = col * CELL;
+            const gy = row * CELL;
+            const x = press.x + gx * cos - gy * sin;
+            const y = press.y + gx * sin + gy * cos;
+            if (x < -CELL || y < -CELL || x > art.cssWidth + CELL || y > art.cssHeight + CELL) continue;
+
             const dist = Math.hypot(x - press.x, y - press.y);
-            if (dist > press.radius) continue;
-            const life = 1 - Math.min(1, (now - press.start) / duration);
-            const eased = reduced ? life : life * life * (3 - 2 * life);
-            const edge = Math.min(1, (press.radius - dist) / 10);
-            const next = eased * edge;
-            if (next > strength) {
-              strength = next;
-              grade = 1 - dist / press.radius;
-            }
-          }
-          if (strength < 0.02) continue;
+            const reach = press.radius + ripple;
+            if (dist > reach) continue;
 
-          const px = Math.min(current.pixelWidth - 1, Math.max(0, Math.floor(x * dpr)));
-          const py = Math.min(current.pixelHeight - 1, Math.max(0, Math.floor(y * dpr)));
-          if (current.alpha[py * current.pixelWidth + px] < 40) continue;
+            const pixel = sample(art, x * dpr, y * dpr);
+            if (pixel.alpha < 28) continue;
 
-          const cellX = x - GRID / 2;
-          const cellY = y - GRID / 2;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(cellX, cellY, GRID, GRID);
-          ctx.clip();
-          ctx.clearRect(cellX, cellY, GRID, GRID);
-          if (strength < 0.98) {
-            ctx.globalAlpha = 1 - strength;
-            ctx.drawImage(image, 0, 0, current.cssWidth, current.cssHeight);
+            const n = hash(col + 20, row - 8);
+            const organic = reach * (0.78 + n * 0.34);
+            const edge = Math.max(0, Math.min(1, (organic - dist) / (16 + n * 10)));
+            const strength = eased * edge;
+            if (strength < 0.04) continue;
+
+            const darkness = 1 - pixel.luminance / 255;
+            const radius =
+              (0.45 + darkness * 1.55) *
+              (0.82 + n * 0.36) *
+              (0.35 + strength * 0.75) *
+              dpr;
+
+            dotsCtx.fillStyle = pixel.color;
+            dotsCtx.globalAlpha = Math.min(1, 0.35 + strength * 0.75) * (pixel.alpha / 255);
+            dotsCtx.beginPath();
+            dotsCtx.arc(x * dpr, y * dpr, Math.max(0.35 * dpr, radius), 0, Math.PI * 2);
+            dotsCtx.fill();
           }
-          ctx.globalAlpha = strength;
-          ctx.fillStyle = INK;
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(0.35, (0.55 + grade * 1.7) * (reduced ? 1 : 0.35 + strength * 0.65)), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
         }
       }
+
+      dotsCtx.globalAlpha = 1;
+      dotsCtx.globalCompositeOperation = "destination-in";
+      dotsCtx.drawImage(image, 0, 0, art.pixelWidth, art.pixelHeight);
+
+      const punch = document.createElement("canvas");
+      punch.width = art.pixelWidth;
+      punch.height = art.pixelHeight;
+      const punchCtx = punch.getContext("2d");
+      if (!punchCtx) return;
+      const mask = punchCtx.createImageData(art.pixelWidth, art.pixelHeight);
+      for (let y = 0; y < art.pixelHeight; y += 1) {
+        for (let x = 0; x < art.pixelWidth; x += 1) {
+          const cssX = x / dpr;
+          const cssY = y / dpr;
+          let strength = 0;
+          for (const press of pressesRef.current) {
+            const life = 1 - Math.min(1, (now - press.start) / duration);
+            const eased = reduced ? life : life * life * (3 - 2 * life);
+            const dist = Math.hypot(cssX - press.x, cssY - press.y);
+            const n = hash(cssX * 0.08, cssY * 0.08);
+            const reach = press.radius * (0.72 + n * 0.46);
+            if (dist > reach) continue;
+            const edge = Math.max(0, Math.min(1, (reach - dist) / (18 + n * 16)));
+            strength = Math.max(strength, eased * edge);
+          }
+          const index = y * art.pixelWidth + x;
+          const alpha = Math.round(art.alpha[index] * strength);
+          mask.data[index * 4 + 3] = alpha;
+        }
+      }
+      punchCtx.putImageData(mask, 0, 0);
+
+      ctx.clearRect(0, 0, art.pixelWidth, art.pixelHeight);
+      ctx.drawImage(image, 0, 0, art.pixelWidth, art.pixelHeight);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(punch, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(dots, 0, 0);
 
       frame = requestAnimationFrame(paint);
     };
@@ -145,8 +222,8 @@ export function NameMarkHalftone({
     startRef.current = start;
 
     const rebuild = () => {
-      mask = null;
-      maskKey = "";
+      artwork = null;
+      artworkKey = "";
       start();
     };
 

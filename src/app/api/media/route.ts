@@ -1,16 +1,27 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
-  const path = new URL(request.url).searchParams.get("path") || "";
-  if (!path || path.includes("..") || path.startsWith("/")) {
+  const pathName = new URL(request.url).searchParams.get("path") || "";
+  if (!pathName || pathName.includes("..") || pathName.startsWith("/")) {
     return NextResponse.json({ error: "Invalid path" }, { status: 400 });
   }
   const config = supabaseConfig();
-  if (!config) return NextResponse.json({ error: "Storage is not configured" }, { status: 503 });
+  if (!config) {
+    try {
+      const bytes = await readFile(path.join(process.cwd(), ".data", "media", pathName));
+      return new NextResponse(bytes, {
+        headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=3600" },
+      });
+    } catch {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+  }
 
   const response = await fetch(
-    `${config.url}/storage/v1/object/portfolio-media/${path}`,
+    `${config.url}/storage/v1/object/portfolio-media/${pathName}`,
     {
       headers: {
         apikey: config.secret,

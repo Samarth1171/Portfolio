@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { BehanceEmbed } from "@/components/works/BehanceEmbed";
 import {
@@ -31,27 +32,54 @@ export function CaseStudyView({
     project.slug === "missout"
       ? "/assets/projects/missout/missout-samarth-standee.webp"
       : (project.coverSrc ?? gallery[0]?.src);
+  const portraitHero = project.slug === "missout";
 
   return (
     <article data-comment-section="case-study" className="bg-white">
-      <div className="relative">
-        {hero ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={hero}
-            alt={project.slug === "missout" ? "Samarth with a MissOut standee" : `${project.title} cover`}
-            className="h-[52vh] min-h-[320px] w-full object-cover object-center md:h-[72vh]"
-          />
-        ) : (
-          <div className="h-[42vh] bg-[var(--color-canvas)]" />
-        )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-5 pb-8 pt-24 md:px-12">
-          <p className="font-[family-name:var(--font-mono)] text-[12px] text-white/80">Works / {project.title}</p>
-          <h1 className="mt-2 max-w-[12ch] font-[family-name:var(--font-display)] text-[48px] font-bold leading-[0.92] text-white md:text-[84px]">
-            {project.title}
-          </h1>
+      {portraitHero ? (
+        <div className="mx-auto grid max-w-[1180px] items-end gap-8 px-5 py-10 md:grid-cols-[minmax(0,1fr)_minmax(260px,420px)] md:px-10 md:py-14">
+          <div>
+            <p className="font-[family-name:var(--font-mono)] text-[12px] text-[var(--color-muted-text)]">Works / {project.title}</p>
+            <h1 className="mt-3 font-[family-name:var(--font-display)] text-[48px] font-bold leading-[0.92] md:text-[84px]">
+              {project.title}
+            </h1>
+            {project.role ? <p className="mt-4 text-[16px] text-[var(--color-muted-text)]">{project.role}</p> : null}
+            {project.metricValue ? (
+              <p className="mt-6 font-[family-name:var(--font-display)] text-[42px] font-bold leading-none">
+                {project.metricValue}
+                <span className="mt-1 block text-[14px] font-medium text-[var(--color-muted-text)]">{project.metricLabel}</span>
+              </p>
+            ) : null}
+          </div>
+          <figure className="mx-auto w-full max-w-[420px]">
+            <Image
+              src={hero ?? "/assets/projects/missout/missout-samarth-standee.webp"}
+              alt="Samarth with a MissOut standee"
+              width={800}
+              height={875}
+              sizes="(max-width: 768px) 90vw, 420px"
+              className="h-auto w-full object-contain"
+              priority
+            />
+          </figure>
         </div>
-      </div>
+      ) : (
+        <div className="bg-[var(--color-canvas)] px-5 py-8 md:px-12">
+          {hero ? (
+            <Image
+              src={hero}
+              alt={`${project.title} cover`}
+              width={1600}
+              height={1000}
+              sizes="100vw"
+              className="mx-auto h-auto max-h-[72vh] w-full object-contain"
+            />
+          ) : (
+            <div className="h-[42vh] bg-[var(--color-canvas)]" />
+          )}
+          <h1 className="mt-6 font-[family-name:var(--font-display)] text-[48px] font-bold md:text-[72px]">{project.title}</h1>
+        </div>
+      )}
 
       <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-10 md:grid-cols-[240px_minmax(0,1fr)] md:gap-16 md:px-10 md:py-16">
         <aside className="md:sticky md:top-[calc(var(--navbar-height)+24px)] md:self-start">
@@ -63,7 +91,7 @@ export function CaseStudyView({
               Draft preview. This page is not public.
             </p>
           ) : null}
-          {project.metricValue ? (
+          {project.metricValue && project.slug !== "missout" ? (
             <p className="mt-6 font-[family-name:var(--font-display)] text-[42px] font-bold leading-none">
               {project.metricValue}
               <span className="mt-1 block text-[14px] font-medium text-[var(--color-muted-text)]">
@@ -153,8 +181,14 @@ export function CaseStudyView({
                   </div>
                   {"imageSrc" in decision && decision.imageSrc ? (
                     <figure className="overflow-hidden rounded-[4px]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={decision.imageSrc} alt={decision.imageAlt ?? decision.title} className="aspect-[4/3] w-full object-cover" />
+                      <Image
+                        src={decision.imageSrc}
+                        alt={decision.imageAlt ?? decision.title}
+                        width={1400}
+                        height={900}
+                        sizes="(max-width: 768px) 100vw, 520px"
+                        className="h-auto w-full object-contain"
+                      />
                     </figure>
                   ) : null}
                 </article>
@@ -173,8 +207,14 @@ export function CaseStudyView({
           <div className="mt-8 flex gap-4 overflow-x-auto px-5 pb-2 md:px-10">
             {gallery.map((photo) => (
               <figure key={photo.src} className="w-[min(78vw,420px)] shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src} alt={photo.alt} className="aspect-[4/3] w-full object-cover" />
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={1200}
+                  height={1400}
+                  sizes="(max-width: 768px) 78vw, 420px"
+                  className="h-auto w-full object-contain"
+                />
                 {photo.caption ? (
                   <figcaption className="mt-2 text-[13px] text-[var(--color-muted-text)]">{photo.caption}</figcaption>
                 ) : null}

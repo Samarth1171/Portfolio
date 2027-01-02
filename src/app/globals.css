@@ -78,6 +78,24 @@ a {
   text-decoration: none;
 }
 
+.article-body h2,
+.article-body h3 {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.article-body p,
+.article-body ul,
+.article-body ol {
+  margin-top: 0.75rem;
+}
+
+.article-body ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
 button,
 input,
 textarea,

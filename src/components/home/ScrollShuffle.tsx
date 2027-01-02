@@ -25,6 +25,15 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
     if (!section) return;
     gsap.registerPlugin(ScrollTrigger);
 
+    const refresh = () => ScrollTrigger.refresh();
+    const hero = document.querySelector("[data-comment-section='hero']");
+    const heroObserver = hero ? new ResizeObserver(refresh) : null;
+    if (hero && heroObserver) heroObserver.observe(hero);
+    window.addEventListener("load", refresh);
+    void document.fonts?.ready.then(refresh);
+    const images = Array.from(section.querySelectorAll("img"));
+    images.forEach((image) => image.addEventListener("load", refresh));
+
     const ctx = gsap.context(() => {
       const cardNodes = gsap.utils.toArray<HTMLElement>("[data-shuffle-card]");
       const textNodes = gsap.utils.toArray<HTMLElement>("[data-shuffle-text]");
@@ -49,6 +58,8 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
           start: () => `top ${document.querySelector("header")?.getBoundingClientRect().height ?? 68}px`,
           end: () => `+=${Math.round(window.innerHeight * Math.max(cards.length, 1))}`,
           pin: true,
+          pinSpacing: true,
+          pinType: "transform",
           scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -82,7 +93,13 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
       }
     }, section);
 
-    return () => ctx.revert();
+    refresh();
+    return () => {
+      heroObserver?.disconnect();
+      window.removeEventListener("load", refresh);
+      images.forEach((image) => image.removeEventListener("load", refresh));
+      ctx.revert();
+    };
   }, [cards, reduced]);
 
   if (cards.length === 0) return null;
@@ -118,7 +135,7 @@ export function ScrollShuffle({ cards }: { cards: ScrollCard[] }) {
     <section
       ref={sectionRef}
       data-comment-section="scroll"
-      className="relative h-[calc(100dvh-var(--navbar-height))] overflow-hidden bg-white"
+      className="relative z-20 isolate h-[calc(100dvh-var(--navbar-height))] overflow-hidden bg-white"
     >
       <div className="flex h-full flex-col px-5 pb-[calc(var(--toolbar-clearance)+8px)] pt-4 md:px-10">
         <p className="text-center text-[16px] font-semibold text-[var(--color-muted-text)] md:text-[19px]">

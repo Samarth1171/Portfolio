@@ -42,5 +42,6 @@ Apply these migrations in order:
 6. `supabase/migrations/20270102053000_live_projects_case_study.sql`
 7. `supabase/migrations/20270102060000_dashboard_project_fields.sql`
 8. `supabase/migrations/20270102063000_missout_metric_and_graphic_draft.sql`
+9. `supabase/migrations/20270102070000_dashboard_inbox_and_posts.sql`
 
 The server talks to the `portfolio` schema with the secret key. Supabase Data API must expose the `portfolio` schema, otherwise PostgREST cannot see those tables. Do not grant `anon` or `authenticated` access. Until the migrations are applied, the public site keeps its placeholders and the dashboard uses sample storage.

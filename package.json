@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check:toolbar": "node scripts/check-toolbar.mjs",
     "check:home-mobile": "node scripts/check-home-mobile.mjs",
+    "check:dashboard": "node scripts/check-dashboard.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -33,6 +34,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.3.0",
+    "playwright": "^1.57.0",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

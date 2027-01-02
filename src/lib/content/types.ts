@@ -69,6 +69,10 @@ export type Experiment = {
   title: string;
   summary: string;
   category: string;
+  format?: string;
+  coverSrc?: string;
+  body?: string;
+  order?: number;
   status: PublishStatus;
 };
 
@@ -78,6 +82,10 @@ export type Post = {
   excerpt: string;
   date?: string;
   readingTime?: number;
+  coverSrc?: string;
+  body?: string;
+  category?: string;
+  order?: number;
   status: PublishStatus;
 };
 

@@ -120,10 +120,12 @@ export const remoteContentRepository: ContentRepository = {
         gallery: project.gallery?.length ? project.gallery : seed?.gallery,
         decisions: project.decisions?.length ? project.decisions : seed?.decisions,
         coverSrc:
-          (project.slug === "missout" || project.slug === "missout-graphic-design") &&
-          (!project.coverSrc || project.coverSrc.includes("backstage-home"))
-            ? seed?.coverSrc
-            : (project.coverSrc ?? seed?.coverSrc),
+          seed?.behanceId
+            ? seed.coverSrc
+            : (project.slug === "missout" || project.slug === "missout-graphic-design") &&
+                (!project.coverSrc || project.coverSrc.includes("backstage-home"))
+              ? seed?.coverSrc
+              : (project.coverSrc ?? seed?.coverSrc),
         team: project.team ?? seed?.team,
         tagline: project.tagline ?? seed?.tagline,
         tools: project.tools?.length ? project.tools : seed?.tools,
@@ -179,14 +181,22 @@ export const remoteContentRepository: ContentRepository = {
           title: string;
           excerpt: string;
           published_at: string | null;
+          cover_path: string | null;
+          body: string | null;
+          category: string | null;
+          sort_order: number | null;
           status: Post["status"];
         }>
-      >("posts?status=eq.published&order=published_at.desc");
+      >("posts?status=eq.published&order=sort_order.asc,published_at.desc");
       return rows.map((row) => ({
         slug: row.slug,
         title: row.title,
         excerpt: row.excerpt,
         date: row.published_at ?? undefined,
+        coverSrc: row.cover_path ?? undefined,
+        body: row.body ?? undefined,
+        category: row.category ?? undefined,
+        order: row.sort_order ?? undefined,
         status: row.status,
       }));
     } catch {
@@ -196,6 +206,37 @@ export const remoteContentRepository: ContentRepository = {
   async getPost(slug) {
     const posts = await this.listPosts();
     return posts.find((post) => post.slug === slug) ?? null;
+  },
+  async getPostDraft(slug) {
+    const published = await this.getPost(slug);
+    if (published) return published;
+    if (!supabaseConfig()) return null;
+    try {
+      const rows = await portfolioRest<
+        Array<{
+          slug: string;
+          title: string;
+          excerpt: string;
+          published_at: string | null;
+          cover_path: string | null;
+          body: string | null;
+          status: Post["status"];
+        }>
+      >(`posts?slug=eq.${encodeURIComponent(slug)}&limit=1`);
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        slug: row.slug,
+        title: row.title,
+        excerpt: row.excerpt,
+        date: row.published_at ?? undefined,
+        coverSrc: row.cover_path ?? undefined,
+        body: row.body ?? undefined,
+        status: row.status,
+      };
+    } catch {
+      return null;
+    }
   },
   listCanvasPhotos: () => localContentRepository.listCanvasPhotos(),
   async listScrollCards() {
@@ -217,7 +258,10 @@ export const remoteContentRepository: ContentRepository = {
         id: row.id,
         word: row.word,
         caption: row.caption,
-        imageSrc: row.image_path || fallback[0]?.imageSrc || "",
+        imageSrc: (row.image_path || fallback[0]?.imageSrc || "").replace(
+          /\/assets\/behance\/([^/]+)\.(png|jpg)$/,
+          "/assets/behance/$1.webp",
+        ),
         imageAlt: row.image_alt || row.word,
         order: row.sort_order,
       }));

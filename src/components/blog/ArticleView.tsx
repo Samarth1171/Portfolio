@@ -6,9 +6,19 @@ import {
   PanelRow,
   WorkspaceChrome,
 } from "@/components/layout/WorkspaceChrome";
+import { sanitizeRichText } from "@/lib/content/sanitize";
 import type { Post } from "@/lib/content";
 
-export function ArticleView({ post, posts }: { post: Post; posts: Post[] }) {
+export function ArticleView({
+  post,
+  posts,
+  preview = false,
+}: {
+  post: Post;
+  posts: Post[];
+  preview?: boolean;
+}) {
+  const body = sanitizeRichText(post.body || "");
   return (
     <WorkspaceChrome
       left={
@@ -40,6 +50,11 @@ export function ArticleView({ post, posts }: { post: Post; posts: Post[] }) {
       }
     >
       <article data-comment-section="article" className="px-5 py-8 md:px-16 md:py-8">
+        {preview ? (
+          <p className="mb-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-paper)] px-3 py-2 text-[13px]">
+            Draft preview. This page is not public.
+          </p>
+        ) : null}
         <Link
           href="/playground"
           className="mb-5 inline-flex h-10 items-center rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] md:hidden"
@@ -58,15 +73,29 @@ export function ArticleView({ post, posts }: { post: Post; posts: Post[] }) {
           {post.readingTime ? ` · ${post.readingTime} min read` : " · Read time"}
         </p>
         <PixelCover variant="a" className="mt-8 h-[220px] bg-[#d5d8dc] md:h-[350px]">
-          <span className="absolute inset-0 bg-[#cfd3d7]" />
-          <PlaceholderCaption>Article cover</PlaceholderCaption>
+          {post.coverSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={post.coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <>
+              <span className="absolute inset-0 bg-[#cfd3d7]" />
+              <PlaceholderCaption>Article cover</PlaceholderCaption>
+            </>
+          )}
         </PixelCover>
-        <h2 className="mt-8 font-[family-name:var(--font-display)] text-[28px] font-bold">
-          The blog content will appear here.
-        </h2>
-        <p className="mt-3 max-w-2xl text-[16px] leading-7 text-[var(--color-muted-text)]">
-          {post.excerpt || "A clean, readable article layout for the posts you’ll add to your Playground."}
-        </p>
+        {post.excerpt ? (
+          <p className="mt-8 max-w-2xl text-[18px] leading-7 text-[var(--color-ink)]">{post.excerpt}</p>
+        ) : null}
+        {body ? (
+          <div
+            className="article-body mt-6 max-w-2xl text-[16px] leading-7 text-[var(--color-ink)]"
+            dangerouslySetInnerHTML={{ __html: body }}
+          />
+        ) : (
+          <p className="mt-3 max-w-2xl text-[16px] leading-7 text-[var(--color-muted-text)]">
+            {post.excerpt || "A clean, readable article layout for the posts you’ll add to your Playground."}
+          </p>
+        )}
         <Link
           href="/playground"
           className="mt-8 inline-flex h-11 items-center rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] font-medium"

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/blog/ArticleView";
 import { ArticleSkeleton } from "@/components/ui/Skeleton";
 import { content } from "@/lib/content";
+import { hasAdminSession } from "@/lib/admin/auth";
 
 export async function generateMetadata({
   params,
@@ -25,19 +26,26 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }) {
   const { slug } = await params;
+  const { preview } = await searchParams;
   return (
     <Suspense fallback={<ArticleSkeleton />}>
-      <BlogPostContent slug={slug} />
+      <BlogPostContent slug={slug} preview={preview === "1"} />
     </Suspense>
   );
 }
 
-async function BlogPostContent({ slug }: { slug: string }) {
-  const [post, posts] = await Promise.all([content.getPost(slug), content.listPosts()]);
+async function BlogPostContent({ slug, preview }: { slug: string; preview: boolean }) {
+  const adminPreview = preview && (await hasAdminSession());
+  const [post, posts] = await Promise.all([
+    adminPreview && content.getPostDraft ? content.getPostDraft(slug) : content.getPost(slug),
+    content.listPosts(),
+  ]);
   if (!post) notFound();
-  return <ArticleView post={post} posts={posts} />;
+  return <ArticleView post={post} posts={posts} preview={adminPreview && post.status !== "published"} />;
 }

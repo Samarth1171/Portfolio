@@ -236,8 +236,9 @@ const projectVisuals: Record<
 };
 
 export function ProjectsByMe({ projects }: { projects: Project[] }) {
-  const featured = projects.filter((project) => isLiveProject(project));
-  const more = projects.filter((project) => !isLiveProject(project));
+  const featured = projects.filter(
+    (project) => !project.behanceId && (isLiveProject(project) || project.featured),
+  );
   const [active, setActive] = useState(featured[0]?.slug ?? "");
 
   return (
@@ -435,30 +436,6 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
           </div>
         </div>
       )}
-      {more.length > 0 ? (
-        <div className="mt-12">
-          <h3 className="font-[family-name:var(--font-display)] text-[28px] font-bold">
-            More design work
-          </h3>
-          <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {more.map((project) => (
-              <Link key={project.slug} href={`/works/${project.slug}`} className="block">
-                <div className="relative h-[170px] overflow-hidden rounded-[12px] bg-[#e6e8eb]">
-                  {project.coverSrc ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={project.coverSrc}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  ) : null}
-                </div>
-                <h4 className="mt-3 text-[15px] font-semibold">{project.title}</h4>
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : null}
       <div className="mt-8 md:hidden">
         <Button href="/works" variant="secondary">
           View all work
@@ -561,7 +538,7 @@ export function SiteFooter({
   ].filter((link) => link.href);
 
   return (
-    <footer data-comment-section="footer" data-site-footer="" className="bg-white pb-[var(--toolbar-clearance)]">
+    <footer data-comment-section="footer" data-site-footer="" className="bg-white pb-[calc(var(--toolbar-clearance)+28px)]">
       <div className="relative hidden h-[520px] overflow-hidden md:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -698,7 +675,7 @@ export function SiteFooter({
         </span>
         <span className="hidden md:inline">Samarth Saluja</span>
       </p>
-      <div className="mx-5 mt-6 flex items-center justify-between border-t border-[var(--color-border)] py-4 text-[13px] text-[var(--color-muted-text)] md:mx-[72px]">
+      <div className="mx-5 mt-6 flex items-center justify-between border-t border-[var(--color-border)] py-4 pb-[calc(var(--toolbar-clearance)+12px)] text-[13px] text-[var(--color-muted-text)] md:mx-[72px]">
         <span>© {new Date().getFullYear()} Samarth Saluja</span>
         <a
           href="#content"

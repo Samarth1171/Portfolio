@@ -260,10 +260,10 @@ const scrollCards: ScrollCard[] = siteCopy.scrollWords.map((word, index) => ({
   word,
   caption: siteCopy.scrollLines[index],
   imageSrc: [
-    "/assets/behance/surge-ui-ux.png",
-    "/assets/behance/trance-product-design.png",
-    "/assets/behance/sheetan-matka-kulfi-packaging.png",
-    "/assets/behance/oasis-esya-23.png",
+    "/assets/behance/surge-ui-ux.webp",
+    "/assets/behance/trance-product-design.webp",
+    "/assets/behance/sheetan-matka-kulfi-packaging.webp",
+    "/assets/behance/oasis-esya-23.webp",
   ][index],
   imageAlt: `${word.replace(".", "")} process photo`,
   order: index + 1,
@@ -326,6 +326,9 @@ export const localContentRepository: ContentRepository = {
     return (
       posts.find((post) => post.slug === slug && post.status === "published") ?? null
     );
+  },
+  async getPostDraft(slug) {
+    return posts.find((post) => post.slug === slug) ?? null;
   },
   async listCanvasPhotos() {
     return canvasPhotos
