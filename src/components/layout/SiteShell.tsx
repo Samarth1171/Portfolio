@@ -2,7 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { CustomCursor } from "./CustomCursor";
 import { Navbar } from "./Navbar";
+import { PublicTools } from "./PublicTools";
+import { TextSelection } from "./TextSelection";
+import { ToolbarClearance } from "./ToolbarClearance";
 import { siteCopy } from "@/lib/copy";
 import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 
@@ -28,6 +32,7 @@ export function SiteShell({
     pathname.startsWith("/blog") ||
     pathname.startsWith("/design-system");
   const hideNav = !publicPath || (pathname === "/" && !introDismissed);
+  const showFooter = pathname === "/" && introDismissed;
 
   return (
     <>
@@ -36,7 +41,11 @@ export function SiteShell({
       </a>
       {hideNav ? null : <Navbar />}
       <div id="content">{children}</div>
-      {hideNav ? null : footer}
+      {showFooter ? footer : null}
+      {hideNav || pathname === "/" || pathname.startsWith("/contact") ? null : <PublicTools />}
+      {hideNav || pathname.startsWith("/contact") ? null : <ToolbarClearance />}
+      {hideNav ? null : <CustomCursor />}
+      {hideNav ? null : <TextSelection />}
     </>
   );
 }

@@ -13,6 +13,7 @@ export function FileTab({
   return (
     <Link
       href={href}
+      data-cursor="Go"
       aria-current={selected ? "page" : undefined}
       className={cn(
         "ui-transition flex h-12 min-w-0 flex-1 items-center justify-center border-r border-[var(--color-border)] px-1 text-[12px] font-medium leading-5 last:border-r-0 md:h-[68px] md:px-3 md:text-[16px] md:last:border-r",

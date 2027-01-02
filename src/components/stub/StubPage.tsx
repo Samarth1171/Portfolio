@@ -9,7 +9,7 @@ export function StubPage({
   description?: string;
 }) {
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-var(--navbar-height)-49px)] max-w-3xl flex-col justify-center px-6 py-16 md:min-h-[calc(100dvh-var(--navbar-height))]">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--navbar-height)-49px)] max-w-3xl flex-col justify-center px-6 py-16 pb-[var(--toolbar-clearance)] md:min-h-[calc(100dvh-var(--navbar-height))]">
       <p className="text-[12px] text-[var(--color-muted-text)]">Portfolio file</p>
       <h1 className="mt-2 font-[family-name:var(--font-display)] text-[40px] font-bold leading-tight md:text-[54px]">
         {title}

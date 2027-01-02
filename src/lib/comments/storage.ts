@@ -2,6 +2,7 @@ import type { CommentInput, StoredComment } from "./schema";
 
 export type CommentStore = {
   save(comment: CommentInput): Promise<StoredComment>;
+  source: "sample" | "supabase";
 };
 
 function supabaseConfig() {
@@ -12,6 +13,7 @@ function supabaseConfig() {
 }
 
 const devStore: CommentStore = {
+  source: "sample",
   async save(comment) {
     const stored: StoredComment = {
       ...comment,
@@ -34,6 +36,7 @@ const devStore: CommentStore = {
 };
 
 const supabaseStore: CommentStore = {
+  source: "supabase",
   async save(comment) {
     const config = supabaseConfig();
     if (!config) return devStore.save(comment);
@@ -61,7 +64,8 @@ const supabaseStore: CommentStore = {
     });
 
     if (!response.ok) {
-      throw new Error("Comment storage failed");
+      const detail = await response.text();
+      throw new Error(`Comment storage failed (${response.status}): ${detail.slice(0, 240)}`);
     }
 
     const rows = (await response.json()) as Array<{ id: string; created_at: string }>;

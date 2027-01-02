@@ -7,6 +7,7 @@ export function subscribeIntro(onStoreChange: () => void) {
 }
 
 export function isIntroDismissed() {
+  if (window.self !== window.top) return true;
   return sessionStorage.getItem(INTRO_KEY) === "1";
 }
 

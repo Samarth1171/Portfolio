@@ -27,6 +27,47 @@ body {
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  scroll-padding-bottom: var(--toolbar-clearance);
+}
+
+section,
+article,
+h1,
+h2,
+h3 {
+  scroll-margin-bottom: var(--toolbar-clearance);
+}
+
+.page-clearance {
+  padding-bottom: var(--toolbar-clearance);
+}
+
+@media (min-width: 768px) {
+  .workspace-panel {
+    position: sticky;
+    top: var(--navbar-height);
+    align-self: start;
+    height: calc(100dvh - var(--navbar-height));
+    overflow-y: auto;
+    z-index: 2;
+  }
+
+  .workspace-panel-float {
+    top: calc(var(--navbar-height) + 12px);
+    height: calc(100dvh - var(--navbar-height) - 24px);
+  }
+}
+
+::selection {
+  background: transparent;
+  color: inherit;
+}
+
+input::selection,
+textarea::selection,
+[contenteditable="true"]::selection {
+  background: Highlight;
+  color: HighlightText;
 }
 
 body {
@@ -35,6 +76,24 @@ body {
 
 a {
   text-decoration: none;
+}
+
+.article-body h2,
+.article-body h3 {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.article-body p,
+.article-body ul,
+.article-body ol {
+  margin-top: 0.75rem;
+}
+
+.article-body ul {
+  list-style: disc;
+  padding-left: 1.25rem;
 }
 
 button,
@@ -89,6 +148,11 @@ body[data-home-tool="comment"] {
   cursor: url("/assets/cursors/pointer-sleep.svg") 1 1, crosshair;
 }
 
+body[data-home-tool="comment"] [data-comment-section]:focus-visible {
+  outline: 2px solid var(--canvas-comment);
+  outline-offset: -2px;
+}
+
 body[data-home-tool="scribble"] {
   cursor: crosshair;
 }
@@ -98,6 +162,72 @@ body[data-home-tool="scribble"] {
   background-image: url("/assets/from-context/59106cdcd932e019.svg");
   background-size: 1186px 1049px;
   background-position: center;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #e6e8eb;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+
+.comment-selection {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.comment-shimmer-sweep {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(127, 86, 212, 0.16) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0);
+  animation: comment-sweep 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes comment-sweep {
+  to {
+    transform: translate3d(280%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-shimmer-sweep {
+    animation: none;
+  }
+}
+
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after,
+  .comment-shimmer::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .sr-only {

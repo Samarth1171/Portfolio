@@ -16,14 +16,17 @@ export function FloatingToolbar({
 }: {
   tool: HomeTool;
   onTool: (tool: HomeTool) => void;
-  onReact: (kind: ReactionKind, x: number) => void;
+  onReact: (kind: ReactionKind) => void;
   zoom: number;
   onZoomOut: () => void;
   onZoomIn: () => void;
   onReset: () => void;
 }) {
   return (
-    <div className="pointer-events-auto flex h-[60px] max-w-[calc(100vw-8px)] items-center justify-center gap-0.5 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:gap-1 min-[360px]:px-2 md:h-16 md:max-w-[calc(100vw-16px)] md:gap-1.5 md:px-2.5">
+    <div
+      data-floating-toolbar=""
+      className="pointer-events-auto flex h-[52px] max-w-[calc(100vw-16px)] items-center justify-start gap-0 overflow-x-auto rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface)] px-1 shadow-[var(--shadow-toolbar)] min-[360px]:h-[56px] min-[360px]:justify-center min-[360px]:gap-0.5 min-[360px]:px-1.5 md:h-16 md:gap-1.5 md:px-2.5"
+    >
       <ToolbarButton
         label="Select"
         active={tool === "select"}
@@ -61,50 +64,35 @@ export function FloatingToolbar({
       <ToolbarButton
         label="Leave a thumbs up"
         className="touch-manipulation border border-[var(--color-border)] bg-white"
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onReact("like", rect.left + rect.width / 2);
-        }}
+        onClick={() => onReact("like")}
       >
         <LikeIcon />
       </ToolbarButton>
       <ToolbarButton
         label="Leave a “nerd”"
-        className="touch-manipulation w-11 min-w-11 border border-[var(--color-border)] bg-white px-0 min-[360px]:w-auto min-[360px]:px-2"
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          onReact("nerd", rect.left + rect.width / 2);
-        }}
+        className="touch-manipulation w-9 min-w-9 border border-[var(--color-border)] bg-white px-0 min-[390px]:w-auto min-[390px]:px-2"
+        onClick={() => onReact("nerd")}
       >
         <span className="text-[13px] font-semibold">nerd</span>
       </ToolbarButton>
-      <span className="mx-0.5 hidden h-7 w-px shrink-0 bg-[var(--color-border)] md:mx-1 md:block" />
-      <div className="hidden items-center gap-1 md:flex">
-        <ToolbarButton label="Zoom out" onClick={onZoomOut}>
+      <span className="mx-0.5 h-7 w-px shrink-0 bg-[var(--color-border)] md:mx-1" />
+      <div className="flex items-center gap-0 md:gap-1">
+        <ToolbarButton label="Zoom out" onClick={onZoomOut} className="w-7 min-[390px]:w-8 md:w-12">
           <MinusIcon />
         </ToolbarButton>
         <button
           type="button"
-          className="ui-transition h-11 min-h-11 min-w-[68px] shrink-0 rounded-[11px] px-2 text-[14px] font-medium hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)] md:h-12"
+          className="ui-transition h-9 min-h-9 min-w-[40px] shrink-0 rounded-[11px] px-0.5 text-[12px] font-medium hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)] min-[360px]:min-w-[46px] min-[360px]:text-[13px] md:h-12 md:min-w-[68px] md:px-2 md:text-[14px]"
           onClick={onReset}
           aria-label="Reset to 100%"
           title="Reset to 100%"
         >
           {zoom}%
         </button>
-        <ToolbarButton label="Zoom in" onClick={onZoomIn}>
+        <ToolbarButton label="Zoom in" onClick={onZoomIn} className="w-7 min-[390px]:w-8 md:w-12">
           <PlusIcon />
         </ToolbarButton>
       </div>
-      <button
-        type="button"
-        className="ui-transition hidden h-11 min-h-11 min-w-11 shrink-0 rounded-[11px] px-1.5 text-[13px] font-medium hover:bg-[var(--color-selection-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-selection)] min-[360px]:inline-flex min-[360px]:items-center min-[360px]:justify-center md:hidden"
-        onClick={onReset}
-        aria-label={zoom === 100 ? "Zoom is 100%" : "Reset to 100%"}
-        title="Reset to 100%"
-      >
-        {zoom}%
-      </button>
     </div>
   );
 }

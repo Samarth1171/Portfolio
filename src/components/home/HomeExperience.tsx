@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
 import type { ReactionKind } from "./ReactionPile";
 import type {
   CanvasPhoto,
   Experiment,
   Post,
   Project,
+  ScrollCard,
   SocialLink,
 } from "@/lib/content";
 import { FloatingToolbar, type HomeTool } from "./FloatingToolbar";
@@ -15,9 +17,11 @@ import {
   Homebase,
   PlaygroundPreview,
   ProjectsByMe,
-  ScrollWork,
 } from "./HomeSections";
+import { ScrollShuffle } from "./ScrollShuffle";
 import { HomeWorkspace } from "./HomeWorkspace";
+import { ToolbarClearance } from "@/components/layout/ToolbarClearance";
+import { ToolbarDock } from "@/components/layout/ToolbarDock";
 import { VisitorTools } from "./VisitorTools";
 
 export function HomeExperience({
@@ -26,12 +30,14 @@ export function HomeExperience({
   socials,
   projects,
   experiments,
+  scrollCards,
 }: {
   posts: Post[];
   photos: CanvasPhoto[];
   socials: SocialLink[];
   projects: Project[];
   experiments: Experiment[];
+  scrollCards: ScrollCard[];
 }) {
   const [tool, setTool] = useState<HomeTool>("select");
   const [zoom, setZoom] = useState(100);
@@ -39,15 +45,21 @@ export function HomeExperience({
     Array<{ id: string; kind: ReactionKind; x: number }>
   >([]);
 
-  const dropReaction = (kind: ReactionKind, x: number) => {
+  const introDismissed = useSyncExternalStore(
+    subscribeIntro,
+    isIntroDismissed,
+    getIntroServerSnapshot,
+  );
+
+  const dropReaction = (kind: ReactionKind) => {
     setReactions((current) => [
       ...current,
-      { id: crypto.randomUUID(), kind, x },
+      { id: crypto.randomUUID(), kind, x: 0 },
     ]);
   };
 
   return (
-    <div className="home-experience">
+    <div className="home-experience pb-[var(--toolbar-clearance)]">
       <HomeWorkspace
         posts={posts}
         photos={photos}
@@ -56,14 +68,18 @@ export function HomeExperience({
         onTool={setTool}
         zoom={zoom}
         onZoom={setZoom}
-      />
-      <ScrollWork />
-      <AboutMe />
-      <Homebase />
-      <ProjectsByMe projects={projects} />
-      <PlaygroundPreview experiments={experiments} />
-      <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
-      <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2">
+      >
+        <ScrollShuffle cards={scrollCards} />
+        <AboutMe />
+        <Homebase />
+        <ProjectsByMe projects={projects} />
+        <PlaygroundPreview experiments={experiments} />
+      </HomeWorkspace>
+      {introDismissed ? (
+        <VisitorTools tool={tool} onTool={setTool} reactions={reactions} />
+      ) : null}
+      {introDismissed ? (
+      <ToolbarDock>
         <FloatingToolbar
           tool={tool}
           onTool={setTool}
@@ -73,7 +89,9 @@ export function HomeExperience({
           onZoomIn={() => setZoom((value) => Math.min(125, value === 50 ? 75 : value === 75 ? 100 : 125))}
           onReset={() => setZoom(100)}
         />
-      </div>
+      </ToolbarDock>
+      ) : null}
+      {introDismissed ? <ToolbarClearance /> : null}
     </div>
   );
 }

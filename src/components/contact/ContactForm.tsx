@@ -93,7 +93,7 @@ export function ContactForm() {
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <TextField
           label="Your name"
-          placeholder="Your name"
+          placeholder="Name"
           value={name}
           error={errors.name}
           onChange={(event) => setName(event.target.value)}
@@ -136,12 +136,12 @@ export function ContactForm() {
         <input tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
       </label>
       <p className="mt-3 text-[12px] text-[var(--color-muted-text)]">
-        I’ll only use your email to reply.
+        I’ll only use your email to respond.
       </p>
       {formError ? <p className="mt-2 text-[13px]">{formError}</p> : null}
       <div className="mt-4 flex justify-end">
         <Button type="submit" loading={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send message"}
+          {status === "sending" ? "Sending…" : "Send message ↗"}
         </Button>
       </div>
     </form>

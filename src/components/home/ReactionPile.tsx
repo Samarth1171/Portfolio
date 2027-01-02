@@ -16,6 +16,14 @@ type Piece = {
 
 type MatterApi = typeof import("matter-js");
 
+type ToolbarRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius: number;
+};
+
 const MAX_BLOCKS = 14;
 const LIFE_MS = 9000;
 const FADE_MS = 1200;
@@ -45,9 +53,13 @@ export function ReactionPile({
   const seen = useRef(new Set<string>());
   const engineRef = useRef<Engine | null>(null);
   const matterRef = useRef<MatterApi | null>(null);
-  const wallsRef = useRef<Body[]>([]);
+  const toolbarBodyRef = useRef<Body | null>(null);
+  const toolbarRectRef = useRef<ToolbarRect | null>(null);
+  const markBodyRef = useRef<Body | null>(null);
+  const markKeyRef = useRef("");
+  const markListenRef = useRef(false);
   const reduced = useRef(false);
-  const viewRef = useRef({ width: 0, height: 0 });
+  const lastSpawnX = useRef<number | null>(null);
 
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,37 +77,46 @@ export function ReactionPile({
       matterRef.current = Matter;
       const engine = engineRef.current ?? Matter.Engine.create({ gravity: { x: 0, y: 1.05 } });
       engineRef.current = engine;
-      if (wallsRef.current.length === 0) {
-        wallsRef.current = makeBounds(Matter, window.innerWidth, window.innerHeight);
-        Matter.Composite.add(engine.world, wallsRef.current);
-        viewRef.current = { width: window.innerWidth, height: window.innerHeight };
+      syncToolbarBody(Matter, engine, toolbarBodyRef, toolbarRectRef);
+      syncMarkBody(Matter, engine, markBodyRef, markKeyRef);
+      if (!markListenRef.current) {
+        markListenRef.current = true;
+        Matter.Events.on(engine, "collisionStart", (event) => {
+          const mark = markBodyRef.current;
+          if (!mark) return;
+          const hit = event.pairs.some((pair) => pair.bodyA === mark || pair.bodyB === mark);
+          if (hit) window.dispatchEvent(new Event("name-mark-hit"));
+        });
       }
 
       const now = performance.now();
       for (const drop of fresh) {
         const size = drop.kind === "like" ? LIKE : NERD;
-        const x = clamp(
-          drop.x + (Math.random() - 0.5) * 72,
-          size.w / 2 + 12,
-          window.innerWidth - size.w / 2 - 12,
-        );
+        const margin = size.w / 2 + 16;
+        const minX = margin;
+        const maxX = Math.max(minX, window.innerWidth - margin);
+        let x = minX + Math.random() * (maxX - minX);
+        if (lastSpawnX.current != null && Math.abs(x - lastSpawnX.current) < Math.min(140, (maxX - minX) * 0.22)) {
+          const shift = (maxX - minX) * (0.28 + Math.random() * 0.35);
+          x = x + (x < (minX + maxX) / 2 ? shift : -shift);
+          x = clamp(x, minX, maxX);
+        }
+        lastSpawnX.current = x;
+        const toolbar = toolbarRectRef.current;
+        const startY = reduced.current
+          ? (toolbar ? toolbar.top - size.h / 2 - 4 : window.innerHeight - 180)
+          : -(48 + Math.random() * 120);
         const body =
           drop.kind === "like"
-            ? likeBody(Matter, x, reduced.current ? window.innerHeight - 180 : -70)
-            : Matter.Bodies.rectangle(
-                x,
-                reduced.current ? window.innerHeight - 180 : -70,
-                size.w,
-                size.h,
-                bodyOptions(18),
-              );
+            ? likeBody(Matter, x, startY)
+            : Matter.Bodies.rectangle(x, startY, size.w, size.h, bodyOptions(18));
         if (!reduced.current) {
           Matter.Body.setVelocity(body, {
-            x: (Math.random() - 0.5) * 5.5,
-            y: 1 + Math.random() * 1.5,
+            x: (Math.random() - 0.5) * 4.2,
+            y: 0.6 + Math.random() * 1.8,
           });
-          Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.28);
-          Matter.Body.setAngle(body, (Math.random() - 0.5) * 0.5);
+          Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.42);
+          Matter.Body.setAngle(body, (Math.random() - 0.5) * 0.9);
         } else {
           Matter.Body.setStatic(body, true);
         }
@@ -143,28 +164,18 @@ export function ReactionPile({
       }
       const dt = Math.min(32, time - last);
       last = time;
+      syncToolbarBody(Matter, engine, toolbarBodyRef, toolbarRectRef);
+      syncMarkBody(Matter, engine, markBodyRef, markKeyRef);
       if (!reduced.current) Matter.Engine.update(engine, dt);
-      if (
-        wallsRef.current.length === 0 ||
-        viewRef.current.width !== window.innerWidth ||
-        viewRef.current.height !== window.innerHeight
-      ) {
-        for (const wall of wallsRef.current) Matter.Composite.remove(engine.world, wall);
-        wallsRef.current = makeBounds(Matter, window.innerWidth, window.innerHeight);
-        Matter.Composite.add(engine.world, wallsRef.current);
-        viewRef.current = { width: window.innerWidth, height: window.innerHeight };
-        for (const piece of piecesRef.current) {
-          Matter.Body.setPosition(piece.body, {
-            x: clamp(piece.body.position.x, piece.w / 2 + 8, window.innerWidth - piece.w / 2 - 8),
-            y: clamp(piece.body.position.y, piece.h / 2, window.innerHeight - 108 - piece.h / 2),
-          });
-        }
-      }
 
       const alive: Piece[] = [];
       for (const piece of piecesRef.current) {
         const age = time - piece.born;
-        if (age >= LIFE_MS) {
+        const gone =
+          piece.body.position.y - piece.h / 2 > window.innerHeight + 48 ||
+          piece.body.position.x + piece.w / 2 < -48 ||
+          piece.body.position.x - piece.w / 2 > window.innerWidth + 48;
+        if (age >= LIFE_MS || gone) {
           Matter.Composite.remove(engine.world, piece.body);
           continue;
         }
@@ -189,28 +200,25 @@ export function ReactionPile({
   }, [pieces.length]);
 
   useEffect(() => {
-    const onResize = () => {
+    const sync = () => {
       const Matter = matterRef.current;
       const engine = engineRef.current;
       if (!Matter || !engine) return;
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      for (const wall of wallsRef.current) Matter.Composite.remove(engine.world, wall);
-      wallsRef.current = makeBounds(Matter, width, height);
-      Matter.Composite.add(engine.world, wallsRef.current);
-      viewRef.current = { width, height };
-      for (const piece of piecesRef.current) {
-        const x = clamp(piece.body.position.x, piece.w / 2 + 8, width - piece.w / 2 - 8);
-        const y = clamp(piece.body.position.y, piece.h / 2, height - 108 - piece.h / 2);
-        Matter.Body.setPosition(piece.body, { x, y });
-        Matter.Body.setVelocity(piece.body, { x: 0, y: 0 });
-      }
+      syncToolbarBody(Matter, engine, toolbarBodyRef, toolbarRectRef);
     };
-    window.addEventListener("resize", onResize);
-    window.visualViewport?.addEventListener("resize", onResize);
+    const toolbar = document.querySelector("[data-floating-toolbar]");
+    const observer = toolbar ? new ResizeObserver(sync) : null;
+    if (toolbar && observer) observer.observe(toolbar);
+    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", sync, true);
+    window.visualViewport?.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("scroll", sync);
     return () => {
-      window.removeEventListener("resize", onResize);
-      window.visualViewport?.removeEventListener("resize", onResize);
+      observer?.disconnect();
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync, true);
+      window.visualViewport?.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("scroll", sync);
     };
   }, []);
 
@@ -282,15 +290,95 @@ function likeBody(Matter: MatterApi, x: number, y: number) {
   });
 }
 
-function makeBounds(Matter: MatterApi, width: number, height: number) {
-  const floorY = height - 108;
-  const thickness = 80;
-  const common = { isStatic: true, friction: 0.55, restitution: 0.2 };
-  return [
-    Matter.Bodies.rectangle(width / 2, floorY + thickness / 2, width + thickness * 2, thickness, common),
-    Matter.Bodies.rectangle(-thickness / 2, height / 2, thickness, height * 2, common),
-    Matter.Bodies.rectangle(width + thickness / 2, height / 2, thickness, height * 2, common),
-  ];
+function readToolbarRect(): ToolbarRect | null {
+  const node = document.querySelector<HTMLElement>("[data-floating-toolbar]");
+  if (!node) return null;
+  const rect = node.getBoundingClientRect();
+  if (rect.width < 8 || rect.height < 8) return null;
+  const radius = Number.parseFloat(getComputedStyle(node).borderRadius) || 18;
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+    radius: Math.min(radius, rect.width / 2, rect.height / 2),
+  };
+}
+
+function sameRect(a: ToolbarRect | null, b: ToolbarRect | null) {
+  if (!a || !b) return a === b;
+  return (
+    Math.abs(a.left - b.left) < 0.5 &&
+    Math.abs(a.top - b.top) < 0.5 &&
+    Math.abs(a.width - b.width) < 0.5 &&
+    Math.abs(a.height - b.height) < 0.5 &&
+    Math.abs(a.radius - b.radius) < 0.5
+  );
+}
+
+function syncToolbarBody(
+  Matter: MatterApi,
+  engine: Engine,
+  bodyRef: { current: Body | null },
+  rectRef: { current: ToolbarRect | null },
+) {
+  const next = readToolbarRect();
+  if (sameRect(rectRef.current, next) && (next ? bodyRef.current : !bodyRef.current)) {
+    return;
+  }
+  if (bodyRef.current) {
+    Matter.Composite.remove(engine.world, bodyRef.current);
+    bodyRef.current = null;
+  }
+  rectRef.current = next;
+  if (!next) return;
+  const body = Matter.Bodies.rectangle(
+    next.left + next.width / 2,
+    next.top + next.height / 2,
+    next.width,
+    next.height,
+    {
+      isStatic: true,
+      friction: 0.55,
+      restitution: 0.18,
+      chamfer: { radius: next.radius },
+    },
+  );
+  bodyRef.current = body;
+  Matter.Composite.add(engine.world, body);
+}
+
+function syncMarkBody(
+  Matter: MatterApi,
+  engine: Engine,
+  bodyRef: { current: Body | null },
+  keyRef: { current: string },
+) {
+  const node = [...document.querySelectorAll<HTMLElement>("[data-name-mark]")].find((candidate) => {
+    const box = candidate.getBoundingClientRect();
+    return box.width > 40 && box.bottom > 0 && box.top < window.innerHeight;
+  });
+  const rect = node?.getBoundingClientRect();
+  const visible = rect && rect.width > 40 && rect.bottom > 0 && rect.top < window.innerHeight;
+  const key = visible
+    ? `${Math.round(rect.left)}:${Math.round(rect.top)}:${Math.round(rect.width)}:${Math.round(rect.height)}`
+    : "";
+  if (key === keyRef.current && (key ? bodyRef.current : !bodyRef.current)) return;
+  if (bodyRef.current) {
+    Matter.Composite.remove(engine.world, bodyRef.current);
+    bodyRef.current = null;
+  }
+  keyRef.current = key;
+  if (!visible || !rect) return;
+  const body = Matter.Bodies.rectangle(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+    rect.width,
+    rect.height * 0.72,
+    { isStatic: true, friction: 0.4, restitution: 0.28 },
+  );
+  bodyRef.current = body;
+  Matter.Composite.add(engine.world, body);
 }
 
 function clamp(value: number, min: number, max: number) {

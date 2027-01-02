@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { ArrowUpRight } from "@/components/ui/Icon";
 import type { Post, SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function BlogPanel({
   posts,
@@ -32,11 +33,15 @@ export function BlogPanel({
             {siteCopy.emptyPosts}
           </p>
         ) : (
-          posts.map((post) => (
+          posts.map((post, index) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="ui-transition rounded-[9px] border border-transparent px-2.5 py-2.5 hover:border-[var(--color-border)] hover:bg-[var(--color-paper)]"
+              className={`ui-transition rounded-[9px] px-2.5 py-2.5 hover:border-[var(--color-border)] hover:bg-[var(--color-paper)] ${
+                index === 0
+                  ? "border border-[var(--color-border)] bg-[var(--color-paper)]"
+                  : "border border-transparent"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[14px] font-medium leading-5">{post.title}</p>
@@ -60,11 +65,13 @@ export function BlogPanel({
           </Link>
         ) : null}
       </div>
-      {socials.length > 0 ? (
+      {socials.filter((link) => link.platform !== "github" && link.url).length > 0 ? (
         <div className="border-t border-[var(--color-border)] px-5 py-4">
           <p className="mb-2.5 text-[16px] font-semibold leading-[22px]">Elsewhere</p>
           <div className="flex flex-col gap-2.5">
-            {socials.map((link) => (
+            {socials
+              .filter((link) => link.platform !== "github" && link.url)
+              .map((link) => (
               <Button
                 key={link.platform}
                 href={link.url!}
@@ -72,7 +79,8 @@ export function BlogPanel({
                 size="sm"
                 className="w-full"
               >
-                {link.label}
+                <BrandLogo name={link.platform === "x" ? "x" : link.platform} />
+                {link.label} ↗
               </Button>
             ))}
           </div>

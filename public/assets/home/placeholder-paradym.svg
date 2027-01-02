@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="310" height="200" viewBox="0 0 310 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Placeholder composition / swap for project screenshot">
+<rect x="0.5" y="0.5" width="309" height="199" rx="11.5" fill="white"/>
+<rect x="0.5" y="0.5" width="309" height="199" rx="11.5" stroke="#DADDE1"/>
+<rect id="Window chrome" width="310" height="30" rx="10" fill="#F2F3F4"/>
+<circle id="Window dot" cx="16" cy="15" r="3" fill="#BBA7F6"/>
+<circle id="Window dot_2" cx="28" cy="15" r="3" fill="#C9CBD0"/>
+<circle id="Window dot_3" cx="40" cy="15" r="3" fill="#C9CBD0"/>
+<rect id="Sidebar" x="13" y="43" width="71.3" height="143" rx="5" fill="#E6E8EC"/>
+<rect id="Main preview" x="96.1" y="43" width="201.5" height="72" rx="5" fill="#BBA7F6"/>
+<rect id="Text line" x="96.1" y="127" width="151.9" height="6" rx="3" fill="#CDD0D5"/>
+<rect id="Text line_2" x="96.1" y="140" width="108.5" height="6" rx="3" fill="#CDD0D5"/>
+</g>
+</svg>

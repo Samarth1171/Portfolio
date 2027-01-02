@@ -8,7 +8,7 @@ export default function DesignSystemPage() {
   const [chip, setChip] = useState("all");
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10 md:px-8">
+    <main className="mx-auto max-w-6xl px-5 py-10 pb-[var(--toolbar-clearance)] md:px-8">
       <h1 className="font-[family-name:var(--font-display)] text-[36px] font-bold leading-[43px]">
         Design system
       </h1>

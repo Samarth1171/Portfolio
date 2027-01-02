@@ -3,11 +3,13 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
-  type PointerEvent,
+  type ReactNode,
+  type TouchEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowUpRight } from "@/components/ui/Icon";
@@ -23,19 +25,21 @@ import {
 import { BlogPanel } from "./BlogPanel";
 import type { HomeTool } from "./FloatingToolbar";
 import { Inspector } from "./Inspector";
+import { NameMarkHalftone } from "./NameMarkHalftone";
 import { RoamingCursors } from "./RoamingCursors";
 
 const ZOOM_STEPS = [50, 75, 100, 125];
-const WORLD = { width: 1480, height: 1040 };
+const WORLD = { width: 2200, height: 1680 };
 
 export function HomeWorkspace({
   posts,
   photos,
   socials,
-  tool,
+  tool: _tool,
   onTool,
   zoom,
   onZoom,
+  children,
 }: {
   posts: Post[];
   photos: CanvasPhoto[];
@@ -44,22 +48,23 @@ export function HomeWorkspace({
   onTool: (tool: HomeTool) => void;
   zoom: number;
   onZoom: (zoom: number) => void;
+  children?: ReactNode;
 }) {
   const introDismissed = useSyncExternalStore(
     subscribeIntro,
     isIntroDismissed,
     getIntroServerSnapshot,
   );
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const pan = { x: 0, y: 0 };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState("details");
   const [mobileSheet, setMobileSheet] = useState<"blogs" | "details" | null>(null);
   const [fit, setFit] = useState({ hero: 1, world: 0.55, width: 0, height: 0 });
+  const [heroShiftY, setHeroShiftY] = useState(0);
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const gestureZoom = useRef(100);
   const [phoneLayout, setPhoneLayout] = useState(false);
   const canvasRef = useRef<HTMLElement>(null);
-  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
-    null,
-  );
 
   useEffect(() => {
     const node = canvasRef.current;
@@ -67,8 +72,8 @@ export function HomeWorkspace({
     const update = () => {
       const { width, height } = node.getBoundingClientRect();
       setFit({
-        hero: Math.min((width - 28) / 820, (height - 180) / 760, 1),
-        world: Math.min((width - 16) / WORLD.width, (height - 96) / WORLD.height),
+        hero: Math.min((width - 28) / 820, (height - (width < 768 ? 340 : 280)) / (width < 768 ? 780 : width < 1100 ? 760 : 640), 1),
+        world: Math.min((width - 16) / WORLD.width, (height - 120) / WORLD.height),
         width,
         height,
       });
@@ -91,23 +96,70 @@ export function HomeWorkspace({
   );
 
   const zoomedOut = zoom <= 75;
-  const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
-  const mobileHero = phoneLayout && !zoomedOut && fit.height > 0;
-  const greetingY = fit.height / 2 - (WORLD.height / 2 - 250) * scale;
-  const heroShiftY = mobileHero ? (fit.height < 760 ? 104 : 140) - greetingY : 0;
-
-  const enter = useCallback(() => {
-    dismissIntro();
-  }, []);
+  const scale = zoom >= 100 ? fit.hero * (zoom / 100) : Math.min(0.92, fit.world * (zoom / 50) * 1.28);
+  useLayoutEffect(() => {
+    if (zoomedOut || phoneLayout || fit.height === 0) return;
+    const canvas = canvasRef.current;
+    const ctas = canvas?.querySelector<HTMLElement>("[data-hero-ctas]");
+    const hint = canvas?.querySelector<HTMLElement>("[data-zoom-hint]");
+    const greeting = canvas?.querySelector<HTMLElement>("[data-hero-greeting]");
+    const toolbar = document.querySelector<HTMLElement>("[data-floating-toolbar]");
+    if (!canvas || !ctas || !hint || !toolbar) return;
+    const ctaBottom = Math.max(...[...ctas.querySelectorAll("a")].map((node) => node.getBoundingClientRect().bottom));
+    const limit = Math.min(hint.getBoundingClientRect().top, toolbar.getBoundingClientRect().top) - 18;
+    const delta = ctaBottom - limit;
+    if (delta <= 1) return;
+    const canvasTop = canvas.getBoundingClientRect().top;
+    const greetingTop = greeting?.getBoundingClientRect().top ?? canvasTop + 80;
+    const minGreeting = canvasTop + (phoneLayout ? 40 : 52);
+    const room = Math.max(0, greetingTop - minGreeting);
+    const next = heroShiftY - Math.min(delta, room);
+    if (Math.abs(next - heroShiftY) > 1) setHeroShiftY(next);
+  }, [fit.height, fit.width, scale, zoomedOut, phoneLayout, heroShiftY, introDismissed]);
 
   const changeZoom = useCallback((next: number) => {
     const clamped = Math.min(125, Math.max(50, next));
     onZoom(clamped);
-    if (clamped >= 100) {
-      setPan({ x: 0, y: 0 });
-      setSelectedId(null);
-    }
+    if (clamped >= 100) setSelectedId(null);
   }, [onZoom]);
+
+  useEffect(() => {
+    const node = canvasRef.current;
+    if (!node) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      const next = zoom + (event.deltaY > 0 ? -4 : 4);
+      changeZoom(next);
+    };
+
+    const onGestureStart = (event: Event) => {
+      event.preventDefault();
+      gestureZoom.current = zoom;
+    };
+
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const gesture = event as Event & { scale?: number };
+      if (typeof gesture.scale === "number") {
+        changeZoom(Math.round(gestureZoom.current * gesture.scale));
+      }
+    };
+
+    node.addEventListener("wheel", onWheel, { passive: false });
+    node.addEventListener("gesturestart", onGestureStart);
+    node.addEventListener("gesturechange", onGesture);
+    return () => {
+      node.removeEventListener("wheel", onWheel);
+      node.removeEventListener("gesturestart", onGestureStart);
+      node.removeEventListener("gesturechange", onGesture);
+    };
+  }, [changeZoom, zoom]);
+
+  const enter = useCallback(() => {
+    dismissIntro();
+  }, []);
 
   const stepZoom = (direction: -1 | 1) => {
     const index = ZOOM_STEPS.findIndex((step) => step === zoom);
@@ -132,44 +184,42 @@ export function HomeWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest("button, a")) return;
-    if (tool !== "pan" && !(tool === "select" && zoomedOut)) return;
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      panX: pan.x,
-      panY: pan.y,
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 2) return;
+    const [a, b] = [event.touches[0], event.touches[1]];
+    pinch.current = {
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      zoom,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    setPan({
-      x: drag.current.panX + (event.clientX - drag.current.x),
-      y: drag.current.panY + (event.clientY - drag.current.y),
-    });
+  const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 2 || !pinch.current) return;
+    event.preventDefault();
+    const [a, b] = [event.touches[0], event.touches[1]];
+    const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    changeZoom(Math.round(pinch.current.zoom * (distance / pinch.current.distance)));
   };
 
-  const onPointerUp = () => {
-    drag.current = null;
+  const onTouchEnd = () => {
+    pinch.current = null;
   };
 
   return (
     <>
       <IntroScreen open={!introDismissed} onEnter={enter} />
 
-      <div className="flex min-h-[calc(100dvh-var(--navbar-height))] flex-col md:min-h-[calc(100dvh-var(--navbar-height))]">
-        <div className="grid min-h-[calc(100dvh-var(--navbar-height)-49px)] flex-1 grid-cols-1 md:min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]">
-          <div className="hidden border-r border-[var(--color-border)] md:block">
+      <div className="flex flex-col">
+        <div className="grid h-[calc(100dvh-var(--navbar-height)-49px)] grid-cols-1 md:h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px]">
+          <div className="hidden h-full overflow-y-auto border-r border-[var(--color-border)] md:block">
             <BlogPanel posts={posts} socials={socials} />
           </div>
 
+          <div className="min-w-0">
           <section
             ref={canvasRef}
             data-comment-section="hero"
-            className="relative min-h-[640px] overflow-hidden canvas-dots"
+            className="relative h-[calc(100dvh-var(--navbar-height)-49px)] overflow-hidden canvas-dots md:h-[calc(100dvh-var(--navbar-height))]"
             onClick={(event) => {
               if (event.target === event.currentTarget) setSelectedId(null);
             }}
@@ -213,30 +263,18 @@ export function HomeWorkspace({
               </Button>
             </div>
 
-            {zoomedOut ? (
-              <MobilePhotoBoard
-                photos={photos}
-                selectedId={selectedId}
-                onSelect={(id) => {
-                  setSelectedId(id);
-                  setInspectorTab("details");
-                }}
-              />
-            ) : null}
-
             <div
-              className={`absolute inset-0 ${tool === "pan" || zoomedOut ? "touch-none" : "touch-pan-y"} ${zoomedOut ? "hidden md:block" : ""}`}
-              style={{ cursor: tool === "pan" || zoomedOut ? "grab" : "default" }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
+              className="absolute inset-0 z-[1] touch-pan-y"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
               <div
-                className="absolute left-1/2 top-1/2 origin-center ui-transition"
+                className="absolute left-1/2 top-1/2 origin-center"
                 style={{
                   width: WORLD.width,
                   height: WORLD.height,
-                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y + heroShiftY}px)) scale(${scale})`,
+                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y + (zoomedOut ? 0 : heroShiftY)}px)) scale(${scale})`,
                 }}
               >
                 {photos.map((photo) => (
@@ -244,6 +282,7 @@ export function HomeWorkspace({
                     key={photo.id}
                     photo={photo}
                     visible={zoomedOut}
+                    boost={1.55}
                     selected={photo.id === selectedId}
                     onSelect={() => {
                       setSelectedId(photo.id);
@@ -252,31 +291,46 @@ export function HomeWorkspace({
                   />
                 ))}
 
-                <HeroMark
-                  selected={!zoomedOut && !selectedId}
-                  scale={scale}
-                  compact={phoneLayout}
-                />
+                {phoneLayout ? null : (
+                  <HeroMark
+                    selected={!zoomedOut && !selectedId}
+                    scale={scale}
+                    compact={false}
+                    lift={50 / Math.max(scale, 0.2)}
+                  />
+                )}
               </div>
             </div>
 
-            {!zoomedOut ? <RoamingCursors /> : null}
+            {phoneLayout && !zoomedOut ? (
+              <div className="pointer-events-none absolute inset-x-0 top-[104px] bottom-[calc(var(--toolbar-clearance)+34px)] z-[2] flex items-center justify-center px-4">
+                <div className="pointer-events-auto w-full max-w-[360px]">
+                  <HeroMark selected={!selectedId} scale={1} compact stacked />
+                </div>
+              </div>
+            ) : null}
 
-            <p className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 px-4 text-center text-[12px] text-[var(--color-muted-text)]">
-              <span className="md:hidden">
-                {zoomedOut ? siteCopy.photoBoardHintMobile : siteCopy.zoomHintMobile}
-              </span>
-              <span className="hidden md:inline">
-                {zoomedOut ? siteCopy.photoBoardHint : siteCopy.zoomHint}
-              </span>
-            </p>
+            {zoomedOut ? (
+              <p data-zoom-hint="" className="pointer-events-none absolute bottom-[calc(var(--toolbar-clearance)+8px)] left-1/2 z-10 w-[min(100%-32px,420px)] -translate-x-1/2 text-center text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                <span className="md:hidden">{siteCopy.photoBoardHintMobile}</span>
+                <span className="hidden md:inline">{siteCopy.photoBoardHint}</span>
+              </p>
+            ) : (
+              <p data-zoom-hint="" className="pointer-events-none absolute bottom-[calc(var(--toolbar-clearance)+10px)] left-1/2 z-10 w-[min(100%-32px,420px)] -translate-x-1/2 text-center text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                <span className="md:hidden">{siteCopy.zoomHintMobile}</span>
+                <span className="hidden md:inline">{siteCopy.zoomHint}</span>
+              </p>
+            )}
 
           </section>
+          {!zoomedOut ? <RoamingCursors /> : null}
+          </div>
 
-          <div className="hidden border-l border-[var(--color-border)] md:block">
+          <div className="hidden h-full overflow-y-auto border-l border-[var(--color-border)] md:block">
             <Inspector tab={inspectorTab} onTab={setInspectorTab} photo={selected} />
           </div>
         </div>
+        {children}
       </div>
 
       {mobileSheet ? (
@@ -313,30 +367,37 @@ function HeroMark({
   selected,
   scale,
   compact,
+  stacked = false,
+  lift = 0,
 }: {
   selected: boolean;
   scale: number;
   compact: boolean;
+  stacked?: boolean;
+  lift?: number;
 }) {
-  const boost = 1 / Math.max(scale, 0.2);
-  const greetingSize = (compact ? 22 : 28) * boost;
-  const taglineSize = (compact ? 24 : 28) * boost;
+  const boost = stacked ? 1 : 1 / Math.max(scale, 0.2);
+  const greetingSize = stacked ? undefined : (compact ? 22 : 28) * boost;
+  const taglineSize = stacked ? undefined : (compact ? 24 : 28) * boost;
+
   return (
     <div
-      className="absolute left-1/2 top-[250px] w-[760px] -translate-x-1/2"
+      className={stacked ? "relative mx-auto w-full" : "absolute left-1/2 w-[760px] -translate-x-1/2"}
+      style={stacked ? undefined : { top: 518 - lift }}
       onClick={(event) => event.stopPropagation()}
     >
       <p
+        data-hero-greeting
         className="text-center font-semibold text-[var(--color-muted-text)]"
         style={{
-          fontSize: greetingSize,
-          lineHeight: 1.25,
-          marginBottom: 24 * boost,
+          fontSize: greetingSize ?? "clamp(18px, 5.2vw, 22px)",
+          lineHeight: 1.2,
+          marginBottom: stacked ? 28 : (compact ? 36 : 46) * boost,
         }}
       >
         {siteCopy.greeting}
       </p>
-      <div className="relative">
+      <div className={stacked ? "relative mx-auto w-[clamp(210px,72vw,328px)]" : "relative"}>
         {selected ? (
           <>
             <div className="pointer-events-none absolute -inset-3 border-[1.5px] border-[var(--canvas-selection)]">
@@ -350,17 +411,15 @@ function HeroMark({
             </div>
           </>
         ) : null}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <NameMarkHalftone
           src="/assets/wordmark-samarth-saluja-lettering.svg"
           alt={siteCopy.name}
-          className="mx-auto hidden h-auto w-full md:block"
+          className="mx-auto hidden w-full md:block"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <NameMarkHalftone
           src="/assets/wordmark-samarth-saluja-mobile.svg"
           alt=""
-          className="mx-auto h-auto w-full md:hidden"
+          className="mx-auto w-full md:hidden"
         />
       </div>
       {selected ? (
@@ -371,8 +430,8 @@ function HeroMark({
       <p
         className="text-center font-[family-name:var(--font-display)] font-bold text-[var(--color-ink)]"
         style={{
-          marginTop: 24 * boost,
-          fontSize: taglineSize,
+          marginTop: stacked ? 16 : 24 * boost,
+          fontSize: taglineSize ?? "clamp(20px, 6vw, 24px)",
           lineHeight: 1.2,
         }}
       >
@@ -384,18 +443,23 @@ function HeroMark({
         <span className="hidden md:inline">{siteCopy.tagline}</span>
       </p>
       <div
+        data-hero-ctas=""
         className="mt-6 flex flex-wrap items-center justify-center gap-3"
-        style={{
-          transform: `scale(${1 / Math.max(scale, 0.2)})`,
-          transformOrigin: "center top",
-          minHeight: 48 / Math.max(scale, 0.2),
-        }}
+        style={
+          stacked
+            ? undefined
+            : {
+                transform: `scale(${1 / Math.max(scale, 0.2)})`,
+                transformOrigin: "center top",
+                minHeight: 48 / Math.max(scale, 0.2),
+              }
+        }
       >
-        <Button href="/works" size="lg" className="min-w-[168px]">
+        <Button href="/works" size="lg" className={stacked ? "min-w-0 px-4" : "min-w-[168px]"}>
           {siteCopy.viewWork}
           <ArrowUpRight />
         </Button>
-        <Button href="/contact" variant="secondary" size="lg" className="min-w-[148px]">
+        <Button href="/contact" variant="secondary" size="lg" className={stacked ? "min-w-0 px-4" : "min-w-[148px]"}>
           {siteCopy.sayHi}
           <ArrowUpRight />
         </Button>
@@ -414,79 +478,29 @@ function HeroMark({
   );
 }
 
-function MobilePhotoBoard({
-  photos,
-  selectedId,
-  onSelect,
-}: {
-  photos: CanvasPhoto[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const masks = [
-    "/assets/from-context/d13a82c661608cf4.svg",
-    "/assets/from-context/a5099294251ce233.svg",
-    "/assets/from-context/5ff0f6d6359ddbeb.svg",
-    "/assets/from-context/19c7d084e2704e9f.svg",
-  ];
-  const slots = [
-    "left-[15px] top-[70px] h-[133px] w-[168px]",
-    "left-[206px] top-[100px] h-[137px] w-[166px]",
-    "left-[15px] top-[475px] h-[119px] w-[168px]",
-    "left-[206px] top-[468px] h-[125px] w-[166px]",
-  ];
-
-  return (
-    <div className="absolute inset-0 md:hidden">
-      {photos.slice(0, 4).map((photo, index) => (
-        <button
-          key={photo.id}
-          type="button"
-          className={`absolute ${slots[index]}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelect(photo.id);
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={masks[index]} alt="" className="absolute inset-0 h-full w-full" />
-          <span className="relative z-10 flex h-full items-center justify-center text-[13px] text-[var(--color-muted-text)]">
-            {photo.title}
-          </span>
-          {selectedId === photo.id ? (
-            <span className="pointer-events-none absolute -inset-1 border-[1.5px] border-[var(--canvas-selection)]" />
-          ) : null}
-        </button>
-      ))}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/wordmark-samarth-saluja-mobile.svg"
-        alt=""
-        className="pointer-events-none absolute left-1/2 top-[250px] w-[240px] -translate-x-1/2"
-      />
-    </div>
-  );
-}
-
 function PhotoTile({
   photo,
   visible,
   selected,
+  boost = 1,
   onSelect,
 }: {
   photo: CanvasPhoto;
   visible: boolean;
   selected: boolean;
+  boost?: number;
   onSelect: () => void;
 }) {
+  const width = photo.width * boost;
+  const height = photo.height * boost;
   return (
     <button
       type="button"
       className="absolute text-left ui-transition"
       style={{
-        left: photo.x,
-        top: photo.y,
-        width: photo.width,
+        left: photo.x - (width - photo.width) / 2,
+        top: photo.y - (height - photo.height) / 2,
+        width,
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? "auto" : "none",
       }}
@@ -509,7 +523,7 @@ function PhotoTile({
         ) : null}
         <div
           className="flex items-center justify-center rounded-[2px] bg-[var(--color-paper)] text-[var(--color-muted-text)]"
-          style={{ height: photo.height }}
+          style={{ height }}
         >
           {photo.src ? (
             // eslint-disable-next-line @next/next/no-img-element

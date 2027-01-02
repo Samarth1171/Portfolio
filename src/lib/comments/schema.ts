@@ -10,10 +10,22 @@ export const commentSectionIds = [
   "projects",
   "playground",
   "footer",
+  "works",
+  "case-study",
+  "about-page",
+  "playground-page",
+  "experiment",
+  "article",
+  "contact",
 ] as const;
 
 export const commentInputSchema = z.object({
-  page: z.literal("/"),
+  page: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^\/[a-z0-9\-/_]*$/i),
   sectionId: z.enum(commentSectionIds),
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
