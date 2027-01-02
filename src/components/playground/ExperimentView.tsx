@@ -35,6 +35,7 @@ export function ExperimentView({
   const item = art[experiment.slug];
   return (
     <WorkspaceChrome
+      floating
       canvas
       left={
         <div>

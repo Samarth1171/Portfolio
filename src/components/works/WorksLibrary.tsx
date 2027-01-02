@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { Project } from "@/lib/content";
+import { isLiveProject, type Project } from "@/lib/content";
 import { PixelCover, PlaceholderCaption } from "@/components/ui/PixelCover";
 import {
   InspectorField,
@@ -17,11 +17,11 @@ const irregular = ["irregular1", "irregular2", "irregular3"] as const;
 
 const featuredCopy: Record<string, { meta: string; summary: string; role: string; category: string; inspector: string }> = {
   missout: {
-    meta: "Co-founder · Digital product",
+    meta: "Co-founder, Product strategy & design",
     summary: "Discover and manage student events.",
-    role: "Co-founder · Product design",
+    role: "Co-founder, Product strategy & design",
     category: "Digital product",
-    inspector: "Student event discovery and management.",
+    inspector: "An event platform for organisers and attendees. 4,500+ users.",
   },
   paradym: {
     meta: "Digital product · Research",
@@ -50,8 +50,8 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
     });
   }, [filter, projects, query]);
 
-  const featured = visible.filter((project) => project.featured);
-  const more = visible.filter((project) => !project.featured);
+  const featured = visible.filter((project) => isLiveProject(project));
+  const more = visible.filter((project) => !isLiveProject(project));
   const current = projects.find((project) => project.slug === selected) ?? null;
   const currentCopy = current ? featuredCopy[current.slug] : null;
 
@@ -77,7 +77,7 @@ export function WorksLibrary({ projects }: { projects: Project[] }) {
           <PanelLabel>Project index</PanelLabel>
           <div className="mt-2 flex flex-col gap-1">
             {projects
-              .filter((project) => project.featured)
+              .filter((project) => isLiveProject(project))
               .map((project) => (
                 <PanelRow
                   key={project.slug}
@@ -259,34 +259,46 @@ function ProjectCard({
           <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
         </div>
       ) : null}
-      <div className="ui-transition rounded-[13px] border border-[var(--color-border)] bg-white p-[11px] hover:border-[var(--color-border-strong)]">
-        <button type="button" className="w-full text-left" onClick={onSelect}>
-          <PixelCover variant={variant} className="h-[180px] bg-[#d5d8dc] md:h-[260px]">
-            <span className="absolute inset-0 bg-[#cfd3d7]" />
-            <PlaceholderCaption>{project.title} cover</PlaceholderCaption>
-          </PixelCover>
-        </button>
+      <Link
+        href={`/works/${project.slug}`}
+        data-cursor="View"
+        onMouseEnter={onSelect}
+        onFocus={onSelect}
+        className="ui-transition block rounded-[13px] border border-[var(--color-border)] bg-white p-[11px] hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)]"
+      >
+        <PixelCover variant={variant} className="h-[180px] bg-[#d5d8dc] md:h-[260px]">
+          {project.coverSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-contain object-center" />
+          ) : (
+            <>
+              <span className="absolute inset-0 bg-[#cfd3d7]" />
+              <PlaceholderCaption>{project.title} cover</PlaceholderCaption>
+            </>
+          )}
+        </PixelCover>
         <div className="mt-3 flex items-start justify-between gap-3 px-1.5 pb-2">
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold md:text-[31px] md:leading-[37px]">
               {project.title}
             </h2>
             <p className="mt-1 text-[12px] leading-[18px] text-[var(--color-muted-text)]">
-              {copy?.meta ?? `${project.role} · ${project.category}`}
+              {project.role ?? copy?.meta ?? project.category}
             </p>
+            {project.metricValue ? (
+              <p className="mt-2 inline-flex rounded-[8px] bg-[#dfff69] px-2 py-1 text-[12px] font-medium">
+                {project.metricValue} {project.metricLabel}
+              </p>
+            ) : null}
             <p className="mt-2 hidden text-[15px] leading-[23px] md:block">
               {copy?.summary ?? project.summary}
             </p>
           </div>
-          <Link
-            href={`/works/${project.slug}`}
-            aria-label={`View ${project.title}`}
-            className="pt-1 text-[22px] font-semibold"
-          >
+          <span aria-hidden className="pt-1 text-[22px] font-semibold">
             ↗
-          </Link>
+          </span>
         </div>
-      </div>
+      </Link>
     </article>
   );
 }

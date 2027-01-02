@@ -49,7 +49,25 @@ h3 {
     align-self: start;
     height: calc(100dvh - var(--navbar-height));
     overflow-y: auto;
+    z-index: 2;
   }
+
+  .workspace-panel-float {
+    top: calc(var(--navbar-height) + 12px);
+    height: calc(100dvh - var(--navbar-height) - 24px);
+  }
+}
+
+::selection {
+  background: transparent;
+  color: inherit;
+}
+
+input::selection,
+textarea::selection,
+[contenteditable="true"]::selection {
+  background: Highlight;
+  color: HighlightText;
 }
 
 body {

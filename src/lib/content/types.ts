@@ -1,16 +1,47 @@
 export type PublishStatus = "draft" | "published" | "archived";
 
+export type ProjectPhoto = {
+  src: string;
+  alt: string;
+  caption?: string;
+};
+
+export type ProjectFact = {
+  label: string;
+  value: string;
+};
+
+export type ProjectDecision = {
+  title: string;
+  body: string;
+  imageSrc?: string;
+  imageAlt?: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
   summary: string;
   category: string;
   role?: string;
+  team?: string;
+  tagline?: string;
   featured: boolean;
+  live?: boolean;
+  liveUrl?: string;
   order: number;
   status: PublishStatus;
   overview?: string;
   medium?: string;
+  timeline?: string;
+  problem?: string;
+  approach?: string;
+  outcome?: string;
+  facts?: ProjectFact[];
+  metricValue?: string;
+  metricLabel?: string;
+  gallery?: ProjectPhoto[];
+  decisions?: ProjectDecision[];
   behanceUrl?: string;
   behanceEmbedUrl?: string;
   behanceId?: string;
@@ -19,6 +50,10 @@ export type Project = {
   publishedAt?: string;
   tools?: string[];
 };
+
+export function isLiveProject(project: Project) {
+  return project.live === true || Boolean(project.liveUrl);
+}
 
 export type ScrollCard = {
   id: string;
@@ -75,4 +110,5 @@ export type SiteSettings = {
   location: string;
   tagline: string;
   email: string;
+  aboutPhoto?: string;
 };

@@ -8,11 +8,43 @@ export const projectSchema = z.object({
   summary: z.string(),
   category: z.string(),
   role: z.string().optional(),
+  team: z.string().optional(),
+  tagline: z.string().optional(),
   featured: z.boolean(),
+  live: z.boolean().optional(),
+  liveUrl: z.string().url().optional(),
   order: z.number().int(),
   status: publishStatusSchema,
   overview: z.string().optional(),
   medium: z.string().optional(),
+  timeline: z.string().optional(),
+  problem: z.string().optional(),
+  approach: z.string().optional(),
+  outcome: z.string().optional(),
+  facts: z
+    .array(z.object({ label: z.string(), value: z.string() }))
+    .optional(),
+  metricValue: z.string().optional(),
+  metricLabel: z.string().optional(),
+  gallery: z
+    .array(
+      z.object({
+        src: z.string(),
+        alt: z.string(),
+        caption: z.string().optional(),
+      }),
+    )
+    .optional(),
+  decisions: z
+    .array(
+      z.object({
+        title: z.string(),
+        body: z.string(),
+        imageSrc: z.string().optional(),
+        imageAlt: z.string().optional(),
+      }),
+    )
+    .optional(),
   behanceUrl: z.string().url().optional(),
   behanceEmbedUrl: z.string().url().optional(),
   behanceId: z.string().optional(),

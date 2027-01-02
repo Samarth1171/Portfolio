@@ -33,7 +33,7 @@ const skills = {
   "Tools I use": ["Figma", "Illustrator", "Blender", "Photoshop", "TouchDesigner"],
 };
 
-export function AboutView() {
+export function AboutView({ aboutPhoto }: { aboutPhoto?: string }) {
   return (
     <WorkspaceChrome
       left={
@@ -86,15 +86,41 @@ export function AboutView() {
       }
     >
       <main data-comment-section="about-page" className="px-5 py-8 md:px-8 md:py-8">
-        <section id="overview" className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_350px]">
+        <section id="overview" className="md:hidden">
+          <h1 className="font-[family-name:var(--font-display)] text-[32px] font-bold leading-[38px]">
+            A little about me.
+          </h1>
+          <div className="relative mx-auto mt-6 w-full">
+            <PixelCover variant="a" className="h-[248px] bg-[#d5d8dc]">
+              {aboutPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={aboutPhoto} alt="Samarth Saluja" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <>
+                  <span className="absolute inset-0 bg-[#c5c8cc]" />
+                  <PlaceholderCaption>Photo to add</PlaceholderCaption>
+                </>
+              )}
+            </PixelCover>
+          </div>
+          <p className="mt-6 text-[20px] leading-7">
+            Second-year design student at BITS Design School and co-founder of MissOut.
+          </p>
+          <p className="mt-4 text-[16px] leading-6 text-[var(--color-muted-text)]">
+            I started with graphic design and video editing, and now I’m drawn to digital product
+            design.
+          </p>
+        </section>
+
+        <section className="hidden items-start gap-8 md:grid md:grid-cols-[minmax(0,1fr)_350px]">
           <div>
-            <h1 className="font-[family-name:var(--font-display)] text-[36px] font-bold md:text-[46px] md:leading-[55px]">
+            <h1 className="font-[family-name:var(--font-display)] text-[46px] font-bold leading-[55px]">
               A little about me.
             </h1>
-            <p className="mt-5 max-w-[640px] text-[20px] leading-7 md:text-[22px] md:leading-[26px]">
+            <p className="mt-5 max-w-[640px] text-[22px] leading-[26px]">
               I’m Samarth, a second-year design student and co-founder at MissOut.
             </p>
-            <p className="mt-5 max-w-[595px] text-[17px] leading-7 text-[var(--color-muted-text)] md:text-[19px] md:leading-[23px]">
+            <p className="mt-5 max-w-[595px] text-[19px] leading-[23px] text-[var(--color-muted-text)]">
               I started with graphic design and video editing. Now I’m interested in how research,
               interface design and building things come together in a product.
             </p>
@@ -103,39 +129,46 @@ export function AboutView() {
             </p>
           </div>
           <div className="relative mx-auto w-full max-w-[350px]">
-            <div className="pointer-events-none absolute -inset-1 hidden border-[1.2px] border-[var(--canvas-selection)] md:block">
+            <div className="pointer-events-none absolute -inset-1 border-[1.2px] border-[var(--canvas-selection)]">
               <span className="absolute -left-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
               <span className="absolute -right-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
               <span className="absolute -bottom-[4px] -left-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
               <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
             </div>
             <PixelCover variant="a" className="h-[260px] bg-[#d5d8dc]">
-              <span className="absolute inset-0 bg-[#cfd3d7]" />
-              <PlaceholderCaption>Photo to add</PlaceholderCaption>
+              {aboutPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={aboutPhoto} alt="Samarth Saluja" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <>
+                  <span className="absolute inset-0 bg-[#cfd3d7]" />
+                  <PlaceholderCaption>Photo to add</PlaceholderCaption>
+                </>
+              )}
             </PixelCover>
           </div>
         </section>
 
-        <div className="mt-10 h-px bg-[var(--color-border)]" />
+        <div className="mt-8 h-px bg-[var(--color-border)] md:mt-10" />
         <section id="experience" className="mt-8">
           <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Experience</h2>
-          <article className="mt-6 flex gap-5 border-b border-[#dadde1] pb-6">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[#f2f3f4] font-[family-name:var(--font-display)] text-[24px] font-bold">
+          <article className="mt-6 flex gap-4 border-b border-[#dadde1] pb-6 md:gap-5">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[#f2f3f4] font-[family-name:var(--font-display)] text-[20px] font-bold md:size-16 md:text-[24px]">
               M
             </div>
             <div>
-              <h3 className="text-[22px] font-semibold leading-[23px]">
+              <h3 className="text-[18px] font-semibold leading-6 md:text-[22px] md:leading-[23px]">
                 Co-founder · Design & product
               </h3>
-              <p className="mt-2 text-[18px] leading-5">MissOut</p>
-              <p className="mt-2 text-[16px] text-[#70747d]">Present</p>
-              <p className="mt-4 text-[17px] leading-[23px]">
+              <p className="mt-1 text-[16px] leading-5 md:mt-2 md:text-[18px]">MissOut</p>
+              <p className="mt-1 text-[14px] text-[#70747d] md:mt-2 md:text-[16px]">Present</p>
+              <p className="mt-3 text-[15px] leading-[22px] md:mt-4 md:text-[17px] md:leading-[23px]">
                 Building a platform for student events and organiser workflows.
               </p>
             </div>
           </article>
-          <article className="mt-6 flex gap-5">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[#f2f3f4] font-[family-name:var(--font-display)] text-[24px] font-bold">
+          <article className="mt-6 flex gap-4 md:gap-5">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-border)] bg-[#f2f3f4] font-[family-name:var(--font-display)] text-[16px] font-bold md:size-16 md:text-[24px]">
               nC
             </div>
             <div>
@@ -163,7 +196,7 @@ export function AboutView() {
                     key={item}
                     className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-[var(--color-border)] px-3 text-[14px] font-medium"
                   >
-                    <BrandLogo name={item} className="size-4 text-[var(--color-muted-text)]" />
+                    <BrandLogo name={item} className="size-4" />
                     {item}
                   </span>
                 ))}

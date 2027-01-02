@@ -20,7 +20,7 @@ const CURSORS = [
     width: 120,
     height: 48,
     seed: 17,
-    cruise: 46,
+    cruise: 118,
     start: { x: 0.72, y: 0.22 },
   },
   {
@@ -28,7 +28,7 @@ const CURSORS = [
     width: 124,
     height: 48,
     seed: 91,
-    cruise: 28,
+    cruise: 86,
     start: { x: 0.18, y: 0.68 },
   },
 ];
@@ -106,8 +106,8 @@ export function RoamingCursors() {
         if (now < state.pauseUntil) {
           state.speed += (0 - state.speed) * Math.min(1, dt * 4);
         } else {
-          if (state.speed < 4 && state.rand() < 0.01) {
-            state.pauseUntil = now + 400 + state.rand() * 900;
+          if (state.speed < 8 && state.rand() < 0.004) {
+            state.pauseUntil = now + 180 + state.rand() * 420;
           }
           const wander =
             Math.sin(now / 1400 + index * 2.1) * 0.55 +

@@ -8,8 +8,8 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type PointerEvent,
   type ReactNode,
+  type TouchEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowUpRight } from "@/components/ui/Icon";
@@ -34,7 +34,7 @@ export function HomeWorkspace({
   posts,
   photos,
   socials,
-  tool,
+  tool: _tool,
   onTool,
   zoom,
   onZoom,
@@ -54,19 +54,16 @@ export function HomeWorkspace({
     isIntroDismissed,
     getIntroServerSnapshot,
   );
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const pan = { x: 0, y: 0 };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState("details");
   const [mobileSheet, setMobileSheet] = useState<"blogs" | "details" | null>(null);
   const [fit, setFit] = useState({ hero: 1, world: 0.55, width: 0, height: 0 });
   const [heroShiftY, setHeroShiftY] = useState(0);
-  const panRef = useRef(pan);
-  const shiftPasses = useRef(0);
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const gestureZoom = useRef(100);
   const [phoneLayout, setPhoneLayout] = useState(false);
   const canvasRef = useRef<HTMLElement>(null);
-  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
-    null,
-  );
 
   useEffect(() => {
     const node = canvasRef.current;
@@ -98,13 +95,7 @@ export function HomeWorkspace({
   );
 
   const zoomedOut = zoom <= 75;
-  const scale = zoom >= 100 ? fit.hero * (zoom / 100) : fit.world * (zoom / 50) * 0.96;
-  const canPan = tool === "pan" || tool === "select";
-
-  useEffect(() => {
-    panRef.current = pan;
-  }, [pan]);
-
+  const scale = zoom >= 100 ? fit.hero * (zoom / 100) : Math.min(0.92, fit.world * (zoom / 50) * 1.28);
   useLayoutEffect(() => {
     if (zoomedOut || fit.height === 0) return;
     const canvas = canvasRef.current;
@@ -123,34 +114,51 @@ export function HomeWorkspace({
     const room = Math.max(0, greetingTop - minGreeting);
     const next = heroShiftY - Math.min(delta, room);
     if (Math.abs(next - heroShiftY) > 1) setHeroShiftY(next);
-  }, [fit.height, fit.width, scale, zoomedOut, phoneLayout, pan.x, pan.y, heroShiftY, introDismissed]);
-
-  useEffect(() => {
-    const node = canvasRef.current;
-    if (!node) return;
-    const onWheel = (event: WheelEvent) => {
-      if (tool === "comment" || tool === "scribble") return;
-      const current = panRef.current;
-      const next = { x: current.x - event.deltaX, y: current.y - event.deltaY };
-      const leavingDown = event.deltaY > 0 && current.y < -220 && Math.abs(event.deltaY) >= Math.abs(event.deltaX);
-      const leavingUp = event.deltaY < 0 && current.y > 40 && Math.abs(event.deltaY) >= Math.abs(event.deltaX);
-      if (leavingDown || leavingUp) return;
-      event.preventDefault();
-      setPan(next);
-    };
-    node.addEventListener("wheel", onWheel, { passive: false });
-    return () => node.removeEventListener("wheel", onWheel);
-  }, [tool]);
-
-  const enter = useCallback(() => {
-    dismissIntro();
-  }, []);
+  }, [fit.height, fit.width, scale, zoomedOut, phoneLayout, heroShiftY, introDismissed]);
 
   const changeZoom = useCallback((next: number) => {
     const clamped = Math.min(125, Math.max(50, next));
     onZoom(clamped);
     if (clamped >= 100) setSelectedId(null);
   }, [onZoom]);
+
+  useEffect(() => {
+    const node = canvasRef.current;
+    if (!node) return;
+
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      const next = zoom + (event.deltaY > 0 ? -4 : 4);
+      changeZoom(next);
+    };
+
+    const onGestureStart = (event: Event) => {
+      event.preventDefault();
+      gestureZoom.current = zoom;
+    };
+
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const gesture = event as Event & { scale?: number };
+      if (typeof gesture.scale === "number") {
+        changeZoom(Math.round(gestureZoom.current * gesture.scale));
+      }
+    };
+
+    node.addEventListener("wheel", onWheel, { passive: false });
+    node.addEventListener("gesturestart", onGestureStart);
+    node.addEventListener("gesturechange", onGesture);
+    return () => {
+      node.removeEventListener("wheel", onWheel);
+      node.removeEventListener("gesturestart", onGestureStart);
+      node.removeEventListener("gesturechange", onGesture);
+    };
+  }, [changeZoom, zoom]);
+
+  const enter = useCallback(() => {
+    dismissIntro();
+  }, []);
 
   const stepZoom = (direction: -1 | 1) => {
     const index = ZOOM_STEPS.findIndex((step) => step === zoom);
@@ -175,28 +183,25 @@ export function HomeWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest("button, a")) return;
-    if (!canPan) return;
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      panX: pan.x,
-      panY: pan.y,
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 2) return;
+    const [a, b] = [event.touches[0], event.touches[1]];
+    pinch.current = {
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      zoom,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    setPan({
-      x: drag.current.panX + (event.clientX - drag.current.x),
-      y: drag.current.panY + (event.clientY - drag.current.y),
-    });
+  const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 2 || !pinch.current) return;
+    event.preventDefault();
+    const [a, b] = [event.touches[0], event.touches[1]];
+    const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    changeZoom(Math.round(pinch.current.zoom * (distance / pinch.current.distance)));
   };
 
-  const onPointerUp = () => {
-    drag.current = null;
+  const onTouchEnd = () => {
+    pinch.current = null;
   };
 
   return (
@@ -258,11 +263,10 @@ export function HomeWorkspace({
             </div>
 
             <div
-              className={`absolute inset-0 z-[1] ${canPan ? "touch-none" : "touch-pan-y"}`}
-              style={{ cursor: canPan ? "grab" : "default" }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
+              className="absolute inset-0 z-[1] touch-none"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
             >
               <div
                 className="absolute left-1/2 top-1/2 origin-center"
@@ -277,6 +281,7 @@ export function HomeWorkspace({
                     key={photo.id}
                     photo={photo}
                     visible={zoomedOut}
+                    boost={1.55}
                     selected={photo.id === selectedId}
                     onSelect={() => {
                       setSelectedId(photo.id);
@@ -477,21 +482,25 @@ function PhotoTile({
   photo,
   visible,
   selected,
+  boost = 1,
   onSelect,
 }: {
   photo: CanvasPhoto;
   visible: boolean;
   selected: boolean;
+  boost?: number;
   onSelect: () => void;
 }) {
+  const width = photo.width * boost;
+  const height = photo.height * boost;
   return (
     <button
       type="button"
       className="absolute text-left ui-transition"
       style={{
-        left: photo.x,
-        top: photo.y,
-        width: photo.width,
+        left: photo.x - (width - photo.width) / 2,
+        top: photo.y - (height - photo.height) / 2,
+        width,
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? "auto" : "none",
       }}
@@ -514,7 +523,7 @@ function PhotoTile({
         ) : null}
         <div
           className="flex items-center justify-center rounded-[2px] bg-[var(--color-paper)] text-[var(--color-muted-text)]"
-          style={{ height: photo.height }}
+          style={{ height }}
         >
           {photo.src ? (
             // eslint-disable-next-line @next/next/no-img-element

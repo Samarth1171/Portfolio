@@ -46,6 +46,7 @@ type SampleState = {
   }>;
   settings: {
     email: string;
+    aboutPhoto?: string;
   };
   scrollCards: Array<{
     id: string;
@@ -111,6 +112,7 @@ export async function sampleState() {
       ],
       settings: {
         email: "saluja.samarth07@gmail.com",
+        aboutPhoto: "",
       },
       scrollCards: (await localContentRepository.listScrollCards()).map((card) => ({ ...card })),
     };

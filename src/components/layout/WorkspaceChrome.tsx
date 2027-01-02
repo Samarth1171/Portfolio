@@ -6,26 +6,50 @@ export function WorkspaceChrome({
   right,
   children,
   canvas = false,
+  floating = false,
 }: {
   left: ReactNode;
   right: ReactNode;
   children: ReactNode;
   canvas?: boolean;
+  floating?: boolean;
 }) {
   return (
-    <div className="grid min-h-[calc(100dvh-var(--navbar-height))] md:grid-cols-[246px_minmax(0,1fr)_296px] md:items-start">
-      <aside className="workspace-panel hidden border-r border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+    <div
+      className={cn(
+        "grid min-h-[calc(100dvh-var(--navbar-height))] md:items-start",
+        floating
+          ? "md:grid-cols-[262px_minmax(0,1fr)_312px] md:gap-0 md:bg-[var(--color-canvas)] md:px-3 md:pt-3"
+          : "md:grid-cols-[246px_minmax(0,1fr)_296px]",
+      )}
+    >
+      <aside
+        className={cn(
+          "workspace-panel hidden bg-[var(--color-surface)] md:block",
+          floating
+            ? "workspace-panel-float rounded-[16px] border border-[var(--color-border)] shadow-[0_10px_28px_rgba(0,0,0,0.08)]"
+            : "border-r border-[var(--color-border)]",
+        )}
+      >
         {left}
       </aside>
       <div
         className={cn(
           "min-w-0 pb-[var(--toolbar-clearance)]",
           canvas ? "canvas-dots bg-[var(--color-canvas)]" : "bg-[var(--color-surface)]",
+          floating && "md:mx-3 md:rounded-[16px]",
         )}
       >
         {children}
       </div>
-      <aside className="workspace-panel hidden border-l border-[var(--color-border)] bg-[var(--color-surface)] md:block">
+      <aside
+        className={cn(
+          "workspace-panel hidden bg-[var(--color-surface)] md:block",
+          floating
+            ? "workspace-panel-float rounded-[16px] border border-[var(--color-border)] shadow-[0_10px_28px_rgba(0,0,0,0.08)]"
+            : "border-l border-[var(--color-border)]",
+        )}
+      >
         {right}
       </aside>
     </div>

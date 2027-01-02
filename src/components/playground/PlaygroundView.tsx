@@ -49,6 +49,7 @@ export function PlaygroundView({
   return (
     <WorkspaceChrome
       canvas
+      floating
       left={
         <div>
           <PanelHeading>Playground</PanelHeading>

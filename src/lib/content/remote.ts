@@ -9,11 +9,25 @@ type ProjectRow = {
   summary: string;
   category: string;
   role: string | null;
+  team?: string | null;
+  tagline?: string | null;
+  tools?: string[] | null;
   featured: boolean;
+  live?: boolean | null;
+  live_url?: string | null;
   sort_order: number;
   status: Project["status"];
   overview: string | null;
   medium: string | null;
+  timeline?: string | null;
+  problem?: string | null;
+  approach?: string | null;
+  outcome?: string | null;
+  facts?: Project["facts"] | null;
+  metric_value?: string | null;
+  metric_label?: string | null;
+  gallery?: Project["gallery"] | null;
+  decisions?: Project["decisions"] | null;
   behance_url: string | null;
   behance_embed_url?: string | null;
   behance_id?: string | null;
@@ -29,11 +43,25 @@ function mapProject(row: ProjectRow): Project {
     summary: row.summary,
     category: row.category,
     role: row.role ?? undefined,
+    team: row.team ?? undefined,
+    tagline: row.tagline ?? undefined,
+    tools: row.tools ?? undefined,
     featured: row.featured,
+    live: row.live ?? undefined,
+    liveUrl: row.live_url ?? undefined,
     order: row.sort_order,
     status: row.status,
     overview: row.overview ?? undefined,
     medium: row.medium ?? undefined,
+    timeline: row.timeline ?? undefined,
+    problem: row.problem ?? undefined,
+    approach: row.approach ?? undefined,
+    outcome: row.outcome ?? undefined,
+    facts: Array.isArray(row.facts) ? row.facts : undefined,
+    metricValue: row.metric_value ?? undefined,
+    metricLabel: row.metric_label ?? undefined,
+    gallery: Array.isArray(row.gallery) ? row.gallery : undefined,
+    decisions: Array.isArray(row.decisions) ? row.decisions : undefined,
     behanceUrl: row.behance_url ?? undefined,
     behanceEmbedUrl: row.behance_embed_url ?? undefined,
     behanceId: row.behance_id ?? undefined,
@@ -57,11 +85,16 @@ export const remoteContentRepository: ContentRepository = {
     const fallback = await localContentRepository.getSettings();
     if (!supabaseConfig()) return fallback;
     try {
-      const rows = await portfolioRest<Array<{ copy: { email?: string } | null }>>(
-        "site_settings?id=eq.default&select=copy",
-      );
+      const rows = await portfolioRest<
+        Array<{ copy: { email?: string; aboutPhoto?: string } | null }>
+      >("site_settings?id=eq.default&select=copy");
       const email = rows[0]?.copy?.email?.trim();
-      return { ...fallback, email: email || fallback.email };
+      const aboutPhoto = rows[0]?.copy?.aboutPhoto?.trim();
+      return {
+        ...fallback,
+        email: email || fallback.email,
+        aboutPhoto: aboutPhoto || fallback.aboutPhoto,
+      };
     } catch {
       return fallback;
     }
@@ -76,12 +109,46 @@ export const remoteContentRepository: ContentRepository = {
     const local = await localContentRepository.listProjects();
     return rows.map((row) => {
       const project = mapProject(row);
-      return { ...project, tools: local.find((item) => item.slug === project.slug)?.tools };
+      const seed = local.find((item) => item.slug === project.slug);
+      return {
+        ...seed,
+        ...project,
+        live: project.live ?? seed?.live,
+        liveUrl: project.liveUrl ?? seed?.liveUrl,
+        timeline: project.timeline ?? seed?.timeline,
+        problem: project.problem ?? seed?.problem,
+        approach: project.approach ?? seed?.approach,
+        outcome: project.outcome ?? seed?.outcome,
+        facts: project.facts?.length ? project.facts : seed?.facts,
+        metricValue: project.metricValue ?? seed?.metricValue,
+        metricLabel: project.metricLabel ?? seed?.metricLabel,
+        gallery: project.gallery?.length ? project.gallery : seed?.gallery,
+        decisions: project.decisions?.length ? project.decisions : seed?.decisions,
+        coverSrc:
+          project.coverSrc ?? seed?.coverSrc,
+        team: project.team ?? seed?.team,
+        tagline: project.tagline ?? seed?.tagline,
+        tools: project.tools?.length ? project.tools : seed?.tools,
+      };
     });
   },
   async getProject(slug) {
     const projects = await this.listProjects();
     return projects.find((project) => project.slug === slug) ?? null;
+  },
+  async getProjectDraft(slug) {
+    const published = await this.getProject(slug);
+    if (published) return published;
+    if (!supabaseConfig()) return localContentRepository.getProjectDraft?.(slug) ?? null;
+    try {
+      const rows = await portfolioRest<ProjectRow[]>(
+        `projects?slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      );
+      if (!rows[0]) return localContentRepository.getProjectDraft?.(slug) ?? null;
+      return mapProject(rows[0]);
+    } catch {
+      return localContentRepository.getProjectDraft?.(slug) ?? null;
+    }
   },
   async listExperiments() {
     if (!supabaseConfig()) return localContentRepository.listExperiments();

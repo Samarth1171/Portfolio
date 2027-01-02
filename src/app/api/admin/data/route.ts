@@ -34,7 +34,7 @@ export async function GET() {
             enabled: boolean;
           }>
         >("social_links?platform=in.(behance,instagram,x)&order=platform.asc"),
-        portfolioRest<Array<{ copy: { email?: string } | null }>>(
+        portfolioRest<Array<{ copy: { email?: string; aboutPhoto?: string } | null }>>(
           "site_settings?id=eq.default&select=copy",
         ),
       ]);
@@ -58,6 +58,7 @@ export async function GET() {
           : state.socials,
       settings: {
         email: settingsRows[0]?.copy?.email || state.settings.email,
+        aboutPhoto: settingsRows[0]?.copy?.aboutPhoto || state.settings.aboutPhoto || "",
       },
       scrollCards: await readScrollCards(state.scrollCards),
     });
@@ -77,23 +78,92 @@ export async function POST(request: Request) {
   if (body.kind === "project" && body.item) {
     const slug = String(body.item.slug || "");
     const current = state.projects.find((project) => project.slug === slug);
+    const yes = (value: unknown) =>
+      value === true || ["yes", "true", "1", "on"].includes(String(value).toLowerCase());
+    const parseJson = <T,>(value: unknown, fallback: T): T => {
+      if (Array.isArray(value)) return value as T;
+      if (typeof value !== "string" || !value.trim()) return fallback;
+      try {
+        return JSON.parse(value) as T;
+      } catch {
+        return fallback;
+      }
+    };
     const next = {
       ...current,
       slug,
       title: String(body.item.title || current?.title || "Untitled"),
-      summary: String(body.item.summary || ""),
-      category: String(body.item.category || ""),
-      featured:
-        ["yes", "true", "1"].includes(String(body.item.featured).toLowerCase()) ||
-        body.item.featured === true,
+      summary: String(body.item.summary || body.item.tagline || ""),
+      tagline: String(body.item.tagline || body.item.summary || ""),
+      category: String(body.item.category || current?.category || ""),
+      role: String(body.item.role || current?.role || "") || undefined,
+      team: String(body.item.team || "") || undefined,
+      timeline: String(body.item.timeline || "") || undefined,
+      tools: String(body.item.tools || "")
+        .split(",")
+        .map((tool) => tool.trim())
+        .filter(Boolean),
+      featured: yes(body.item.featured),
+      live: yes(body.item.live),
+      liveUrl: String(body.item.liveUrl || "") || undefined,
       order: Number(body.item.order || current?.order || state.projects.length + 1),
       status: (body.item.status as "draft" | "published" | "archived") || current?.status || "draft",
       behanceUrl: String(body.item.behanceUrl || "") || undefined,
       behanceEmbedUrl: String(body.item.behanceEmbedUrl || current?.behanceEmbedUrl || "") || undefined,
       coverSrc: String(body.item.coverSrc || current?.coverSrc || "") || undefined,
       overview: String(body.item.overview || "") || undefined,
+      problem: String(body.item.problem || "") || undefined,
+      approach: String(body.item.approach || body.item.process || "") || undefined,
+      outcome: String(body.item.outcome || "") || undefined,
+      metricValue: String(body.item.metricValue || "") || undefined,
+      metricLabel: String(body.item.metricLabel || "") || undefined,
+      gallery: parseJson(body.item.gallery, current?.gallery ?? []),
+      facts: parseJson(body.item.facts, current?.facts ?? []),
+      decisions: parseJson(body.item.decisions, current?.decisions ?? []),
     };
     state.projects = [...state.projects.filter((project) => project.slug !== slug), next];
+    if (supabaseConfig()) {
+      try {
+        await portfolioRest("projects?on_conflict=slug", {
+          method: "POST",
+          profile: "write",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            slug: next.slug,
+            title: next.title,
+            summary: next.summary,
+            tagline: next.tagline,
+            category: next.category,
+            role: next.role ?? null,
+            team: next.team ?? null,
+            timeline: next.timeline ?? null,
+            tools: next.tools,
+            featured: next.featured,
+            live: next.live,
+            live_url: next.liveUrl ?? null,
+            sort_order: next.order,
+            status: next.status,
+            behance_url: next.behanceUrl ?? null,
+            cover_path: next.coverSrc ?? null,
+            overview: next.overview ?? null,
+            problem: next.problem ?? null,
+            approach: next.approach ?? null,
+            outcome: next.outcome ?? null,
+            metric_value: next.metricValue ?? null,
+            metric_label: next.metricLabel ?? null,
+            gallery: next.gallery ?? [],
+            facts: next.facts ?? [],
+            decisions: next.decisions ?? [],
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      } catch {
+        return NextResponse.json(
+          { error: "Could not save the project. Apply the latest project migrations first." },
+          { status: 502 },
+        );
+      }
+    }
     return NextResponse.json({ ok: true, item: next });
   }
   if (body.kind === "experiment" && body.item) {
@@ -180,7 +250,9 @@ export async function POST(request: Request) {
   }
   if (body.kind === "settings" && body.item) {
     const email = String(body.item.email || "").trim();
+    const aboutPhoto = String(body.item.aboutPhoto || "").trim();
     state.settings.email = email;
+    state.settings.aboutPhoto = aboutPhoto;
     if (supabaseConfig()) {
       try {
         await portfolioRest("site_settings?on_conflict=id", {
@@ -189,7 +261,7 @@ export async function POST(request: Request) {
           headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
           body: JSON.stringify({
             id: "default",
-            copy: { email },
+            copy: { email, aboutPhoto },
           }),
         });
       } catch {
@@ -210,6 +282,76 @@ export async function POST(request: Request) {
     };
     state.experiences = [...state.experiences.filter((item) => item.id !== id), next];
     return NextResponse.json({ ok: true, item: next });
+  }
+  if (body.kind === "reorder" && body.item) {
+    const collection = String(body.item.collection || "");
+    const ids = Array.isArray(body.item.ids) ? body.item.ids.map(String) : [];
+    if (collection === "projects") {
+      state.projects = ids
+        .map((id, index) => {
+          const project = state.projects.find((item) => item.slug === id);
+          return project ? { ...project, order: index + 1 } : null;
+        })
+        .filter((project): project is NonNullable<typeof project> => Boolean(project));
+      if (supabaseConfig()) {
+        await Promise.all(
+          ids.map((id, index) =>
+            portfolioRest(`projects?slug=eq.${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              profile: "write",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ sort_order: index + 1 }),
+            }),
+          ),
+        );
+      }
+    }
+    if (collection === "scrollCards") {
+      state.scrollCards = ids
+        .map((id, index) => {
+          const card = state.scrollCards.find((item) => item.id === id);
+          return card ? { ...card, order: index + 1 } : null;
+        })
+        .filter((card): card is NonNullable<typeof card> => Boolean(card));
+      if (supabaseConfig()) {
+        await Promise.all(
+          ids.map((id, index) =>
+            portfolioRest(`scroll_cards?id=eq.${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              profile: "write",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ sort_order: index + 1 }),
+            }),
+          ),
+        );
+      }
+    }
+    if (collection === "experiences") {
+      state.experiences = ids
+        .map((id, index) => {
+          const experience = state.experiences.find((item) => item.id === id);
+          return experience ? { ...experience, order: index + 1 } : null;
+        })
+        .filter((experience): experience is NonNullable<typeof experience> => Boolean(experience));
+    }
+    if (collection === "experiments") {
+      state.experiments = ids
+        .map((id) => state.experiments.find((item) => item.slug === id))
+        .filter((experiment): experiment is NonNullable<typeof experiment> => Boolean(experiment));
+      if (supabaseConfig()) {
+        await Promise.all(
+          ids.map((id, index) =>
+            portfolioRest(`experiments?slug=eq.${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              profile: "write",
+              headers: { Prefer: "return=minimal" },
+              body: JSON.stringify({ sort_order: index + 1 }),
+            }),
+          ),
+        );
+      }
+    }
+    return NextResponse.json({ ok: true });
   }
   if (body.kind === "scrollCard" && body.item) {
     const id = String(body.item.id || "");

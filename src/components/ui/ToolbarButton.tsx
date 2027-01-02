@@ -25,8 +25,8 @@ export function ToolbarButton({
       aria-pressed={active}
       disabled={disabled}
       className={cn(
-        "ui-transition relative inline-flex h-11 min-h-11 shrink-0 items-center justify-center rounded-[var(--radius-toolbar)] md:h-12",
-        wide ? "min-w-11 gap-2 px-2.5 md:min-w-[124px] md:px-3" : "w-11 md:w-12",
+        "ui-transition relative inline-flex h-9 min-h-9 shrink-0 items-center justify-center rounded-[var(--radius-toolbar)] min-[360px]:h-10 min-[360px]:min-h-10 md:h-12",
+        wide ? "min-w-9 gap-2 px-1.5 min-[360px]:min-w-10 md:min-w-[124px] md:px-3" : "w-9 min-[360px]:w-10 md:w-12",
         active
           ? tone === "comment"
             ? "bg-[var(--canvas-comment)] text-white active:bg-[#6844b8] [&_img]:brightness-0 [&_img]:invert"

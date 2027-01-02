@@ -14,15 +14,30 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const sections = [
   ["overview", "Overview"],
-  ["research", "Context & research"],
-  ["process", "Design process"],
+  ["challenge", "The challenge"],
+  ["approach", "Approach"],
+  ["decisions", "Design decisions"],
+  ["gallery", "Gallery"],
   ["outcome", "Outcome"],
 ] as const;
 
-export function CaseStudyView({ project }: { project: Project }) {
-  if (project.behanceEmbedUrl || project.behanceUrl) {
+export function CaseStudyView({
+  project,
+  relatedHref,
+  preview = false,
+}: {
+  project: Project;
+  relatedHref?: string;
+  preview?: boolean;
+}) {
+  if (project.behanceId || project.behanceEmbedUrl) {
     return <BehanceProjectView project={project} />;
   }
+
+  const gallery = project.gallery ?? [];
+  const facts = project.facts ?? [];
+  const decisions = project.decisions ?? [];
+  const cover = project.coverSrc ?? gallery[0]?.src;
 
   return (
     <WorkspaceChrome
@@ -48,22 +63,18 @@ export function CaseStudyView({ project }: { project: Project }) {
           <PanelHeading>Details</PanelHeading>
           <div className="px-5">
             <InspectorField label="Project">{project.title}</InspectorField>
-            {project.slug === "missout" || project.slug === "paradym" || project.role ? (
-              <InspectorField label="Role">
-                {project.slug === "missout"
-                  ? "Co-founder · Product design"
-                  : project.slug === "paradym"
-                    ? "Digital product · Research"
-                    : project.role}
-              </InspectorField>
+            {project.role ? <InspectorField label="Role">{project.role}</InspectorField> : null}
+            {project.timeline ? (
+              <InspectorField label="Timeline">{project.timeline}</InspectorField>
             ) : null}
             {project.medium || project.category ? (
-              <InspectorField label="Discipline">
-                {project.slug === "missout"
-                  ? "Digital product design"
-                  : project.slug === "paradym"
-                    ? "Research & product design"
-                    : (project.medium ?? project.category)}
+              <InspectorField label="Discipline">{project.medium ?? project.category}</InspectorField>
+            ) : null}
+            {project.liveUrl ? (
+              <InspectorField label="Live">
+                <a href={project.liveUrl} target="_blank" rel="noreferrer" data-cursor="Open">
+                  Visit website ↗
+                </a>
               </InspectorField>
             ) : null}
           </div>
@@ -80,83 +91,177 @@ export function CaseStudyView({ project }: { project: Project }) {
         <p className="hidden text-[12px] leading-[18px] text-[var(--color-muted-text)] md:block">
           Works / {project.title}
         </p>
+        {preview || project.status !== "published" ? (
+          <p className="mb-3 inline-flex rounded-[8px] bg-[#ffd75b] px-3 py-1 text-[12px] font-medium">
+            Draft preview. This page is not public.
+          </p>
+        ) : null}
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-[40px] font-bold md:text-[54px] md:leading-[65px]">
           {project.title}
         </h1>
-        {project.summary ? (
-          <p className="mt-3 max-w-[1040px] text-[18px] leading-7 text-[var(--color-muted-text)] md:text-[20px] md:leading-6">
-            {project.slug === "missout"
-              ? "Making it easier for students to discover and participate in campus events."
-              : project.slug === "paradym"
-                ? "Exploring a better way to work with research findings and connected insights."
-                : project.summary}
+        {project.metricValue ? (
+          <p className="mt-5 font-[family-name:var(--font-display)] text-[48px] font-bold leading-none md:text-[64px]">
+            {project.metricValue}
+            <span className="ml-2 text-[18px] font-medium text-[var(--color-muted-text)] md:text-[22px]">
+              {project.metricLabel}
+            </span>
           </p>
         ) : null}
-        <div className="relative mt-8">
-          <div className="pointer-events-none absolute -inset-1 hidden border-[1.2px] border-[var(--canvas-selection)] md:block">
-            <span className="absolute -left-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
-            <span className="absolute -right-[4px] -top-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
-            <span className="absolute -bottom-[4px] -left-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
-            <span className="absolute -bottom-[4px] -right-[4px] size-[7px] border border-[var(--canvas-selection)] bg-white" />
-          </div>
-          <PixelCover variant="a" className="h-[200px] bg-[#d5d8dc] md:h-[320px]">
-            <span className="absolute inset-0 bg-[#cfd3d7]" />
-            <PlaceholderCaption>{project.title} project cover</PlaceholderCaption>
-          </PixelCover>
-        </div>
+        {project.summary ? (
+          <p className="mt-3 max-w-[1040px] text-[18px] leading-7 text-[var(--color-muted-text)] md:text-[20px] md:leading-6">
+            {project.summary}
+          </p>
+        ) : null}
+        <p className="mt-4 text-[15px] text-[var(--color-ink)]">
+          {[project.role, project.timeline].filter(Boolean).join(" · ")}
+          {project.liveUrl ? (
+            <>
+              {" · "}
+              <a href={project.liveUrl} target="_blank" rel="noreferrer" className="underline" data-cursor="Open">
+                Visit website ↗
+              </a>
+            </>
+          ) : null}
+        </p>
 
-        <section id="overview" className="mt-12 grid gap-8 md:grid-cols-[minmax(0,1fr)_408px]">
-          <div>
-            <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Overview</h2>
-            <p className="mt-4 max-w-[570px] text-[17px] leading-7 md:text-[19px] md:leading-[23px]">
-              {project.slug === "missout"
-                ? "An event discovery and management platform for students and event organisers."
-                : project.slug === "paradym"
-                  ? "A research tool exploring how to make survey findings and insights easier to work with."
-                  : (project.overview ?? project.summary)}
-            </p>
-          </div>
-          <aside className="rounded-[10px] border border-[var(--color-border)] bg-[var(--color-paper)] p-4">
-            <p className="text-[16px] font-semibold">Project snapshot</p>
-            <p className="mt-3 text-[15px] leading-[23px]">
-              {project.role ?? "Co-founder"} · {project.medium ?? "Product design"}
-            </p>
-            <p className="mt-4 text-[12px] text-[var(--color-muted-text)]">
-              Add project timeline and credits
-            </p>
-          </aside>
-        </section>
-
-        <div className="mt-10 h-px bg-[var(--color-border)]" />
-        <section id="research" className="mt-8">
-          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">
-            Context & research
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <PixelCover variant="b" className="h-[220px] bg-[#d5d8dc] md:h-[268px]">
+        {cover ? (
+          <figure className="mt-8 overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[var(--color-paper)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              srcSet={
+                project.coverSrc?.includes("/missout/cover.webp")
+                  ? "/assets/projects/missout/cover-960.webp 960w, /assets/projects/missout/cover.webp 1920w"
+                  : undefined
+              }
+              sizes="(max-width: 768px) 100vw, 960px"
+              alt={`${project.title} cover`}
+              className="mx-auto max-h-[640px] w-full object-contain object-center"
+            />
+          </figure>
+        ) : (
+          <div className="relative mt-8">
+            <PixelCover variant="a" className="h-[200px] bg-[#d5d8dc] md:h-[320px]">
               <span className="absolute inset-0 bg-[#cfd3d7]" />
-              <PlaceholderCaption>Research and process image</PlaceholderCaption>
-            </PixelCover>
-            <PixelCover variant="a" className="h-[220px] bg-[#d5d8dc] md:h-[268px]">
-              <span className="absolute inset-0 bg-[#cfd3d7]" />
-              <PlaceholderCaption>Product screens and iterations</PlaceholderCaption>
+              <PlaceholderCaption>{project.title} project cover</PlaceholderCaption>
             </PixelCover>
           </div>
-        </section>
+        )}
 
-        <section id="process" className="mt-10">
-          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">
-            Design process
-          </h2>
-          <p className="mt-3 text-[16px] leading-7 text-[var(--color-muted-text)]">
-            Process notes and iterations will be added here.
+        {facts.length > 0 ? (
+          <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+            {facts.map((fact) => (
+              <div key={fact.label} className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-paper)] px-4 py-4">
+                <dt className="text-[12px] text-[var(--color-muted-text)]">{fact.label}</dt>
+                <dd className="mt-1 font-[family-name:var(--font-display)] text-[28px] font-bold">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        <section id="overview" className="mt-12">
+          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Overview</h2>
+          <p className="mt-4 max-w-[720px] text-[17px] leading-7 md:text-[19px] md:leading-[26px]">
+            {project.overview ?? project.summary}
           </p>
         </section>
+
+        <section id="challenge" className="mt-10">
+          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">The challenge</h2>
+          <p className="mt-4 max-w-[720px] text-[17px] leading-7 text-[var(--color-muted-text)]">
+            {project.problem ?? "The problem and research notes will be added here."}
+          </p>
+        </section>
+
+        <section id="approach" className="mt-10">
+          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Approach</h2>
+          <p className="mt-4 max-w-[720px] text-[17px] leading-7">
+            {project.approach ?? "Process notes and iterations will be added here."}
+          </p>
+        </section>
+
+        <section id="decisions" className="mt-10">
+          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Design decisions</h2>
+          {decisions.length === 0 ? (
+            <p className="mt-4 text-[16px] leading-7 text-[var(--color-muted-text)]">
+              Design decisions will be added here.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-8">
+              {decisions.map((decision) => (
+                <article key={decision.title} className="grid items-start gap-5 md:grid-cols-2">
+                  <div>
+                    <h3 className="text-[22px] font-semibold">{decision.title}</h3>
+                    <p className="mt-3 text-[16px] leading-7 text-[var(--color-muted-text)]">{decision.body}</p>
+                  </div>
+                  {decision.imageSrc ? (
+                    <figure className="overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-paper)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={decision.imageSrc}
+                        alt={decision.imageAlt ?? decision.title}
+                        className="max-h-[360px] w-full object-cover object-top"
+                      />
+                    </figure>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="gallery" className="mt-10">
+          <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Gallery</h2>
+          {gallery.length === 0 ? (
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <PixelCover variant="b" className="h-[220px] bg-[#d5d8dc] md:h-[268px]">
+                <span className="absolute inset-0 bg-[#cfd3d7]" />
+                <PlaceholderCaption>Project photo</PlaceholderCaption>
+              </PixelCover>
+              <PixelCover variant="a" className="h-[220px] bg-[#d5d8dc] md:h-[268px]">
+                <span className="absolute inset-0 bg-[#cfd3d7]" />
+                <PlaceholderCaption>Project photo</PlaceholderCaption>
+              </PixelCover>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {gallery.map((photo, index) => (
+                <figure
+                  key={`${photo.src}-${index}`}
+                  className={`overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-paper)] ${
+                    index === 0 ? "md:col-span-2" : ""
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo.src} alt={photo.alt} className="max-h-[460px] w-full object-cover object-top" />
+                  {photo.caption ? (
+                    <figcaption className="px-4 py-3 text-[13px] text-[var(--color-muted-text)]">
+                      {photo.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ))}
+            </div>
+          )}
+          {project.slug === "missout" ? (
+            <p className="mt-4 text-[13px] text-[var(--color-muted-text)]">
+              Photos from the MissOut project, which Samarth co-founded.
+            </p>
+          ) : null}
+        </section>
+
+        {relatedHref ? (
+          <p className="mt-8">
+            <Link href={relatedHref} data-cursor="View" className="text-[15px] font-medium underline">
+              See MissOut graphic design
+            </Link>
+          </p>
+        ) : null}
 
         <section id="outcome" className="mt-10">
           <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Outcome</h2>
-          <p className="mt-3 max-w-[1050px] text-[18px] leading-[22px] text-[var(--color-muted-text)]">
-            Final learnings, product impact and project evidence to be added.
+          <p className="mt-3 max-w-[1050px] text-[18px] leading-7 text-[var(--color-muted-text)]">
+            {project.outcome ?? "Final learnings, product impact and project evidence to be added."}
           </p>
         </section>
 

@@ -2,8 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { CustomCursor } from "./CustomCursor";
 import { Navbar } from "./Navbar";
 import { PublicTools } from "./PublicTools";
+import { TextSelection } from "./TextSelection";
 import { ToolbarClearance } from "./ToolbarClearance";
 import { siteCopy } from "@/lib/copy";
 import { getIntroServerSnapshot, isIntroDismissed, subscribeIntro } from "@/lib/intro";
@@ -42,6 +44,8 @@ export function SiteShell({
       {showFooter ? footer : null}
       {hideNav || pathname === "/" ? null : <PublicTools />}
       {hideNav ? null : <ToolbarClearance />}
+      {hideNav ? null : <CustomCursor />}
+      {hideNav ? null : <TextSelection />}
     </>
   );
 }

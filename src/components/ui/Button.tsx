@@ -30,6 +30,7 @@ const sizeClass: Record<Size, string> = {
 function classes(variant: Variant, size: Size, disabled: boolean, className?: string) {
   return cn(
     "ui-transition inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium whitespace-nowrap",
+
     sizeClass[size],
     variant === "primary" &&
       "bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-pressed)]",
@@ -73,6 +74,8 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
       return (
         <a
           href={props.href}
+          data-cursor="Open"
+          data-magnetic=""
           className={classes(variant, size, false, className)}
           target="_blank"
           rel="noreferrer"
@@ -82,7 +85,7 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
       );
     }
     return (
-      <Link href={props.href} className={classes(variant, size, false, className)}>
+      <Link href={props.href} data-cursor="Open" data-magnetic="" className={classes(variant, size, false, className)}>
         {content}
       </Link>
     );
@@ -92,6 +95,8 @@ export function Button(props: ButtonAsButton | ButtonAsLink) {
   return (
     <button
       type={buttonProps.type ?? "button"}
+      data-cursor="Open"
+      data-magnetic=""
       className={classes(variant, size, disabled, className)}
       disabled={disabled}
       aria-busy={loading || undefined}

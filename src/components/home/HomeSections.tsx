@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@/components/ui/Icon";
 import { PixelCover, PlaceholderCaption } from "@/components/ui/PixelCover";
-import type { Experiment, Project, SocialLink } from "@/lib/content";
+import { isLiveProject, type Experiment, type Project, type SocialLink } from "@/lib/content";
 import { siteCopy } from "@/lib/copy";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
@@ -236,15 +236,15 @@ const projectVisuals: Record<
 };
 
 export function ProjectsByMe({ projects }: { projects: Project[] }) {
-  const featured = projects.filter((project) => project.featured);
-  const more = projects.filter((project) => !project.featured);
+  const featured = projects.filter((project) => isLiveProject(project));
+  const more = projects.filter((project) => !isLiveProject(project));
   const [active, setActive] = useState(featured[0]?.slug ?? "");
 
   return (
     <section data-comment-section="projects" className="bg-white px-5 py-10 md:px-[166px] md:py-[53px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-[family-name:var(--font-display)] text-[32px] font-bold md:text-[56px] md:leading-[66px]">
-          {siteCopy.projectsHeading}
+          Live projects
         </h2>
         <Link
           href="/works"
@@ -288,35 +288,45 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
               const flipped = index % 2 === 1;
               return (
                 <article key={project.slug} id={`project-${project.slug}`}>
-                  <div className="md:hidden">
+                  <a href={`/works/${project.slug}`} data-cursor="View" className="block md:hidden">
                     <PixelCover
                       variant={flipped ? "b" : "a"}
                       className="h-[210px] w-full bg-[#d9ecff]"
                     >
-                      <span
-                        className="absolute inset-0"
-                        style={{ background: flipped ? "#efe4ff" : "#d9ecff" }}
-                      />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={visual?.placeholder ?? "/assets/home/placeholder-missout.svg"}
-                        alt=""
-                        className="relative h-[132px] w-[210px] rotate-6 object-contain"
-                      />
-                      <PlaceholderCaption>{project.title} cover</PlaceholderCaption>
+                      {project.coverSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={project.coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                      ) : (
+                        <>
+                          <span
+                            className="absolute inset-0"
+                            style={{ background: flipped ? "#efe4ff" : "#d9ecff" }}
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={visual?.placeholder ?? "/assets/home/placeholder-missout.svg"}
+                            alt=""
+                            className="relative h-[132px] w-[210px] rotate-6 object-contain"
+                          />
+                          <PlaceholderCaption>{project.title} cover</PlaceholderCaption>
+                        </>
+                      )}
                     </PixelCover>
                     <div className="mt-4 flex items-start justify-between gap-3">
                       <div>
                         <h3 className="text-[20px] font-semibold leading-6">{project.title}</h3>
                         <p className="mt-1 text-[12px] text-[var(--color-muted-text)]">
-                          {visual?.role ?? `${project.role} · ${project.category}`}
+                          {project.role ?? visual?.role ?? project.category}
                         </p>
+                        {project.metricValue ? (
+                          <p className="mt-2 inline-flex rounded-[8px] bg-[#dfff69] px-2 py-1 text-[12px] font-medium">
+                            {project.metricValue} {project.metricLabel}
+                          </p>
+                        ) : null}
                       </div>
-                      <a href={`/works/${project.slug}`} aria-label={`View ${project.title}`}>
-                        <ArrowUpRight />
-                      </a>
+                      <ArrowUpRight />
                     </div>
-                  </div>
+                  </a>
 
                   <div className="relative hidden md:block">
                     {index === 0 ? (
@@ -334,7 +344,11 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                         Frame {String(index + 1).padStart(2, "0")} / {project.title}
                       </p>
                     )}
-                    <div className="ui-transition overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-white shadow-[0_8px_17px_#0000000d] hover:border-[var(--color-border-strong)]">
+                    <a
+                      href={`/works/${project.slug}`}
+                      data-cursor="View"
+                      className="ui-transition block overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-white shadow-[0_8px_17px_#0000000d] hover:border-[var(--color-border-strong)]"
+                    >
                       <div className="flex h-[52px] items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-paper)] px-5">
                         <p className="text-[14px] font-medium">{project.title}.fig</p>
                         <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--color-muted-text)]">
@@ -366,15 +380,26 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                             >
                               {visual?.label ?? project.category}
                             </span>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={visual?.placeholder ?? "/assets/home/placeholder-missout.svg"}
-                              alt=""
-                              className={`relative h-[200px] w-[310px] object-contain ${flipped ? "-rotate-5" : "rotate-6"}`}
-                            />
-                            <span className="absolute bottom-6 text-[14px] text-[#343638]">
-                              {project.title} project visuals
-                            </span>
+                            {project.coverSrc ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={project.coverSrc}
+                                alt={`${project.title} cover`}
+                                className="absolute inset-0 h-full w-full object-contain object-center"
+                              />
+                            ) : (
+                              <>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={visual?.placeholder ?? "/assets/home/placeholder-missout.svg"}
+                                  alt=""
+                                  className={`relative h-[200px] w-[310px] object-contain ${flipped ? "-rotate-5" : "rotate-6"}`}
+                                />
+                                <span className="absolute bottom-6 text-[14px] text-[#343638]">
+                                  {project.title} project visuals
+                                </span>
+                              </>
+                            )}
                           </PixelCover>
                         </div>
                         <div className={flipped ? "md:order-1" : ""}>
@@ -382,20 +407,25 @@ export function ProjectsByMe({ projects }: { projects: Project[] }) {
                             {project.title}
                           </h3>
                           <p className="mt-3 text-[11px] leading-4 text-[var(--color-muted-text)]">
-                            {visual?.role ?? `${project.role} · ${project.category}`}
+                            {project.role ?? visual?.role ?? project.category}
                           </p>
+                          {project.metricValue ? (
+                            <p className="mt-4 inline-flex rounded-[8px] bg-[#dfff69] px-3 py-1.5 text-[14px] font-medium">
+                              {project.metricValue} {project.metricLabel}
+                            </p>
+                          ) : null}
                           <p className="mt-8 max-w-[340px] text-[18px] leading-[21px]">
                             {visual?.summary ?? project.summary}
                           </p>
                           <div className="mt-10">
-                            <Button href={`/works/${project.slug}`} variant="secondary">
+                            <span className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-[var(--color-border)] px-4 text-[14px] font-medium">
                               {siteCopy.projectOpen}
                               <ArrowUpRight />
-                            </Button>
+                            </span>
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </a>
                   </div>
                 </article>
               );
@@ -530,7 +560,7 @@ export function SiteFooter({
 
   return (
     <footer data-comment-section="footer" data-site-footer="" className="bg-white pb-[var(--toolbar-clearance)]">
-      <div className="relative hidden h-[455px] overflow-hidden md:block">
+      <div className="relative hidden h-[520px] overflow-hidden md:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/assets/footer-sunflower-01-left-cropped.svg"
@@ -541,7 +571,7 @@ export function SiteFooter({
         <img
           src="/assets/footer-sunflower-02-bloom.svg"
           alt=""
-          className="absolute left-[19%] top-[-105px] size-[515px]"
+          className="absolute left-[19%] top-[-40px] size-[515px]"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -553,7 +583,7 @@ export function SiteFooter({
         <img
           src="/assets/footer-sunflower-04-right-cropped.svg"
           alt=""
-          className="absolute right-[-40px] top-[-125px] size-[565px]"
+          className="absolute right-[-40px] top-[-48px] size-[565px]"
         />
         <span className="absolute left-[12%] top-[19px] -rotate-12 rounded-[25px] bg-[#92dca7] px-6 py-3 text-[21px] font-medium text-[var(--color-ink)]">
           {siteCopy.footerTags[0]}
@@ -652,7 +682,7 @@ export function SiteFooter({
             <img
               src="/assets/footer-sunflower-mobile.svg"
               alt=""
-              className="h-[150px] w-[150px] shrink-0"
+              className="h-[120px] w-[120px] shrink-0 object-contain"
             />
           </div>
         </div>

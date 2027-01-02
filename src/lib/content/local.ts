@@ -101,16 +101,96 @@ const projects: Project[] = [
   {
     slug: "missout",
     title: "MissOut",
-    summary:
-      "Students find college fest events and register in Stage. Organisers run them in Backstage.",
+    summary: "An event platform for organisers and attendees.",
     category: "Product",
-    role: "Co-founder",
+    role: "Co-founder, Product strategy & design",
     featured: true,
+    live: true,
     order: 1,
     status: "published",
+    metricValue: "4,500+",
+    metricLabel: "users",
     overview:
-      "MissOut is a platform I co-founded for college fest events. Students use Stage to discover events and register, and organisers use Backstage to run them.",
+      "I co-founded MissOut and work on product strategy and design. The first decision was what to build: Stage for attendees who need to discover events, register, and show up, and Backstage for organisers who need to run events, manage teams, and check in guests. MissOut now has 4,500+ users.",
     medium: "Digital product",
+    timeline: "Nov 2025 – present",
+    problem:
+      "Attendees need an easy way to discover and register for events, while organisers need to manage their events, registrations, and teams.",
+    approach:
+      "The product decision was to separate Stage and Backstage, and keep events, registrations, and passes connected. Creation starts with the kind of event: a festival has multiple events, sponsors, and contingents, while a standalone workshop or competition does not need all of that. Team permissions keep each person’s work separate without taking away the organiser’s control. Those choices came from what attendees and organisers needed to do, and from organisers asking what else they could run on MissOut.",
+    outcome:
+      "MissOut has 4,500+ users. Seeing registrations come in at college festivals was a turning point. Organisers started asking what else they could run on MissOut, and that feedback shaped what the product needed next.",
+    coverSrc: "/assets/projects/missout/backstage-home.webp",
+    liveUrl: "https://missout.in/",
+    team: "Samarth Saluja, Shantanu Borkar, Aryan Puri",
+    tools: ["Figma"],
+    facts: [
+      { label: "Users", value: "4,500+" },
+      { label: "Events hosted", value: "100+" },
+      { label: "Daily active users", value: "100–200" },
+    ],
+    gallery: [
+      {
+        src: "/assets/projects/missout/backstage-home.webp",
+        alt: "MissOut Backstage home",
+        caption: "Backstage: run events, manage teams, and check in guests.",
+      },
+      {
+        src: "/assets/projects/missout/stage-discover.webp",
+        alt: "MissOut Stage discover",
+        caption: "Stage: discover events, register, and show up.",
+      },
+      {
+        src: "/assets/projects/missout/create-event-picker.webp",
+        alt: "MissOut event type picker",
+        caption: "The creation flow starts with the kind of event.",
+      },
+      {
+        src: "/assets/projects/missout/access-control.webp",
+        alt: "MissOut team access",
+        caption: "Permissions keep each team member’s work separate.",
+      },
+      {
+        src: "/assets/projects/missout/missout-tshirt.webp",
+        alt: "MissOut tee",
+        caption: "MissOut tee.",
+      },
+      {
+        src: "/assets/projects/missout/missout-bus-stand.webp",
+        alt: "MissOut poster at a bus stand",
+        caption: "Spotted at a bus stand.",
+      },
+      {
+        src: "/assets/projects/missout/missout-on-stage.webp",
+        alt: "MissOut on stage",
+        caption: "MissOut at a live event.",
+      },
+      {
+        src: "/assets/projects/missout/missout-samarth-standee.webp",
+        alt: "Samarth with a MissOut standee",
+        caption: "MissOut standee.",
+      },
+    ],
+    decisions: [
+      {
+        title: "Start with the kind of event.",
+        body: "A festival has multiple events, sponsors, and contingents. A standalone workshop or competition does not need all of that. The creation flow starts with that choice, instead of a long form.",
+        imageSrc: "/assets/projects/missout/create-event-picker.webp",
+        imageAlt: "Choosing the kind of event in MissOut",
+      },
+      {
+        title: "Give teams the right access.",
+        body: "Different people manage different parts of an event. Permissions keep their work separate without taking away the organiser’s control.",
+        imageSrc: "/assets/projects/missout/access-control.webp",
+        imageAlt: "MissOut access control",
+      },
+      {
+        title: "Check in a guest.",
+        body: "The same pass used to register is the pass at the door. Organisers can check a guest in from Backstage.",
+        imageSrc: "/assets/projects/missout/backstage-home.webp",
+        imageAlt: "MissOut Backstage check-in",
+      },
+    ],
   },
   {
     slug: "paradym",
@@ -119,13 +199,31 @@ const projects: Project[] = [
     category: "AI research",
     role: "Contributor",
     featured: true,
+    live: true,
     order: 2,
     status: "published",
     overview:
       "Paradym is an AI research tool. I contributed to the project. [TODO: what Samarth contributed]",
     medium: "Digital product · Research",
   },
-  ...behanceProjects,
+  {
+    slug: "missout-graphic-design",
+    title: "MissOut: Graphic Design",
+    summary: "[Placeholder] Graphic and brand design for MissOut.",
+    category: "Graphic design",
+    role: "Graphic design",
+    featured: false,
+    live: false,
+    order: 3,
+    status: "draft",
+    overview: "[Placeholder] Overview to be added.",
+    problem: "[Placeholder] Context to be added.",
+    approach: "[Placeholder] Process to be added.",
+    outcome: "[Placeholder] Outcome to be added.",
+    medium: "Graphic design",
+    coverSrc: "/assets/projects/missout/backstage-home.webp",
+  },
+  ...behanceProjects.map((project) => ({ ...project, order: project.order + 1 })),
 ].map((project) => projectSchema.parse(project));
 
 export function listLocalProjects() {
@@ -195,6 +293,7 @@ export const localContentRepository: ContentRepository = {
       location: siteCopy.location,
       tagline: siteCopy.tagline,
       email: siteCopy.contactEmail,
+      aboutPhoto: "",
     };
   },
   async listProjects() {
@@ -206,6 +305,9 @@ export const localContentRepository: ContentRepository = {
         (project) => project.slug === slug && project.status === "published",
       ) ?? null
     );
+  },
+  async getProjectDraft(slug) {
+    return projects.find((project) => project.slug === slug) ?? null;
   },
   async listExperiments() {
     return experiments.filter((experiment) => experiment.status === "published");
