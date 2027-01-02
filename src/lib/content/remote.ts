@@ -175,19 +175,24 @@ export const remoteContentRepository: ContentRepository = {
   async listPosts() {
     if (!supabaseConfig()) return localContentRepository.listPosts();
     try {
-      const rows = await portfolioRest<
-        Array<{
-          slug: string;
-          title: string;
-          excerpt: string;
-          published_at: string | null;
-          cover_path: string | null;
-          body: string | null;
-          category: string | null;
-          sort_order: number | null;
-          status: Post["status"];
-        }>
-      >("posts?status=eq.published&order=sort_order.asc,published_at.desc");
+      let rows: Array<{
+        slug: string;
+        title: string;
+        excerpt: string;
+        published_at: string | null;
+        cover_path: string | null;
+        body?: string | null;
+        category?: string | null;
+        sort_order?: number | null;
+        status: Post["status"];
+      }>;
+      try {
+        rows = await portfolioRest("posts?status=eq.published&order=sort_order.asc,published_at.desc");
+      } catch {
+        rows = await portfolioRest(
+          "posts?status=eq.published&order=published_at.desc&select=slug,title,excerpt,published_at,cover_path,status",
+        );
+      }
       return rows.map((row) => ({
         slug: row.slug,
         title: row.title,

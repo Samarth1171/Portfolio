@@ -25,7 +25,8 @@ export async function portfolioRest<T>(
     cache: "no-store",
   });
   if (!response.ok) {
-    throw new Error(`Supabase request failed (${response.status})`);
+    const detail = (await response.text()).replace(/\s+/g, " ").slice(0, 180);
+    throw new Error(`Supabase request failed (${response.status})${detail ? `: ${detail}` : ""}`);
   }
   if (response.status === 204) return undefined as T;
   const text = await response.text();

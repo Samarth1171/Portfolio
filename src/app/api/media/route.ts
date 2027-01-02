@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/supabase/server";
 
@@ -9,16 +7,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid path" }, { status: 400 });
   }
   const config = supabaseConfig();
-  if (!config) {
-    try {
-      const bytes = await readFile(path.join(process.cwd(), ".data", "media", pathName));
-      return new NextResponse(bytes, {
-        headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=3600" },
-      });
-    } catch {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-  }
+  if (!config) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const response = await fetch(
     `${config.url}/storage/v1/object/portfolio-media/${pathName}`,

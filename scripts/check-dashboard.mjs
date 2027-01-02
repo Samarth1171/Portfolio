@@ -55,7 +55,24 @@ try {
   await page.getByRole("button", { name: "Comments", exact: true }).click();
   await page.getByText(commentText).first().waitFor({ timeout: 10000 });
   check("view comments", await page.getByText(commentText).first().isVisible());
+  check("comment message", await page.getByRole("heading", { name: "Comment", exact: true }).isVisible());
   check("comment anchor", await page.getByRole("link", { name: /Open \// }).isVisible());
+  check("comment time", await page.getByText(/Unread|Read/).first().isVisible());
+
+  const enquiryMessage = `Dashboard enquiry ${stamp}`;
+  const enquiryResponse = await page.request.post(`${base}/api/enquiries`, {
+    data: {
+      name: "Playwright visitor",
+      email: "visitor@example.com",
+      topic: "Job / internship",
+      message: enquiryMessage,
+    },
+  });
+  check("enquiry stored", enquiryResponse.ok(), String(enquiryResponse.status()));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Enquiries", exact: true }).click();
+  await page.getByText(enquiryMessage).first().waitFor({ timeout: 10000 });
+  check("view enquiry", await page.getByText(enquiryMessage).first().isVisible());
 
   await page.getByRole("button", { name: "Writing", exact: true }).click();
   await page.getByRole("button", { name: "New post +" }).click();
@@ -87,7 +104,12 @@ try {
   const photoPath = "/tmp/dashboard-check/cover.png";
   await writeFile(photoPath, png);
   await page.locator('input[type="file"]').setInputFiles(photoPath);
-  await page.getByText("Upload image").waitFor({ timeout: 15000 });
+  try {
+    await page.getByText("Upload image").waitFor({ timeout: 15000 });
+  } catch {
+    const note = await page.locator("aside").innerText();
+    throw new Error(`Photo upload did not finish. ${note.slice(0, 240)}`);
+  }
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.getByRole("heading", { name: "Projects" }).waitFor({ timeout: 10000 });
   check("create project with photo", await page.getByText(projectTitle).isVisible());

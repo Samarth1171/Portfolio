@@ -26,9 +26,11 @@ If you prefer a hash instead of the password, set `ADMIN_PASSWORD_HASH` to `scry
 3. Projects: drag a row to change the Works order. Open a project to edit the case study. Save draft keeps it hidden. Publish makes it public. Preview on site opens the page, including drafts.
 4. Live projects: turn on Live in the project editor. Those projects appear on Home.
 5. Key metric: set the number and label, for example `4,500+` and `users`. It shows on the MissOut cards and case study.
-6. Photos: drop an image in the project editor. It is resized to 2400px WebP, uploaded to the private `portfolio-media` bucket, and can be set as the cover.
-7. Scroll cards, Experience, and Playground can be dragged into order the same way.
-8. A draft project, including MissOut: Graphic Design, stays off the public site until you publish it.
+6. Photos: upload an image in the project or post editor. It is resized to 2400px WebP and stored in the private `portfolio-media` bucket.
+7. Writing: create a post with a title, slug, excerpt, cover, and article body. Save draft keeps it private. Publish puts it on `/blog`.
+8. Comments and enquiries: open a message to read it, then mark it resolved, archive it, or delete it.
+9. Scroll cards, Experience, and Playground can be dragged into order the same way.
+10. A draft project, including MissOut: Graphic Design, stays off the public site until you publish it.
 
 ## Database
 

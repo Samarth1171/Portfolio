@@ -1111,7 +1111,7 @@ function CommentsInbox({
                 <p className="text-[16px] font-semibold">{comment.name || "Visitor"}</p>
                 <p className="mt-2 line-clamp-2 text-[15px] text-[var(--color-muted-text)]">{comment.text}</p>
                 <p className="mt-2 text-[12px] text-[var(--color-muted-text)]">
-                  {comment.status === "new" ? "Unread" : comment.status === "read" ? "Read" : comment.status} · {comment.page} · {comment.sectionId}
+                  {comment.status === "new" ? "Unread" : comment.status === "read" ? "Read" : comment.status} · {comment.page} · {comment.sectionId} · {formatTime(comment.createdAt)}
                 </p>
               </button>
             ))}
@@ -1122,26 +1122,35 @@ function CommentsInbox({
             <>
               <h2 className="font-[family-name:var(--font-display)] text-[28px] font-bold">Pinned comment</h2>
               <p className="mt-2 text-[12px] text-[var(--color-muted-text)]">
-                {selected.name} · {selected.page} / {selected.sectionId}
+                {selected.name} · {selected.page} · {selected.sectionId}
               </p>
               <div className="relative mt-4 h-[323px] overflow-hidden rounded-[9px] border border-[var(--color-border)] bg-[var(--color-canvas)]">
-                <p className="absolute left-4 top-4 text-[12px] text-[var(--color-muted-text)]">Canvas selection</p>
-                {selected.sectionId === "hero" || selected.page === "/" ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/assets/dashboard/name-artwork.svg" alt="" width={395} height={215} className="absolute left-1/2 top-16 -translate-x-1/2" />
-                ) : (
-                  <p className="absolute inset-0 flex items-center justify-center text-[14px]">{selected.sectionId}</p>
-                )}
+                <p className="absolute left-4 top-3 z-10 text-[12px] text-[var(--color-muted-text)]">
+                  {selected.page || "/"} · {selected.sectionId}
+                </p>
+                <iframe
+                  title={`Preview of ${selected.page || "/"}`}
+                  src={selected.page || "/"}
+                  className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-white"
+                />
                 <div
-                  className="absolute border border-[#8057d5]"
+                  className="pointer-events-none absolute border-2 border-[#8057d5] bg-[#8057d5]/10"
                   style={{
-                    left: `${Math.max(4, selected.x * 100 - 12)}%`,
-                    top: `${Math.max(12, selected.y * 100 - 10)}%`,
-                    width: `${Math.max(18, (selected.width || 0.22) * 100)}%`,
-                    height: `${Math.max(16, (selected.height || 0.18) * 100)}%`,
+                    left: `${Math.max(2, selected.x * 100 - ((selected.width || 0.22) * 100) / 2)}%`,
+                    top: `${Math.max(8, selected.y * 100 - ((selected.height || 0.18) * 100) / 2)}%`,
+                    width: `${Math.max(12, (selected.width || 0.22) * 100)}%`,
+                    height: `${Math.max(10, (selected.height || 0.18) * 100)}%`,
                   }}
                 />
-                <span className="absolute right-6 top-10 flex size-8 items-center justify-center rounded-full bg-[#8057d5] text-[16px] font-semibold text-white">1</span>
+                <span
+                  className="pointer-events-none absolute flex size-8 items-center justify-center rounded-full bg-[#8057d5] text-[16px] font-semibold text-white"
+                  style={{
+                    left: `${Math.min(92, selected.x * 100 + ((selected.width || 0.22) * 100) / 2)}%`,
+                    top: `${Math.max(4, selected.y * 100 - ((selected.height || 0.18) * 100) / 2 - 4)}%`,
+                  }}
+                >
+                  1
+                </span>
               </div>
               <a href={selected.page || "/"} className="mt-3 inline-block text-[13px] underline">
                 Open {selected.page || "/"} · {selected.sectionId}
@@ -1149,7 +1158,8 @@ function CommentsInbox({
               <h3 className="mt-5 text-[16px] font-semibold">Comment</h3>
               <p className="mt-3 text-[15px]">{selected.text}</p>
               <p className="mt-3 text-[12px] text-[var(--color-muted-text)]">
-                {selected.name || "Visitor"} · {formatTime(selected.createdAt)} · {selected.status === "new" ? "Unread" : "Read"}
+                {selected.name || "Visitor"} · {formatTime(selected.createdAt)} ·{" "}
+                {selected.status === "new" ? "Unread" : selected.status === "archived" ? "Archived" : "Read"}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button type="button" className="h-11 rounded-[10px] bg-[var(--color-brand)] px-4 text-[14px] font-medium text-white" onClick={() => onSave("comment", { id: selected.id, status: "resolved" })}>
@@ -1189,6 +1199,12 @@ function EnquiriesInbox({
   const visible = enquiries.filter((enquiry) => (filter === "unread" ? enquiry.status === "unread" : enquiry.status !== "archived"));
   const [selectedId, setSelectedId] = useState(visible[0]?.id || "");
   const selected = visible.find((enquiry) => enquiry.id === selectedId) || visible[0] || null;
+
+  useEffect(() => {
+    if (selected?.status === "unread") void onSave("enquiry", { id: selected.id, status: "read" });
+    // Opening an enquiry marks it read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.id]);
 
   return (
     <div>
@@ -1294,45 +1310,65 @@ function SocialActivity({
     x: "Notes and updates",
   };
   const mark: Record<string, string> = { behance: "Bē", instagram: "◎", x: "X" };
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div>
       <h1 className="font-[family-name:var(--font-display)] text-[39px] font-bold">Social activity</h1>
       <p className="mt-3 text-[15px] text-[var(--color-muted-text)]">Connect social profiles and surface verified new posts.</p>
       <div className="mt-6 grid gap-4">
-        {socials.map((social) => (
-          <form
-            key={social.platform}
-            className="grid gap-3 rounded-[13px] border border-[var(--color-border)] bg-white p-4 md:grid-cols-[74px_minmax(0,1fr)_auto] md:items-center"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const form = new FormData(event.currentTarget);
-              void onSave("social", {
-                platform: social.platform,
-                url: String(form.get("url") || ""),
-                latestPostUrl: String(form.get("latestPostUrl") || ""),
-                enabled: true,
-              });
-            }}
-          >
-            <div className="flex size-[74px] items-center justify-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-paper)] font-[family-name:var(--font-display)] text-[28px] font-bold">
-              {mark[social.platform] || social.label}
-            </div>
-            <div>
-              <p className="text-[19px] font-semibold">{social.label}</p>
-              <p className="text-[15px] text-[var(--color-muted-text)]">{copy[social.platform]}</p>
-              <input name="url" defaultValue={social.url} placeholder="Profile URL" className="mt-2 h-10 w-full rounded-[9px] border border-[var(--color-border)] px-3 text-[14px]" />
-              <input name="latestPostUrl" defaultValue={social.latestPostUrl} placeholder="Latest post URL" className="mt-2 h-10 w-full rounded-[9px] border border-[var(--color-border)] px-3 text-[14px]" />
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-paper)] px-3 py-1 text-[12px]">
-                {social.enabled && social.url ? "Connected" : "Not connected"}
-              </span>
-              <button type="submit" className="h-11 rounded-[10px] border border-[var(--color-border)] px-4 text-[14px] font-medium">
-                {social.enabled && social.url ? "Save" : "Connect"}
-              </button>
-            </div>
-          </form>
-        ))}
+        {socials.map((social) => {
+          const connected = Boolean(social.enabled && social.url);
+          const editing = open === social.platform;
+          return (
+            <form
+              key={social.platform}
+              className="rounded-[13px] border border-[var(--color-border)] bg-white p-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void onSave("social", {
+                  platform: social.platform,
+                  url: String(form.get("url") || ""),
+                  latestPostUrl: String(form.get("latestPostUrl") || ""),
+                  enabled: true,
+                }).then((ok) => {
+                  if (ok) setOpen(null);
+                });
+              }}
+            >
+              <div className="grid gap-3 md:grid-cols-[74px_minmax(0,1fr)_auto] md:items-center">
+                <div className="flex size-[74px] items-center justify-center rounded-[12px] border border-[var(--color-border)] bg-[var(--color-paper)] font-[family-name:var(--font-display)] text-[28px] font-bold">
+                  {mark[social.platform] || social.label}
+                </div>
+                <div>
+                  <p className="text-[19px] font-semibold">{social.label}</p>
+                  <p className="text-[15px] text-[var(--color-muted-text)]">{copy[social.platform]}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-paper)] px-3 py-1 text-[12px]">
+                    {connected ? "Connected" : "Not connected"}
+                  </span>
+                  <button
+                    type="button"
+                    className="h-11 rounded-[10px] border border-[var(--color-border)] px-4 text-[14px] font-medium"
+                    onClick={() => setOpen(editing ? null : social.platform)}
+                  >
+                    {connected ? "Edit" : "Connect"}
+                  </button>
+                </div>
+              </div>
+              {editing ? (
+                <div className="mt-4 grid gap-2 md:pl-[90px]">
+                  <input name="url" defaultValue={social.url} placeholder="Profile URL" className="h-10 w-full rounded-[9px] border border-[var(--color-border)] px-3 text-[14px]" />
+                  <input name="latestPostUrl" defaultValue={social.latestPostUrl} placeholder="Latest post URL" className="h-10 w-full rounded-[9px] border border-[var(--color-border)] px-3 text-[14px]" />
+                  <button type="submit" className="h-11 w-fit rounded-[10px] bg-[var(--color-brand)] px-4 text-[14px] font-medium text-white">
+                    Save connection
+                  </button>
+                </div>
+              ) : null}
+            </form>
+          );
+        })}
       </div>
       <section className="mt-6 rounded-[13px] border border-[var(--color-border)] bg-white p-5">
         <h2 className="font-[family-name:var(--font-display)] text-[24px] font-bold">Latest posts</h2>
@@ -1349,7 +1385,11 @@ function SocialActivity({
               ))}
           </ul>
         ) : (
-          <p className="mt-4 text-[15px] text-[var(--color-muted-text)]">Connect a profile to sync its latest posts.</p>
+          <p className="mt-4 text-[15px] text-[var(--color-muted-text)]">
+            {socials.some((social) => social.enabled && social.url)
+              ? "Connected profiles have no latest post URL yet."
+              : "Connect a profile to sync its latest posts."}
+          </p>
         )}
         <p className="mt-6 text-[12px] text-[var(--color-muted-text)]">“New” badges are shown only when a connected feed reports a new post.</p>
       </section>

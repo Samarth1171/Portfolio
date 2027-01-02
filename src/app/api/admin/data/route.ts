@@ -51,32 +51,57 @@ export async function GET() {
   if (!supabaseConfig()) {
     return NextResponse.json({ source: "sample", ...normalizeState(state) });
   }
-  try {
-    const [projects, experiments, posts, comments, enquiries, socials, settingsRows, experiences] =
-      await Promise.all([
-        portfolioRest<Array<Record<string, unknown>>>("projects?order=sort_order.asc"),
-        portfolioRest<Array<Record<string, unknown>>>("experiments?order=sort_order.asc"),
-        portfolioRest<Array<Record<string, unknown>>>("posts?order=sort_order.asc,updated_at.desc"),
-        portfolioRest<Array<Record<string, unknown>>>("comments?order=created_at.desc"),
-        portfolioRest<Array<Record<string, unknown>>>("enquiries?order=created_at.desc"),
-        portfolioRest<
-          Array<{
-            platform: string;
-            label: string;
-            url: string | null;
-            latest_post_url: string | null;
-            enabled: boolean;
-          }>
-        >("social_links?platform=in.(behance,instagram,x)&order=platform.asc"),
-        portfolioRest<Array<{ copy: { email?: string; aboutPhoto?: string } | null }>>(
-          "site_settings?id=eq.default&select=copy",
-        ),
-        portfolioRest<Array<Record<string, unknown>>>("experiences?order=sort_order.asc").catch(
-          () => [],
-        ),
-      ]);
-    return NextResponse.json({
+
+  const errors: string[] = [];
+  const read = async <T,>(path: string, fallbackPath?: string) => {
+    try {
+      return await portfolioRest<T>(path);
+    } catch (error) {
+      if (fallbackPath) {
+        try {
+          return await portfolioRest<T>(fallbackPath);
+        } catch (fallbackError) {
+          errors.push(fallbackError instanceof Error ? fallbackError.message : "Could not load dashboard data");
+          return [] as T;
+        }
+      }
+      errors.push(error instanceof Error ? error.message : "Could not load dashboard data");
+      return [] as T;
+    }
+  };
+
+  const [projects, experiments, posts, comments, enquiries, socials, settingsRows, experiences] =
+    await Promise.all([
+      read<Array<Record<string, unknown>>>("projects?order=sort_order.asc"),
+      read<Array<Record<string, unknown>>>(
+        "experiments?order=sort_order.asc",
+        "experiments?order=updated_at.desc",
+      ),
+      read<Array<Record<string, unknown>>>(
+        "posts?order=sort_order.asc,updated_at.desc",
+        "posts?order=updated_at.desc",
+      ),
+      read<Array<Record<string, unknown>>>("comments?order=created_at.desc"),
+      read<Array<Record<string, unknown>>>("enquiries?order=created_at.desc"),
+      read<
+        Array<{
+          platform: string;
+          label: string;
+          url: string | null;
+          latest_post_url: string | null;
+          enabled: boolean;
+        }>
+      >("social_links?platform=in.(behance,instagram,x)&order=platform.asc"),
+      read<Array<{ copy: { email?: string; aboutPhoto?: string } | null }>>(
+        "site_settings?id=eq.default&select=copy",
+      ),
+      read<Array<Record<string, unknown>>>("experiences?order=sort_order.asc"),
+    ]);
+
+  return NextResponse.json(
+    {
       source: "supabase",
+      error: errors[0],
       projects: projects.map(mapProject),
       experiments: experiments.map(mapExperiment),
       posts: posts.map(mapPost),
@@ -108,17 +133,9 @@ export async function GET() {
         aboutPhoto: settingsRows[0]?.copy?.aboutPhoto || state.settings.aboutPhoto || "",
       },
       scrollCards: await readScrollCards(state.scrollCards),
-    });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : "Could not load dashboard data",
-        source: "sample",
-        ...normalizeState(state),
-      },
-      { status: 502 },
-    );
-  }
+    },
+    { status: errors.length ? 502 : 200 },
+  );
 }
 
 export async function POST(request: Request) {
